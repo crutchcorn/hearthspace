@@ -40,6 +40,10 @@ impl Worker {
         if !changing {
             return true;
         }
+        let mailbox = std::sync::Arc::clone(&self.mailbox);
+        let operation = mailbox
+            .operations
+            .configure(control.outputs.iter().map(|output| output.key));
         if !control.active || control.stopped {
             // pause marks shared DrmSurface state inactive before any drops,
             // avoiding cleanup ioctls on a seat descriptor already revoked.
@@ -172,6 +176,7 @@ impl Worker {
                     modifiers: output.compositor.modifiers().to_vec(),
                 });
             }
+            operation.completed();
             true
         } else {
             false

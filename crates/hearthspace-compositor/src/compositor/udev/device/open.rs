@@ -3,7 +3,7 @@ use super::super::{
     identity::{ConnectorNames, DeviceToken, device_identity},
     presenter::{Presenter, PresenterEvent},
 };
-use super::{UdevDevice, session_fd::SessionFd, targets::discover_outputs};
+use super::{ConnectorProbe, UdevDevice, session_fd::SessionFd, targets::discover_outputs};
 use smithay::{
     backend::{
         allocator::{dmabuf::Dmabuf, gbm::GbmDevice},
@@ -37,7 +37,14 @@ pub(in crate::compositor::udev) fn create_udev_device(
             .ok_or("native renderer has no framebuffer formats")?
             .into_iter()
             .collect();
-        let (targets, complete) = discover_outputs(&drm_fd, &path, &identity, names, false)?;
+        let (targets, complete) = discover_outputs(
+            &drm_fd,
+            &path,
+            &identity,
+            names,
+            false,
+            ConnectorProbe::Refresh,
+        )?;
         Ok((formats, targets, complete))
     })();
     let (renderer_formats, output_targets, discovery_complete) = match initialized {

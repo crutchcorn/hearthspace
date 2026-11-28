@@ -88,7 +88,13 @@ impl SubmissionOps for NativeSubmission<'_> {
     }
 
     fn render_and_queue(&mut self) -> Result<RenderOutcome, String> {
-        fallback::render_and_queue(self)
+        let mailbox = self.mailbox;
+        let operation = mailbox.operations.begin([self.output.config.key]);
+        let result = fallback::render_and_queue(self);
+        if matches!(result, Ok(RenderOutcome::Primed | RenderOutcome::Queued)) {
+            operation.completed();
+        }
+        result
     }
 }
 

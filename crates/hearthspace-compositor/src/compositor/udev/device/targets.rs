@@ -1,4 +1,4 @@
-use super::super::identity::ConnectorNames;
+use super::{super::identity::ConnectorNames, ConnectorProbe};
 use smithay::{
     backend::drm::DrmDeviceFd,
     output::{PhysicalProperties, Subpixel},
@@ -96,7 +96,9 @@ pub(in crate::compositor::udev) fn discover_outputs(
     identity: &str,
     names: &mut ConnectorNames,
     allow_fallback: bool,
+    probe: ConnectorProbe,
 ) -> Result<(Vec<KmsOutputTarget>, bool), Box<dyn std::error::Error>> {
+    let started = std::time::Instant::now();
     let resources = drm_fd.resource_handles()?;
 
     let crtcs = resources.crtcs();
@@ -111,7 +113,7 @@ pub(in crate::compositor::udev) fn discover_outputs(
     let mut complete = true;
     let mut used_crtcs = Vec::new();
     for connector_handle in resources.connectors() {
-        let info = drm_fd.get_connector(*connector_handle, true)?;
+        let info = drm_fd.get_connector(*connector_handle, probe.force())?;
         let connected = info.state() == connector::State::Connected;
         if connected && info.modes().is_empty() {
             complete = false;
@@ -191,6 +193,9 @@ pub(in crate::compositor::udev) fn discover_outputs(
     } else {
         warn!("no connected DRM connector with a usable CRTC was found");
     }
+    info!(path = %path.display(), force_probe = probe.force(),
+        elapsed_ms = started.elapsed().as_millis(), outputs = targets.len(), complete,
+        "DRM output discovery completed");
     Ok((targets, complete))
 }
 

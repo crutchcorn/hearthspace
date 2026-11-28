@@ -1,5 +1,9 @@
 //! Mode previews use the existing presenter/recovery path; only Keep persists.
-use super::{UdevBackendState, apply_connector_sync, device::KmsOutputTarget, udev_backend_mut};
+use super::{
+    UdevBackendState, apply_connector_sync,
+    device::{ConnectorProbe, KmsOutputTarget},
+    udev_backend_mut,
+};
 use crate::compositor::{CalloopData, shell_integration::ControlReply};
 use hearthspace_ipc::display_modes::{Output, Preview, Request, Snapshot};
 use smithay::{
@@ -67,7 +71,7 @@ impl UdevBackendState {
         self.recovery_exhausted = false;
         let ids: Vec<_> = self.opened_devices.keys().copied().collect();
         for id in ids {
-            self.refresh_device(id, false);
+            self.refresh_device(id, false, ConnectorProbe::Retained);
         }
         self.refresh_backend_state();
         self.schedule_recovery_timer();

@@ -23,6 +23,21 @@ pub(super) use open::create_udev_device;
 pub(super) use pools::KmsOutputSurface;
 pub(super) use targets::KmsOutputTarget;
 
+/// Re-probing can block on EDID/DDC and flicker a connected display. Only
+/// startup, reactivation, and real hotplug need fresh hardware metadata.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum ConnectorProbe {
+    Retained,
+    Cached,
+    Refresh,
+}
+
+impl ConnectorProbe {
+    fn force(self) -> bool {
+        matches!(self, Self::Refresh)
+    }
+}
+
 pub(super) struct UdevDevice {
     pub(super) path: PathBuf,
     pub(super) identity: String,
@@ -65,14 +80,40 @@ impl UdevDevice {
     pub(super) fn connected_output_targets(
         &self,
         names: &mut ConnectorNames,
+        probe: ConnectorProbe,
     ) -> Result<(Vec<KmsOutputTarget>, bool), Box<dyn std::error::Error>> {
+        if matches!(probe, ConnectorProbe::Retained) {
+            return Ok((self.output_targets.clone(), self.discovery_complete));
+        }
         targets::discover_outputs(
             &self.drm_fd,
             &self.path,
             &self.identity,
             names,
             self.supports_custom_modes,
+            probe,
         )
+    }
+
+    pub(super) fn configuration_progress(
+        &self,
+        was_active: bool,
+    ) -> super::connector_policy::ConfigurationProgress {
+        let work = self.presenter.work_progress(
+            self.output_surfaces
+                .iter()
+                .filter(|output| !output.presentation.presented_once)
+                .map(|output| output.key),
+        );
+        let not_before = work
+            .finished_at
+            .map(|finished| finished + super::recovery::CONFIRMATION_GRACE)
+            .unwrap_or(self.recovery_not_before)
+            .max(self.recovery_not_before);
+        super::connector_policy::ConfigurationProgress {
+            in_flight: self.configuration_pending || work.busy,
+            not_before: was_active.then_some(not_before),
+        }
     }
 
     pub(super) fn rebuild_output_surfaces(&mut self, targets: Vec<KmsOutputTarget>) {

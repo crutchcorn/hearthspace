@@ -128,6 +128,16 @@ Older bare connector preferences apply only when the known output identities
 identify one owner. Ambiguous preferences remain stored and unapplied; saving
 the display arrangement in Settings records the qualified IDs.
 
+Connector discovery distinguishes a forced hardware probe from a cached query.
+Opening a DRM device, reactivating a paused device, and genuine udev hotplug
+refresh hardware metadata. Presenter capability discovery reads cached kernel
+metadata; mode previews and repeated recovery checks reuse the retained mode
+catalog without entering driver discovery again. A forced probe can block
+on monitor communication and flicker; doing it inside every recovery poll starves
+Wayland dispatch and can expire a preview before its first frame. The
+[drm-ffi backport](../patches/README.md#drm-empty-connector-cached-queries) also
+prevents cached queries on empty connectors from silently forcing a probe.
+
 ## Session and device access
 
 Native mode uses Smithay's libseat session integration for DRM and input-device
@@ -146,8 +156,14 @@ Recovery uses bounded retries and requires presentation on the expected outputs
 before declaring success. An unchanged retry preserves the in-flight lock-frame
 generation; actual source replacement or output unavailability invalidates it.
 Waiting for a first flip within the grace period does not store a scanout failure.
-Driver calls are synchronous, so a retry budget cannot guarantee a hard upper
-bound on a blocked driver call.
+The presenter reports in-flight configuration, render/submission and vblank
+acknowledgment work through a short shared progress snapshot. Recovery does not
+replace an unchanged configuration while that work is executing. Its first-flip
+grace starts after successful driver work returns, separately from actual
+presentation evidence. Completed work on a healthy output cannot renew another
+output's missing-flip deadline. The absolute recovery and mode-preview budgets
+still apply. Driver calls are synchronous, so a retry budget cannot guarantee a
+hard upper bound on a blocked driver call.
 
 Device recovery retains healthy GPUs while retrying failed devices. Removing the
 scene GPU selects an available renderer and invalidates scene textures, effect

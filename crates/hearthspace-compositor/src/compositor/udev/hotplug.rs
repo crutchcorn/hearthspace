@@ -6,7 +6,7 @@ use tracing::{debug, error, info, warn};
 use super::{
     ConnectorSync, UdevBackendState,
     connector_policy::refresh_after_configuration,
-    device::{UdevDevice, UdevDeviceInfo, create_udev_device, current_device_list},
+    device::{ConnectorProbe, UdevDevice, UdevDeviceInfo, create_udev_device, current_device_list},
     identity::{DeviceToken, device_identity},
     insert_libinput_source,
     presenter_events::insert_presenter_source,
@@ -86,7 +86,7 @@ impl UdevBackendState {
                 .output_surfaces
                 .iter()
                 .any(|output| !output.presentation.presented_once);
-            self.refresh_device(id, retry);
+            self.refresh_device(id, retry, ConnectorProbe::Retained);
         }
         self.refresh_backend_state();
         self.connector_sync()
@@ -137,7 +137,7 @@ impl UdevBackendState {
             return ConnectorSync::default();
         }
         self.open_missing_devices();
-        self.refresh_device(device_id, false);
+        self.refresh_device(device_id, false, ConnectorProbe::Refresh);
         self.refresh_backend_state();
         self.connector_sync()
     }
@@ -263,7 +263,12 @@ impl UdevBackendState {
         }
     }
 
-    pub(super) fn refresh_device(&mut self, id: u64, retry_unpresented: bool) -> bool {
+    pub(super) fn refresh_device(
+        &mut self,
+        id: u64,
+        retry_unpresented: bool,
+        probe: ConnectorProbe,
+    ) -> bool {
         let Some(device) = self.opened_devices.get_mut(&id) else {
             return false;
         };
@@ -272,7 +277,12 @@ impl UdevBackendState {
             device.control_generation = device.presenter.activate();
             device.active = true;
         }
-        let targets = match device.connected_output_targets(&mut self.connector_names) {
+        let probe = if was_active {
+            probe
+        } else {
+            ConnectorProbe::Refresh
+        };
+        let targets = match device.connected_output_targets(&mut self.connector_names, probe) {
             Ok((mut targets, complete)) => {
                 self.mode_settings.select(&mut targets);
                 device.discovery_complete = complete;
@@ -288,13 +298,14 @@ impl UdevBackendState {
         // Configuration gets a bounded opportunity to produce its first flip.
         // A stuck pending scene must not suppress recovery forever, and activity
         // on another device must not extend this device's grace period.
+        let progress = device.configuration_progress(was_active);
         let refreshed = refresh_after_configuration(
             &current,
             &targets,
             device.output_surfaces.len() == targets.len(),
             !was_active || retry_unpresented || device.recovery_needed,
             std::time::Instant::now(),
-            was_active.then_some(device.recovery_not_before),
+            progress,
             || {
                 self.published_outputs.invalidate(
                     device
