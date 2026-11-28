@@ -79,6 +79,7 @@ def run_shell_session(
     scale=2,
     services=None,
     timeout=120,
+    remote_desktop=False,
 ):
     test.assertFalse(
         (evidence / "session.json").exists(), "use fresh evidence directory"
@@ -147,17 +148,20 @@ def run_shell_session(
             else None
         )
         log = cleanup.enter_context((evidence / "compositor.log").open("w"))
+        compositor_command = [
+            str(binary),
+            "--headless",
+            "--no-shell",
+            "--headless-size",
+            f"{size[0]}x{size[1]}",
+            "--headless-scale",
+            str(scale),
+        ]
+        if remote_desktop:
+            compositor_command.append("--remote-desktop")
         compositor = cleanup.enter_context(
             owned_process(
-                [
-                    str(binary),
-                    "--headless",
-                    "--no-shell",
-                    "--headless-size",
-                    f"{size[0]}x{size[1]}",
-                    "--headless-scale",
-                    str(scale),
-                ],
+                compositor_command,
                 env=env,
                 stdout=log,
                 stderr=log,

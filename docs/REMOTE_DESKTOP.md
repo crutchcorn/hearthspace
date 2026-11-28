@@ -116,8 +116,24 @@ received by the terminal. The E2E workflow installs WayVNC and runs this test
 with the other headless regressions. Native presentation validation follows
 [the native testing workflow](./NATIVE_TESTING.md).
 
-This fixture starts no shell. For the broader
-[headless suite](E2E_TESTING.md#ci-coverage-and-evidence), also select Lavapipe for
+That fixture starts no shell. A separate rich-shell regression opens canvas
+search through RFB with forty cold app previews, requires the editor within the
+compositor's first-buffer input reservation, types a query, closes and reopens
+search, types before the replacement editor maps, and launches the selected
+app into a focused Foot window:
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo HEARTHSPACE_E2E=1 \
+  VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json \
+  python3 -m unittest discover -s scripts/tests -p 'test_canvas_search_vnc_headless.py' -v
+```
+
+This requires the built native shell and accessibility dependencies from the
+[headless suite](E2E_TESTING.md#ci-coverage-and-evidence). Set
+`HEARTHSPACE_SHELL_EVIDENCE` to a fresh absolute directory to retain the session
+logs, editor timing, and raw BGRX RFB frames with dimension sidecars. The fixture
+uses an isolated headless compositor and private session bus, without changing
+an existing VNC desktop or its authentication configuration. Select Lavapipe for
 the Vulkan shell and keep GTK fixtures on shared-memory buffers with
 `GSK_RENDERER=cairo`.
 

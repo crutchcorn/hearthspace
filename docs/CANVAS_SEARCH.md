@@ -83,6 +83,16 @@ native-window creation on the interaction path. The compositor hides them
 outside the active search; inactive and unmatched card contents are stashed
 from accessibility. The private text field remains specific to each session.
 
+App cards are created progressively after the editor's first buffer maps. The
+shell admits one new native preview at a time, waiting for its mapped-buffer
+acknowledgment before creating another. Native window creation can block on
+Wayland round trips; creating the whole catalog before painting the editor can
+leave search invisible and unable to process typing during remote capture.
+Pending query edits pause preview creation, and query changes or dismissal
+retire obsolete previews. A replacement session receives new native identities,
+even if polling coalesces the intervening closed state. The private status
+response exposes `field_ready` and each result's `mapped` state for this handoff.
+
 Private command-socket automation can use `canvas-search-open`,
 `canvas-search-status`, and session-guarded updates:
 
@@ -105,6 +115,8 @@ Geometry tests cover dense result grids, compact and offset outputs, and motion
 clipping. Native widget tests cover editing, selection, empty states and control
 actions. The compositor's headless search regressions exercise real Wayland
 surfaces, early typing, click isolation, transient positions and session cleanup.
+The [remote desktop regression](REMOTE_DESKTOP.md#validation) connects the rich
+shell to real WayVNC capture and input with a cold app catalog.
 
 After building the native binaries, the owned VT regression also exercises real
 touchscreen contacts, multi-contact cancellation, device removal, and the native
