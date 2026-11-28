@@ -21,11 +21,31 @@ or click **Copy answer**, to copy just the displayed answer and close search.
 Focus returns to the previous app, ready to paste. The ordinary clipboard keeps
 the answer after search closes; primary selection is unchanged.
 
-Calculations support parentheses, decimal and scientific notation, powers with
-`^`, and mathematical functions. `×`, `÷`, and `−` work too. Numeric answers use
-up to 15 significant digits. Incomplete expressions, undefined results and
-ordinary search terms produce no calculator card. This version accepts numeric
-answers; natural-language unit conversion is not exposed yet.
+Calculations use [fend's inline preview syntax](https://github.com/printfn/fend),
+including unit and temperature conversion, mathematical functions, complex
+numbers, number bases, dates and text results. For example:
+
+| Query | Answer |
+| --- | --- |
+| `5 ft to m` | `1.524 m` |
+| `100°C to °F` | `212 °F` |
+| `2 hours 30 minutes to minutes` | `150 minutes` |
+| `255 to hex` | `ff` |
+| `5!` | `120` |
+| `1/3 to fraction` | `1/3` |
+| `1/3 to 15 sf` | `approx. 0.333333333333333` |
+
+Fend controls precision and formatting; the copied text includes any units and
+`approx.` marker exactly as displayed. Each query has a fresh context, so
+`a = 2; 5a` works within one query, but assignments do not carry into later
+queries. `×`, `÷`, and `−` work too, as does numeric shorthand such as `.5 + 2.`.
+Fend can complete some missing closing
+parentheses, such as `(2*3`.
+
+Invalid expressions, results identical to the query, multiline output and
+results longer than 50 bytes produce no calculator card. Random calculations
+are disabled by fend's preview API. No live currency-rate provider is configured,
+so conversions requiring exchange rates are unavailable.
 
 Up and Down cycle through results. Enter or a click activates the selected item:
 
@@ -80,11 +100,12 @@ temporary transforms, input isolation and window activation. The shell's
 `ui/canvas_search` module owns the native field and live control previews.
 No model or handwriting runtime is included.
 
-The shared `canvas_search::calculator` adapter uses `fend-core` for evaluation,
-leaving room for its unit-aware syntax in a later extension. Results are cached
-per query, limited to 512 input bytes and 32 parenthesis levels, and use a
-cooperative 50 ms evaluation deadline. The compositor derives the result from
-the current query and owns the copied text. Shell activations include their
+The shared `canvas_search::calculator` adapter passes queries directly to
+`fend-core::evaluate_preview_with_interrupt`, preserving its supported syntax
+and result formatting instead of parsing the output back into a scalar. Results
+are cached per query, limited to 512 input bytes, and use a cooperative 50 ms
+evaluation deadline. Fend's preview API applies the single-line output limits.
+The compositor derives the result from the current query and owns the copied text. Shell activations include their
 query so an outdated result cannot copy a replacement answer. Changing the query
 also cancels any held click on the calculator card without releasing its input
 ownership to another target.

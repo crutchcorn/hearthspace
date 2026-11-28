@@ -133,3 +133,38 @@ fn canvas_search_calculation_query_change_and_cancellation_keep_the_clipboard() 
     );
     assert_eq!(clipboard(&mut client), "unchanged");
 }
+
+#[test]
+fn canvas_search_fend_inline_results_copy_units_bases_and_precision_verbatim() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    let (app, _) = normal(&mut client, &compositor, "dev.hearthspace.FendInline");
+    client.enable_file_drops(false);
+    calculator(&mut client);
+    let before = canonical(&compositor);
+    for (expression, expected) in [
+        ("5 ft to m", "1.524 m"),
+        ("100°C to °F", "212 °F"),
+        ("255 to hex", "ff"),
+        ("sqrt(-1)", "approx. 0 + i"),
+        ("1/3 to fraction", "1/3"),
+        ("1/3 to 15 sf", "approx. 0.333333333333333"),
+    ] {
+        let session = open(&compositor, &mut client, expression);
+        let shown = settled(&compositor);
+        assert_eq!(shown["results"][0]["title"], expected, "{expression}");
+        action(
+            &compositor,
+            format!(
+                "canvas-search-activate {}",
+                json!({"session":session,"id":RESULT_ID,"query":expression})
+            ),
+        );
+        assert_eq!(search(&compositor)["active"], false);
+        assert_eq!(client.focus(), Some(app));
+        assert_eq!(clipboard(&mut client), expected, "{expression}");
+        assert_eq!(canonical(&compositor), before);
+    }
+}

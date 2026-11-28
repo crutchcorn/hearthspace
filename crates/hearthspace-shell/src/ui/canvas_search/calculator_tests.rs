@@ -100,3 +100,26 @@ fn calculator_card_copies_on_mouse_activation_and_is_inaccessible_after_dismissa
     ui.dispatch(&card);
     assert!(requests.try_recv().is_err());
 }
+
+#[test]
+fn unit_answer_is_named_in_the_native_card_and_activates_with_its_query() {
+    fn card(
+        state: &ShellState,
+    ) -> impl WidgetView<ShellState, Widget = masonry::widgets::SizedBox> + use<> {
+        sized_box(super::view(state, &CALCULATION))
+    }
+    let (mut state, mut requests) = state();
+    state.canvas_search.query = "5 ft to m".into();
+    state.canvas_search.snapshot.query = "5 ft to m".into();
+    state.canvas_search.snapshot.results[0].title = "1.524 m".into();
+    let mut ui = Ui::new(state, card, (240, 72));
+    let button = ui.button("= 1.524 m Copy answer");
+    ui.harness.mouse_click_on(button, None);
+    ui.dispatch(&card);
+    assert_eq!(
+        activation(requests.try_recv().unwrap()),
+        serde_json::json!({
+            "session":3,"id":CALCULATION.id,"query":"5 ft to m"
+        })
+    );
+}
