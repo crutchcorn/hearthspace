@@ -191,6 +191,7 @@ pub(super) fn content(
         }
         _ => (Icon::Power, "Power".into(), None, output.show_power, None),
     };
+    let selected = selected && super::popups::is_widget_owner(state, output.key(), instance, id);
     let id = id.to_owned();
     let key = output.key().to_owned();
     let (width, height) = size(state, &id, vertical, expanded, true, format, false);

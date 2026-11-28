@@ -18,6 +18,8 @@ mod status;
 mod tool_menu_tests;
 #[path = "tray_tests.rs"]
 mod tray;
+#[path = "widget_selection_tests.rs"]
+mod widget_selection;
 
 fn state() -> ShellState {
     let mut state = ShellState::new("/unused".into(), vec!["test".into()]);

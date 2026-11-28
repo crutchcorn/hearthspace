@@ -220,6 +220,29 @@ pub(in crate::ui) fn open(state: &mut ShellState, key: &str, popup: Popup) {
     state.frame_layout.opening_popup = false;
 }
 
+/// Shared device state does not make every copy the owner of an open popup.
+pub(super) fn is_widget_owner(
+    state: &ShellState,
+    output: &str,
+    instance: &str,
+    kind: &str,
+) -> bool {
+    if let Some(origin) = &state.frame_layout.popup_origin {
+        return origin.output == output
+            && origin.target == hearthspace_common::frame_layout::LayoutTarget::widget(instance);
+    }
+    // Global shortcuts use the same default instance as the anchor request.
+    state
+        .frame_layout
+        .snapshot
+        .outputs
+        .iter()
+        .find(|layout| layout.output == output)
+        .and_then(|output| output.layout.widget_id(kind))
+        .as_deref()
+        == Some(instance)
+}
+
 #[cfg(test)]
 #[path = "popups_tests.rs"]
 pub(in crate::ui) mod tests;
