@@ -36,7 +36,12 @@ impl App {
             let id=self.desktop_id(index).or_else(||self.canvas_search_result_identity(index).map(|(_,id)|id)).unwrap_or_else(||format!("window:{}",w.id));
             Some(json!({"id":id,"window_id":w.id,"canonical":rect(pose.natural),"display":rect(display),"opacity":alpha,"matches":pose.matches}))
         }).collect();
-        let mut status = json!({"version":1,"revision":state.revision,"mode":state.mode,"active":false,"session":0,"output":null,"query":"","handwriting":false,"field":rect(Default::default()),"results_above":false,"handwriting_height":0,"result_count":0,"selected_id":null,"hovered_id":null,"results":[],"scene":scene});
+        let field_ready = self
+            .windows
+            .iter()
+            .enumerate()
+            .any(|(index, window)| window.mapped && self.canvas_search_panel_allowed(index));
+        let mut status = json!({"version":1,"revision":state.revision,"mode":state.mode,"active":false,"session":0,"output":null,"query":"","handwriting":false,"field":rect(Default::default()),"field_ready":field_ready,"results_above":false,"handwriting_height":0,"result_count":0,"selected_id":null,"hovered_id":null,"results":[],"scene":scene});
         if let Some(s) = &state.session {
             status["active"] = json!(true);
             status["session"] = json!(s.id);
@@ -48,7 +53,7 @@ impl App {
             status["result_count"] = json!(s.results.len());
             status["selected_id"] = json!(s.selected);
             status["hovered_id"] = json!(state.hovered);
-            status["results"]=json!(s.results.iter().map(|r|json!({"id":r.id,"title":r.title,"kind":r.kind,"selected":Some(&r.id)==s.selected.as_ref()})).collect::<Vec<_>>());
+            status["results"]=json!(s.results.iter().map(|r|json!({"id":r.id,"title":r.title,"kind":r.kind,"selected":Some(&r.id)==s.selected.as_ref(),"mapped":r.window.is_some()})).collect::<Vec<_>>());
         }
         serde_json::to_vec(&status).unwrap()
     }

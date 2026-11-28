@@ -144,6 +144,7 @@ mod tests {
                 title: "Apps".into(),
                 kind: "control".into(),
                 selected: false,
+                mapped: false,
             });
 
         let ui = crate::ui::test_support::Ui::new(

@@ -39,6 +39,7 @@ pub(super) struct Snapshot {
     pub filter: hearthspace_common::canvas_search::Filter,
     pub handwriting: bool,
     pub field: Bounds,
+    pub field_ready: bool,
     pub results_above: bool,
     pub handwriting_height: f64,
     pub result_count: usize,
@@ -61,6 +62,8 @@ pub(super) struct ResultEntry {
     pub title: String,
     pub kind: String,
     pub selected: bool,
+    #[serde(default)]
+    pub mapped: bool,
 }
 
 pub(super) struct State {
@@ -124,7 +127,6 @@ pub(super) fn windows(state: &ShellState) -> Vec<WindowView<ShellState>> {
     if !search.snapshot.active {
         return windows;
     }
-    windows.extend(apps::windows(state));
     windows.push(super::popup::window(
         search.window_id,
         "Canvas search",
@@ -136,6 +138,7 @@ pub(super) fn windows(state: &ShellState) -> Vec<WindowView<ShellState>> {
         field::view(state),
         close,
     ));
+    windows.extend(apps::windows(state));
     windows
 }
 
@@ -204,21 +207,12 @@ fn apply_snapshot(state: &mut ShellState, snapshot: Snapshot) {
     }
     search.result_windows.retain(|id, _| {
         !id.starts_with("app:")
-            || (snapshot.active && snapshot.results.iter().any(|result| result.id == *id))
+            || (!new_session
+                && snapshot.active
+                && snapshot.results.iter().any(|result| result.id == *id))
     });
-    if snapshot.active {
-        for result in snapshot
-            .results
-            .iter()
-            .filter(|result| result.kind == "app")
-        {
-            search
-                .result_windows
-                .entry(result.id.clone())
-                .or_insert_with(WindowId::next);
-        }
-    }
     search.snapshot = snapshot;
+    apps::admit(search, &state.catalog);
     search.error = None;
     if new_session && search.snapshot.active {
         state.dismiss_panels();

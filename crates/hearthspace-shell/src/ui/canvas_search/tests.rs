@@ -158,6 +158,7 @@ fn selection_announces_the_result_without_taking_editor_focus() {
         title: "Terminal".into(),
         kind: "item".into(),
         selected: false,
+        mapped: false,
     }];
     let mut ui = Ui::new(state, field, (420, 54));
     let editor = ui.harness.focused_widget_id();

@@ -80,6 +80,7 @@ fn control_card_has_a_native_action_and_does_not_open_until_accepted() {
             title: "Notifications".into(),
             kind: "control".into(),
             selected: false,
+            mapped: false,
         });
     let (sender, mut receiver) = tokio::sync::mpsc::channel(4);
     state.canvas_search.requests = Some(sender);
@@ -173,6 +174,7 @@ fn add_widget_card_uses_search_activation_even_when_the_kind_already_exists() {
             title: "Add Clock".into(),
             kind: "widget".into(),
             selected: true,
+            mapped: false,
         });
     let before = state.frame_layout.snapshot.outputs[0]
         .layout
