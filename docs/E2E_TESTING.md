@@ -123,8 +123,8 @@ mapped/maximized state alone does not establish that a buffer has been painted.
 The [E2E job](../.github/workflows/e2e.yml) uses a dedicated temporary artifact
 root and uploads `headless-e2e-evidence` for seven days on both success and failure. It includes test logs, Python workflow
 screenshots/accessibility snapshots, and retained Rust failure directories.
-Artifacts are limited to test-created log, JSON/JSONL, PNG, XML, and text files;
-ordinary session sockets and the host desktop are excluded.
+Artifacts are limited to test-created log, JSON/JSONL, PNG, raw BGRX, XML, and text
+files; ordinary session sockets and the host desktop are excluded.
 The Python terminal smoke copies its compositor log and artifacts into
 `terminal-smoke` under `HEARTHSPACE_SHELL_EVIDENCE`, including status and capture
 diagnostics when a control operation fails. Its recorded paths describe the

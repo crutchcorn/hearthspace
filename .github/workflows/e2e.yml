@@ -126,6 +126,7 @@ jobs:
             /tmp/hearthspace-e2e/**/*.json
             /tmp/hearthspace-e2e/**/*.jsonl
             /tmp/hearthspace-e2e/**/*.png
+            /tmp/hearthspace-e2e/**/*.bgrx
             /tmp/hearthspace-e2e/**/*.xml
             /tmp/hearthspace-e2e/**/*.txt
             ${{ runner.temp }}/hearthspace-xwayland-result.json

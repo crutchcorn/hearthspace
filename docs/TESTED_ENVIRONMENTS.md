@@ -20,6 +20,41 @@ Keep detailed captures and logs with the issue or test artifact. Use this page
 as the single inventory of named test systems; feature guides describe how to
 repeat the checks.
 
+## Canvas search over VNC in Parallels, 2026-11-28
+
+Search repair `86f5f82` ran in the MacBook guest above on aarch64 kernel
+`7.0.0-44-generic`, Mesa `26.0.8-1ubuntu0.3`, and WayVNC `0.9.1`. An isolated
+headless compositor and rich shell used one 1600×1000 output at scale 1, Mesa
+software GLES, and Lavapipe Vulkan. The real RFB client opened search with forty
+cold catalog apps, found the focused accessible editor, typed and narrowed to a
+mapped app preview, dismissed search, immediately typed into a replacement
+session, and launched a focused Foot window. The same workflow passed against
+the installed debug bundle `574fccfa6a81`.
+
+Before the repair, forty app windows were created synchronously before the
+editor, which was absent from sampled VNC frames for over thirteen seconds.
+The repaired shell presents the editor before admitting app previews. The
+regression waits for every starter widget's initial buffer before measuring the
+editor against the existing five-second first-buffer input reservation. The
+first test attempt started during shared renderer initialization and exceeded
+that budget; its evidence is retained alongside the corrected readiness barrier.
+
+Rust formatting, Ruff, workspace Clippy, the all-target build, and dependency
+checks passed; dependency checks reported warnings. All 2,721 Rust tests passed,
+with 26 ignored. The full Python run completed 733 cases with one failure in the
+existing Apps List empty-state sizing assertion: its 140-logical-pixel bottom gap
+still exceeds the 120-pixel limit, matching the recorded baseline. The new VNC
+regression and both widget workflows passed. The sizing assertion is unchanged.
+
+The independent VNC desktop was restarted after verifying it had no application
+windows. Its new compositor, shell, and settings service match the tested bundle;
+all starter widgets mapped, and the preceding VNC processes stopped. The prior
+installed release and VNC authentication configuration were retained. After
+reconnecting, the local user confirmed that Cmd+K showed the field and accepted
+typing in their viewer. These headless capture/input results establish no physical
+presentation, host-resize, locking, or sleep claim. Evidence is retained under
+`~/.local/state/hearthspace-investigations/20261128-vnc-canvas-search/`.
+
 ## Canvas widgets in Parallels, 2026-11-28
 
 The debug runtime from `010bcf6` ran on aarch64 kernel `7.0.0-44-generic`,

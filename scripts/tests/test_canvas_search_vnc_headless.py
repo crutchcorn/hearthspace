@@ -124,6 +124,7 @@ class CanvasSearchVncHeadlessTests(unittest.TestCase):
                         deadline.remaining()
                         client.frame()
                         state = smoke.control.query("canvas-search-status")
+                        deadline.remaining()
                         if state["active"] and state["field_ready"]:
                             break
                     smoke.record(
