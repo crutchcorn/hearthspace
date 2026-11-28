@@ -21,6 +21,7 @@ members = [
 ]
 default-members = ["crates/hearthspace-session"]
 exclude = [
+    "vendor/drm-ffi",
     "vendor/accesskit_atspi_common",
     "vendor/xilem",
     "vendor/masonry_winit",
@@ -31,6 +32,9 @@ exclude = [
 ]
 
 [patch.crates-io]
+# Avoid implicit hardware probes for disconnected DRM connectors.
+# Provenance and removal conditions: patches/README.md.
+drm-ffi = { path = "vendor/drm-ffi" }
 # Backport the upstream fix for out-of-order AT-SPI window activation.
 # Provenance and removal conditions: patches/README.md.
 accesskit_atspi_common = { path = "vendor/accesskit_atspi_common" }

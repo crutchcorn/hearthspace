@@ -1496,8 +1496,6 @@ dependencies = [
 [[package]]
 name = "drm-ffi"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51a91c9b32ac4e8105dec255e849e0d66e27d7c34d184364fb93e469db08f690"
 dependencies = [
  "drm-sys",
  "rustix 1.1.6",
