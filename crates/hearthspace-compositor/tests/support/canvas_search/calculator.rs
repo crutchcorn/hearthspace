@@ -148,6 +148,7 @@ fn canvas_search_fend_inline_results_copy_units_bases_and_precision_verbatim() {
         ("5 ft to m", "1.524 m"),
         ("100°C to °F", "212 °F"),
         ("255 to hex", "ff"),
+        ("2^120", "1329227995784915872903807060280344576"),
         ("sqrt(-1)", "approx. 0 + i"),
         ("1/3 to fraction", "1/3"),
         ("1/3 to 15 sf", "approx. 0.333333333333333"),

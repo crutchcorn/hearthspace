@@ -21,6 +21,9 @@ mod catalog;
 mod details;
 use catalog::{ENTRIES, Entry};
 
+// Card width minus padding, the native button border, icon and column gap.
+const CARD_TEXT_WIDTH: f64 = 240.0 - 32.0 - 2.0 - 30.0 - 14.0;
+
 const CALCULATION: Entry = Entry {
     id: hearthspace_common::canvas_search::calculator::RESULT_ID,
     title: "Calculator",
@@ -104,16 +107,24 @@ fn view(state: &ShellState, entry: &'static Entry) -> impl WidgetView<ShellState
                     .color(palette.text),
                 )
                 .width(30.0.px()),
-                flex_col((
-                    label(title)
-                        .text_size(14.0)
-                        .weight(FontWeight::SEMI_BOLD)
-                        .color(palette.text)
-                        .line_break_mode(LineBreaking::Clip),
-                    details::view(state, entry.id, detail),
-                ))
-                .cross_axis_alignment(CrossAxisAlignment::Start)
-                .gap(5.0.px())
+                sized_box(
+                    flex_col((
+                        sized_box(
+                            label(title)
+                                .text_size(14.0)
+                                .weight(FontWeight::SEMI_BOLD)
+                                .color(palette.text)
+                                .line_break_mode(LineBreaking::Clip),
+                        )
+                        .width(CARD_TEXT_WIDTH.px()),
+                        details::view(state, entry.id, detail),
+                    ))
+                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .gap(5.0.px()),
+                )
+                // Constrain both the column and its label: start-aligned children
+                // otherwise retain their unbounded intrinsic text width.
+                .width(CARD_TEXT_WIDTH.px())
                 .flex(1.0),
             ))
             .gap(14.0.px()),

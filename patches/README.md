@@ -197,7 +197,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 - **Removal:** upgrade to a compatible upstream revision carrying initial
   per-window defaults. Remove both Git-source Cargo patches, vendor directories,
   and the source patch; refresh `Cargo.lock` and rerun the CPU and real-window
-  appearance checks. Keep the regression until upstream coverage replaces it.
+  appearance checks. Keep the regression until upstream coverage replaces it. Preserve Masonry Winit
+  vendoring while its clipboard or lifecycle repairs remain necessary.
 
 ## Masonry retired-window presentation
 
@@ -236,8 +237,37 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   resulting placement, and require an unchanged shell PID.
 - **Removal:** adopt a compatible upstream revision that passes these lifecycle
   regressions and native group-movement acceptance without this patch. Preserve
-  vendoring and the initial-window-properties patch until that separate repair
-  also meets its removal condition.
+  vendoring and the initial-window-properties and native-clipboard patches until
+  those separate repairs also meet their removal conditions.
+
+## Masonry native Wayland clipboard
+
+- **Dependency:** vendored `masonry_winit` 0.4.0 at Xilem revision
+  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88).
+- **Patch:** [select the native clipboard transport](masonry-wayland-clipboard.patch).
+  Initialize after Winit resumes, choosing copypasta's existing Wayland provider
+  for a Wayland display. Retain Winit's `OwnedDisplayHandle` until the clipboard
+  worker has shut down. X11 and other platforms retain their existing provider.
+- **Reason:** copypasta's default Linux `ClipboardContext` is X11. With no
+  `DISPLAY`, Masonry fell back to a no-op clipboard; with X11 available it still
+  used a different client connection from the focused Wayland shell. Cutting text
+  could delete it while Ctrl+V inserted nothing. Injecting `ClipboardPaste` into
+  a widget bypasses this broken transport and cannot establish real paste support.
+- **Upstream basis:** the pinned runner creates `ClipboardContext::new()` without
+  consulting Winit's display. This is a local adapter using copypasta 0.10.2 and
+  Winit 0.30.13 public APIs, with no dependency or protocol changes. No upstream
+  report has been published for this repair.
+- **Verification:** with the E2E environment from [the test guide](../docs/E2E_TESTING.md),
+  `python3 -m unittest discover -s scripts/tests -p test_canvas_search_clipboard_headless.py -v`
+  starts real shell windows with `DISPLAY` removed. Real Ctrl+V must paste an
+  external offer, restore cut text, replace selected text with a Unicode
+  conversion, and produce its answer. The original binary fails its first paste.
+  Repeat the shared workflow on an owned native VT and paste a selected answer
+  into an ordinary application. Widget-only editor tests remain complementary.
+- **Removal:** adopt a compatible upstream runtime that selects Wayland's
+  clipboard using its live display connection and passes these real transport
+  and native workflows. Retain the independent window-property and lifecycle
+  repairs until their own removal conditions are met.
 
 ## Smithay XSettings publication
 

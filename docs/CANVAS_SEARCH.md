@@ -19,7 +19,10 @@ Type a calculation such as `6 * 7`, `(12 + 3) / 5`, or `sqrt(81)` to get an
 answer card before the other matching results. Select it with Up/Down and Enter,
 or click **Copy answer**, to copy just the displayed answer and close search.
 Focus returns to the previous app, ready to paste. The ordinary clipboard keeps
-the answer after search closes; primary selection is unchanged.
+the answer after search closes; primary selection is unchanged. Ctrl+V pastes
+into the field, including Unicode expressions; Ctrl+A and Ctrl+X select and cut.
+Long answers stay within the card's text area, while selection copies the entire
+result rather than its clipped visual prefix.
 
 Calculations use [fend's inline preview syntax](https://github.com/printfn/fend),
 including unit and temperature conversion, mathematical functions, complex

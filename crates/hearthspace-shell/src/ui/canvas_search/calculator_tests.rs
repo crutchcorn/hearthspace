@@ -102,24 +102,30 @@ fn calculator_card_copies_on_mouse_activation_and_is_inaccessible_after_dismissa
 }
 
 #[test]
-fn unit_answer_is_named_in_the_native_card_and_activates_with_its_query() {
+fn unit_and_long_answers_keep_full_accessible_names_and_query_guards() {
     fn card(
         state: &ShellState,
     ) -> impl WidgetView<ShellState, Widget = masonry::widgets::SizedBox> + use<> {
         sized_box(super::view(state, &CALCULATION))
     }
-    let (mut state, mut requests) = state();
-    state.canvas_search.query = "5 ft to m".into();
-    state.canvas_search.snapshot.query = "5 ft to m".into();
-    state.canvas_search.snapshot.results[0].title = "1.524 m".into();
-    let mut ui = Ui::new(state, card, (240, 72));
-    let button = ui.button("= 1.524 m Copy answer");
-    ui.harness.mouse_click_on(button, None);
-    ui.dispatch(&card);
-    assert_eq!(
-        activation(requests.try_recv().unwrap()),
-        serde_json::json!({
-            "session":3,"id":CALCULATION.id,"query":"5 ft to m"
-        })
-    );
+    for (query, answer) in [
+        ("5 ft to m", "1.524 m"),
+        ("2^120", "1329227995784915872903807060280344576"),
+    ] {
+        let (mut state, mut requests) = state();
+        state.canvas_search.query = query.into();
+        state.canvas_search.snapshot.query = query.into();
+        state.canvas_search.snapshot.results[0].title = answer.into();
+        let mut ui = Ui::new(state, card, (240, 72));
+        let name = format!("= {answer} Copy answer");
+        let button = ui.button(&name);
+        ui.harness.mouse_click_on(button, None);
+        ui.dispatch(&card);
+        assert_eq!(
+            activation(requests.try_recv().unwrap()),
+            serde_json::json!({
+                "session":3,"id":CALCULATION.id,"query":query
+            })
+        );
+    }
 }
