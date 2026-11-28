@@ -176,7 +176,10 @@ impl Widget for PanelWidget {
         } else {
             20.0
         };
-        let shape = rect.inset(-0.5).to_rounded_rect(radius - 0.5);
+        // Cards have tightly sized native surfaces; keep their complete 2px
+        // selection stroke inside the buffer instead of clipping its right edge.
+        let inset = if self.kind == Kind::Card { 1.0 } else { 0.5 };
+        let shape = rect.inset(-inset).to_rounded_rect(radius - inset);
         let raised = shell || (self.kind == Kind::Card && active);
         painter
             .fill(

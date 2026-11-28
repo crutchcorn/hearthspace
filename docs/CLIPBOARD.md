@@ -40,6 +40,15 @@ that explicit payload until replaced, and serves it through bounded asynchronous
 transfers so a stalled paste recipient cannot freeze the desktop. The `type`
 command retains its keyboard-event behavior and US ASCII mapping.
 
+Selecting a calculator answer in [canvas search](CANVAS_SEARCH.md) also copies
+compositor-owned text. Only the displayed answer replaces the ordinary clipboard;
+editing or dismissing the query does not change it. The answer remains available
+after the search field closes. The shell's native text fields, including canvas
+search, use the clipboard provider for their actual Winit display. Wayland
+copy, cut and paste use the focused client's Wayland connection and do not
+require an X11 display. Clipboard-provider initialization and connection lifetime
+are described in the [patch ledger](../patches/README.md#masonry-native-wayland-clipboard).
+
 Large X11 transfers use Satellite's INCR implementation. Desktop-file transfers
 use at most 64 KiB per X property chunk and verify both requestor window and
 property when consuming an acknowledgment. The compatibility repairs and
