@@ -1,0 +1,157 @@
+--- a/masonry_winit/src/event_loop_runner.rs
++++ b/masonry_winit/src/event_loop_runner.rs
+@@ -7,8 +7,7 @@
+ use std::sync::{Arc, mpsc};
+
+ use accesskit_winit::Adapter;
+-use copypasta::nop_clipboard::NopClipboardContext;
+-use copypasta::{ClipboardContext, ClipboardProvider};
++use copypasta::ClipboardProvider;
+ use masonry_core::app::{
+     RenderRoot, RenderRootOptions, RenderRootSignal, VisualLayerKind, WindowSizePolicy,
+ };
+@@ -237,7 +236,7 @@
+     #[cfg(target_os = "macos")]
+     resized_window: Option<HandleId>,
+
+-    clipboard_cx: Box<dyn ClipboardProvider>,
++    clipboard_cx: Option<Box<dyn ClipboardProvider>>,
+
+     // Is `Some` if the most recently displayed frame was an animation frame.
+     last_anim: Option<Instant>,
+@@ -414,16 +413,6 @@
+
+         let (signal_sender, signal_receiver) = mpsc::channel::<(WindowId, RenderRootSignal)>();
+
+-        let clipboard_cx =
+-            ClipboardContext::new().map(|cx| -> Box<dyn ClipboardProvider> { Box::new(cx) });
+-        let clipboard_cx = if cfg!(target_os = "linux") {
+-            // If we're running on Linux, we might fail to get the clipboard context because
+-            // we're using Wayland, so we fall back to NopClipboardContext to be safe.
+-            clipboard_cx.unwrap_or_else(|_| Box::new(NopClipboardContext))
+-        } else {
+-            clipboard_cx.unwrap()
+-        };
+-
+         Self {
+             is_suspended: true,
+             render_cx,
+@@ -440,7 +429,7 @@
+             #[cfg(target_os = "macos")]
+             resized_window: None,
+
+-            clipboard_cx,
++            clipboard_cx: None,
+
+             signal_sender,
+             default_properties: Arc::new(default_properties),
+@@ -500,6 +489,8 @@
+         }
+
+         self.is_suspended = false;
++        self.clipboard_cx
++            .get_or_insert_with(|| crate::clipboard::for_display(event_loop));
+
+         // Surfaces for existing windows will be recreated on-demand in the redraw method
+
+@@ -878,7 +869,7 @@
+                         && action_mod
+                         && k.state == KeyState::Down
+                     {
+-                        match self.clipboard_cx.get_contents() {
++                        match self.clipboard_cx.as_mut().unwrap().get_contents() {
+                             Ok(text) => {
+                                 window
+                                     .render_root
+@@ -1086,7 +1077,9 @@
+                     handle.set_ime_cursor_area(position, size);
+                 }
+                 RenderRootSignal::ClipboardStore(text) => {
+-                    self.clipboard_cx.set_contents(text).unwrap();
++                    if let Err(error) = self.clipboard_cx.as_mut().unwrap().set_contents(text) {
++                        tracing::warn!(?error, "Unable to store clipboard contents");
++                    }
+                 }
+                 RenderRootSignal::RequestRedraw => {
+                     need_redraw.insert(*handle_id);
+--- a/masonry_winit/src/lib.rs
++++ b/masonry_winit/src/lib.rs
+@@ -89,6 +89,7 @@
+ use vello as _;
+
+ mod app_driver;
++mod clipboard;
+ mod convert_winit_event;
+ mod event_loop_runner;
+ mod vello_util;
+--- /dev/null
++++ b/masonry_winit/src/clipboard.rs
+@@ -0,0 +1,68 @@
++// Copyright 2026 the Xilem Authors
++// SPDX-License-Identifier: Apache-2.0
++
++//! Clipboard transport follows Winit's actual display, rather than `$DISPLAY`.
++use copypasta::{ClipboardContext, ClipboardProvider, nop_clipboard::NopClipboardContext};
++use winit::event_loop::ActiveEventLoop;
++
++pub(crate) fn for_display(event_loop: &ActiveEventLoop) -> Box<dyn ClipboardProvider> {
++    #[cfg(target_os = "linux")]
++    {
++        use winit::raw_window_handle::{HasDisplayHandle, RawDisplayHandle};
++        let display = event_loop.owned_display_handle();
++        let raw = display.display_handle().map(|handle| handle.as_raw());
++        if let Ok(RawDisplayHandle::Wayland(handle)) = raw {
++            return Box::new(wayland::Clipboard::new(display, handle));
++        }
++    }
++    #[cfg(not(target_os = "linux"))]
++    let _ = event_loop;
++    let context = ClipboardContext::new()
++        .map(|provider| -> Box<dyn ClipboardProvider> { Box::new(provider) });
++    if cfg!(target_os = "linux") {
++        context.unwrap_or_else(|error| {
++            tracing::warn!(?error, "Unable to initialize clipboard");
++            Box::new(NopClipboardContext)
++        })
++    } else {
++        context.unwrap()
++    }
++}
++
++#[cfg(target_os = "linux")]
++mod wayland {
++    use copypasta::{ClipboardProvider, wayland_clipboard};
++    use std::error::Error;
++    use winit::{event_loop::OwnedDisplayHandle, raw_window_handle::WaylandDisplayHandle};
++
++    pub(super) struct Clipboard {
++        // Drop the worker before its connection owner, including after Winit exits.
++        provider: wayland_clipboard::Clipboard,
++        _display: OwnedDisplayHandle,
++    }
++
++    impl Clipboard {
++        #[allow(unsafe_code)]
++        pub(super) fn new(display: OwnedDisplayHandle, handle: WaylandDisplayHandle) -> Self {
++            // SAFETY: handle comes from this owned Winit display. Keeping that
++            // owner until after provider drop keeps wl_display valid for its worker.
++            let (_, provider) = unsafe {
++                wayland_clipboard::create_clipboards_from_external(handle.display.as_ptr())
++            };
++            Self {
++                provider,
++                _display: display,
++            }
++        }
++    }
++
++    impl ClipboardProvider for Clipboard {
++        fn get_contents(&mut self) -> Result<String, Box<dyn Error + Send + Sync>> {
++            self.provider.get_contents()
++        }
++
++        fn set_contents(&mut self, text: String) -> Result<(), Box<dyn Error + Send + Sync>> {
++            self.provider.set_contents(text)
++        }
++    }
++}
