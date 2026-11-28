@@ -66,6 +66,17 @@ pub(in crate::compositor) struct TouchTracker {
 }
 
 impl TouchTracker {
+    pub(in crate::compositor) fn pending_single_contact(
+        &self,
+        device: &str,
+        slot: TouchSlot,
+    ) -> bool {
+        self.device.as_deref() == Some(device)
+            && self.contacts.len() == 1
+            && self.contacts.contains_key(&slot)
+            && matches!(self.mode, Mode::Pending)
+    }
+
     pub(super) fn has_device_input(&self, device: &str) -> bool {
         self.device.as_deref() == Some(device)
             || self.pending.iter().any(|(owner, _)| owner == device)

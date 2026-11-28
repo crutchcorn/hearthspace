@@ -9,6 +9,7 @@ use smithay::{
 
 mod app;
 mod commands;
+mod long_press;
 mod widgets;
 
 #[derive(Default)]
@@ -16,6 +17,7 @@ pub(super) struct State {
     pub(super) current: Option<DesktopContext>,
     app_ids: std::collections::BTreeSet<String>,
     sequence: u64,
+    long_press: Option<long_press::LongPress>,
     anchor: Point<i32, Logical>,
     canvas_anchor: Option<(f64, f64)>,
     suppress_release: bool,
@@ -208,6 +210,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn reset_desktop_context(&mut self) {
+        self.desktop.context.long_press = None;
         self.desktop.context.current = None;
         self.desktop.context.return_focus = None;
         self.desktop.context.source_window = None;

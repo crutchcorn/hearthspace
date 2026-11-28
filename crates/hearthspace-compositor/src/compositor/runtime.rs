@@ -163,6 +163,10 @@ pub(in crate::compositor) fn run_event_loop(
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
+        let timeout = match (timeout, data.state.desktop_long_press_timeout()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         event_loop.dispatch(timeout, data)?;
         data.maintain_captures();
 
@@ -182,6 +186,7 @@ pub(in crate::compositor) fn run_event_loop(
             data.state.repeat_device_control();
             data.state.maintain_favorite_drawing();
             data.state.maintain_ui_touch();
+            data.state.maintain_desktop_long_press(Instant::now());
             data.state.advance_desktop_edge_pan();
         } else {
             data.state.clear_favorite_drawing();

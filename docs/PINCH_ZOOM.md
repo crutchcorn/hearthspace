@@ -195,3 +195,12 @@ commands, and persistent-switcher acceptance.
 Synthetic device tests can establish routing and visible presentation in the
 chosen environment. They do not reproduce a person's physical finger feel or
 establish gesture support for every input device.
+
+## Touch context menus
+
+Hold one finger still for 600 milliseconds on empty canvas, a desktop item, or
+a canvas widget to open its context menu. The menu opens before you lift your
+finger; lifting does not activate a menu item. Ordinary taps and dragging keep
+their existing behavior. Moving eight logical pixels, adding another contact,
+cancelling touch, or changing the original target or viewport cancels the hold.
+Application windows and frame controls retain their own touch handling.

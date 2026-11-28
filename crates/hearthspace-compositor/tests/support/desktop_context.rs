@@ -333,3 +333,6 @@ fn desktop_context_lock_cancels_pending_menu_without_stealing_a_later_app_releas
     assert_eq!(client.releases().last().unwrap().0, normal);
     finish(&mut compositor);
 }
+
+#[path = "desktop_context/touch.rs"]
+mod touch;
