@@ -60,15 +60,7 @@ CONTROL_CORNERS = {
 
 
 def button_selector(name, role="button"):
-    query = selector(name, role=role)
-    if role == "button":
-        # AccessKit exports native buttons with toggled state as ToggleButton.
-        # Launcher layout/mode controls remain ordinary pointer targets.
-        query = (
-            f"({SHELL}//*[(@role='button' or @role='toggle button') "
-            f"and @showing='true' and @name='{name}'])[1]"
-        )
-    return query
+    return selector(name, role=role)
 
 
 def elements(smoke, name, *, role="button"):

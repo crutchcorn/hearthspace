@@ -81,9 +81,10 @@ class MapCoordinateTests(unittest.TestCase):
         self.assertEqual(smoke.control.status.call_count, 2)
 
     def test_map_button_selector_excludes_popover_heading_with_same_name(self):
-        self.assertIn(
-            "@role='button'", map_checks.selector("Canvas map", role="button")
-        )
+        query = map_checks.selector("Canvas map", role="button")
+        self.assertIn("(@role='button' or @role='toggle button')", query)
+        self.assertIn("@showing='true'", query)
+        self.assertIn("@name='Canvas map'", query)
 
     def test_zoom_percentage_refreshes_its_target_when_zoom_starts_after_status(self):
         smoke = Mock()

@@ -36,7 +36,11 @@ def map_image(smoke):
 
 
 def selector(name, *, role=None):
-    role_filter = f"@role='{role}' and " if role else ""
+    # AccessKit exposes buttons with a pressed state as AT-SPI toggle buttons.
+    if role == "button":
+        role_filter = "(@role='button' or @role='toggle button') and "
+    else:
+        role_filter = f"@role='{role}' and " if role else ""
     return f"({SHELL}//*[{role_filter}@showing='true' and @name='{name}'])[1]"
 
 
