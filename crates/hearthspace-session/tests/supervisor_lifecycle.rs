@@ -311,13 +311,26 @@ fn ready_compositor(fixture: &Fixture) {
     script(
         &fixture.0.join("hearthspace-compositor"),
         r#"#!/usr/bin/python3
-import os, socket, time
+import os, socket, json
 open(os.environ['HEARTHSPACE_HOST_XDG_RUNTIME_DIR'] + '/compositor-started', 'w').close()
+wayland = socket.socket(socket.AF_UNIX)
+wayland.bind(os.path.join(os.environ['XDG_RUNTIME_DIR'], os.environ['HEARTHSPACE_WAYLAND_DISPLAY']))
+wayland.listen()
 with socket.socket(socket.AF_UNIX) as server:
-    server.bind(os.path.join(os.environ['XDG_RUNTIME_DIR'], os.environ['HEARTHSPACE_WAYLAND_DISPLAY']))
+    server.bind(os.environ['HEARTHSPACE_COMMAND_SOCKET'])
     server.listen()
     while True:
-        time.sleep(.1)
+        conn, _ = server.accept()
+        with conn:
+            request = conn.recv(1024)
+            if not request: continue
+            assert request == b'status\n'
+            payload = json.dumps({
+                'backend': 'native', 'active': True, 'locked': False,
+                'recovery_ready': True, 'shell_ready': False,
+                'outputs': [{'name': 'fixture', 'frame_id': 0}],
+            }).encode()
+            conn.sendall(('ok %d\n' % len(payload)).encode() + payload)
 "#,
     );
 }
