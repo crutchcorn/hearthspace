@@ -204,6 +204,7 @@ mod sampling_tests {
             filter: Default::default(),
             restore_tool: None,
             query: String::new(),
+            calculation: None,
             field: Rect::default(),
             above: false,
             selected: None,

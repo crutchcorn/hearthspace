@@ -17,6 +17,41 @@ An empty query shows desktop items, installed apps, widgets, controls and tools.
 Windows join the results once the query contains text, ordered from front to back
 after desktop items.
 
+Type a calculation such as `6 * 7`, `(12 + 3) / 5`, or `sqrt(81)` to get an
+answer card before the other matching results. Select it with Up/Down and Enter,
+or click **Copy answer**, to copy just the displayed answer and close search.
+Focus returns to the previous app, ready to paste. The ordinary clipboard keeps
+the answer after search closes; primary selection is unchanged. Ctrl+V pastes
+into the field, including Unicode expressions; Ctrl+A and Ctrl+X select and cut.
+Long answers stay within the card's text area, while selection copies the entire
+result rather than its clipped visual prefix.
+
+Calculations use [fend's inline preview syntax](https://github.com/printfn/fend),
+including unit and temperature conversion, mathematical functions, complex
+numbers, number bases, dates and text results. For example:
+
+| Query | Answer |
+| --- | --- |
+| `5 ft to m` | `1.524 m` |
+| `100°C to °F` | `212 °F` |
+| `2 hours 30 minutes to minutes` | `150 minutes` |
+| `255 to hex` | `ff` |
+| `5!` | `120` |
+| `1/3 to fraction` | `1/3` |
+| `1/3 to 15 sf` | `approx. 0.333333333333333` |
+
+Fend controls precision and formatting; the copied text includes any units and
+`approx.` marker exactly as displayed. Each query has a fresh context, so
+`a = 2; 5a` works within one query, but assignments do not carry into later
+queries. `×`, `÷`, and `−` work too, as does numeric shorthand such as `.5 + 2.`.
+Fend can complete some missing closing
+parentheses, such as `(2*3`.
+
+Invalid expressions, results identical to the query, multiline output and
+results longer than 50 bytes produce no calculator card. Random calculations
+are disabled by fend's preview API. No live currency-rate provider is configured,
+so conversions requiring exchange rates are unavailable.
+
 Up and Down cycle through results. Enter or a click activates the selected item:
 
 - App results launch an app; files and folders use their existing default opener.
@@ -78,6 +113,16 @@ temporary transforms, input isolation and window activation. The shell's
 `ui/canvas_search` module owns the native field, app cards, and live control previews.
 No model or handwriting runtime is included.
 
+The shared `canvas_search::calculator` adapter passes queries directly to
+`fend-core::evaluate_preview_with_interrupt`, preserving its supported syntax
+and result formatting instead of parsing the output back into a scalar. Results
+are cached per query, limited to 512 input bytes, and use a cooperative 50 ms
+evaluation deadline. Fend's preview API applies the single-line output limits.
+The compositor derives the result from the current query and owns the copied text. Shell activations include their
+query so an outdated result cannot copy a replacement answer. Changing the query
+also cancels any held click on the calculator card without releasing its input
+ownership to another target.
+
 Control preview surfaces stay allocated across searches to avoid repeated
 native-window creation on the interaction path. The compositor hides them
 outside the active search; inactive and unmatched card contents are stashed
@@ -100,6 +145,9 @@ versus displayed object geometry. Stale session commands and late surfaces are
 rejected. Locking or losing the VT clears search and invalidates deferred actions.
 Control activation uses a short-lived, one-use compositor token before the shell
 opens a dropdown; desktop file/app activation retains its existing token path.
+Calculator results use `id: "calculation:answer"` and `kind: "calculation"`;
+their title is the exact text to copy. Automation can include `query` in an
+activation payload to reject an answer from an outdated query.
 
 Geometry tests cover dense result grids, compact and offset outputs, and motion
 clipping. Native widget tests cover editing, selection, empty states and control

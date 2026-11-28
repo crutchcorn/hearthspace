@@ -7,8 +7,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, mpsc};
 
 use accesskit_winit::Adapter;
-use copypasta::nop_clipboard::NopClipboardContext;
-use copypasta::{ClipboardContext, ClipboardProvider};
+use copypasta::ClipboardProvider;
 use masonry_core::app::{
     RenderRoot, RenderRootOptions, RenderRootSignal, VisualLayerKind, WindowSizePolicy,
 };
@@ -237,7 +236,7 @@ pub struct MasonryState {
     #[cfg(target_os = "macos")]
     resized_window: Option<HandleId>,
 
-    clipboard_cx: Box<dyn ClipboardProvider>,
+    clipboard_cx: Option<Box<dyn ClipboardProvider>>,
 
     // Is `Some` if the most recently displayed frame was an animation frame.
     last_anim: Option<Instant>,
@@ -414,16 +413,6 @@ impl MasonryState {
 
         let (signal_sender, signal_receiver) = mpsc::channel::<(WindowId, RenderRootSignal)>();
 
-        let clipboard_cx =
-            ClipboardContext::new().map(|cx| -> Box<dyn ClipboardProvider> { Box::new(cx) });
-        let clipboard_cx = if cfg!(target_os = "linux") {
-            // If we're running on Linux, we might fail to get the clipboard context because
-            // we're using Wayland, so we fall back to NopClipboardContext to be safe.
-            clipboard_cx.unwrap_or_else(|_| Box::new(NopClipboardContext))
-        } else {
-            clipboard_cx.unwrap()
-        };
-
         Self {
             is_suspended: true,
             render_cx,
@@ -440,7 +429,7 @@ impl MasonryState {
             #[cfg(target_os = "macos")]
             resized_window: None,
 
-            clipboard_cx,
+            clipboard_cx: None,
 
             signal_sender,
             default_properties: Arc::new(default_properties),
@@ -500,6 +489,8 @@ impl MasonryState {
         }
 
         self.is_suspended = false;
+        self.clipboard_cx
+            .get_or_insert_with(|| crate::clipboard::for_display(event_loop));
 
         // Surfaces for existing windows will be recreated on-demand in the redraw method
 
@@ -878,7 +869,7 @@ impl MasonryState {
                         && action_mod
                         && k.state == KeyState::Down
                     {
-                        match self.clipboard_cx.get_contents() {
+                        match self.clipboard_cx.as_mut().unwrap().get_contents() {
                             Ok(text) => {
                                 window
                                     .render_root
@@ -1086,7 +1077,9 @@ impl MasonryState {
                     handle.set_ime_cursor_area(position, size);
                 }
                 RenderRootSignal::ClipboardStore(text) => {
-                    self.clipboard_cx.set_contents(text).unwrap();
+                    if let Err(error) = self.clipboard_cx.as_mut().unwrap().set_contents(text) {
+                        tracing::warn!(?error, "Unable to store clipboard contents");
+                    }
                 }
                 RenderRootSignal::RequestRedraw => {
                     need_redraw.insert(*handle_id);

@@ -93,6 +93,7 @@ pub(super) fn content(
         chain,
         overflow,
         owns_menu,
+        state.appearance.palette,
     );
     if grouped {
         strip.boxed()

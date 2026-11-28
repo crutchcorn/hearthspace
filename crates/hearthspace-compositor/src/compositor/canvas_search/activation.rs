@@ -17,6 +17,11 @@ impl App {
             .find(|r| r.id == id)
             .cloned()
             .ok_or("search result is unavailable")?;
+        if result.kind == "calculation" {
+            self.copy_clipboard_text(&result.title)?;
+            self.close_canvas_search(true);
+            return Ok(());
+        }
         let output = s.output.clone();
         let view = s.view;
         if result.kind == "widget" {

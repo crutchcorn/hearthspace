@@ -20,11 +20,12 @@ pub(super) fn strip(
     output: &ShellOutputInstance,
     state: &TrayState,
     reserved_width: f64,
+    palette: components::Palette,
 ) -> Option<impl WidgetView<ShellState> + use<>> {
     tray_state::visible(&state.snapshot).next()?;
     let icons = tray_state::visible(&state.snapshot)
         .take(tray_state::capacity(output.tray.bar_width - reserved_width))
-        .map(|item| tray_button::icon(output.key(), item))
+        .map(|item| tray_button::icon(output.key(), item, palette))
         .collect::<Vec<_>>();
     Some(flex_row(icons).gap(4.0.px()))
 }
@@ -36,11 +37,12 @@ pub(super) fn frame_strip(
     chain: &super::frame_layout::focus::Chain,
     scroll_in_parent: bool,
     owns_menu: bool,
+    palette: components::Palette,
 ) -> impl WidgetView<ShellState> + use<> {
     let icons = tray_state::visible(&state.snapshot)
         .enumerate()
         .map(|(index, item)| {
-            let mut icon = tray_button::icon(output.key(), item);
+            let mut icon = tray_button::icon(output.key(), item, palette);
             icon.appearance.scroll_in_parent = scroll_in_parent;
             icon.appearance.selected =
                 owns_menu && output.tray.open && output.tray.item.as_ref() == Some(&item.key);

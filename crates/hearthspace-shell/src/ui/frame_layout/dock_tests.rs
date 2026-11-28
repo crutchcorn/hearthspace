@@ -108,7 +108,15 @@ fn view(
             false,
             &Default::default(),
         ),
-        tray_view::frame_strip(output, &state.tray, false, &Default::default(), false, true),
+        tray_view::frame_strip(
+            output,
+            &state.tray,
+            false,
+            &Default::default(),
+            false,
+            true,
+            state.appearance.palette,
+        ),
         output
             .tray
             .open
