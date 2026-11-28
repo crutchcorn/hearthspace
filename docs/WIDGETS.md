@@ -35,9 +35,12 @@ but moving or removing one must not change the other. Adding a widget always
 creates another instance, including when that kind is already on another part
 of the canvas, on the frame, or on another output.
 
-Opening a status widget's popover highlights only the instance that opened it, even when
+Opening a widget's popover highlights only the instance that opened it, even when
 other copies show the same device state. A shortcut-opened popover highlights the
-instance chosen as its anchor.
+instance chosen as its anchor. This applies to status controls, app launchers,
+dock search, application trays, canvas maps, and tool-menu indicators. Global
+state such as the active canvas tool, running applications, or a device reading
+remains shared across copies.
 
 The app launcher is independently placeable. Its button opens the same installed
 app catalog from either the canvas or the frame. Opening a launcher must not

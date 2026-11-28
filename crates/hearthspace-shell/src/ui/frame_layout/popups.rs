@@ -119,24 +119,10 @@ pub(in crate::ui) fn defer(state: &mut ShellState, key: &str, popup: Popup) -> b
         .as_ref()
         .map(|origin| origin.target.clone())
         .or_else(|| {
-            let layout = state
-                .frame_layout
-                .snapshot
-                .outputs
-                .iter()
-                .find(|output| output.output == key)?;
-            let instance = if id == "apps" {
-                layout
-                    .layout
-                    .widget_id("launcher")
-                    .or_else(|| layout.layout.widget_id("apps"))
-            } else {
-                layout.layout.widget_id(id)
-            }?;
-            Some(hearthspace_common::frame_layout::LayoutTarget::widget(
-                instance,
-            ))
+            default_widget(state, key, id)
+                .map(hearthspace_common::frame_layout::LayoutTarget::widget)
         });
+
     let command = format!(
         "frame-popup-anchor {}",
         serde_json::to_string(&hearthspace_ipc::frame_layout::Anchor {
@@ -232,15 +218,24 @@ pub(super) fn is_widget_owner(
             && origin.target == hearthspace_common::frame_layout::LayoutTarget::widget(instance);
     }
     // Global shortcuts use the same default instance as the anchor request.
-    state
+    default_widget(state, output, kind).as_deref() == Some(instance)
+}
+
+fn default_widget(state: &ShellState, output: &str, kind: &str) -> Option<String> {
+    let layout = &state
         .frame_layout
         .snapshot
         .outputs
         .iter()
-        .find(|layout| layout.output == output)
-        .and_then(|output| output.layout.widget_id(kind))
-        .as_deref()
-        == Some(instance)
+        .find(|layout| layout.output == output)?
+        .layout;
+    if matches!(kind, "apps" | "launcher") {
+        layout
+            .widget_id("launcher")
+            .or_else(|| layout.widget_id("apps"))
+    } else {
+        layout.widget_id(kind)
+    }
 }
 
 #[cfg(test)]

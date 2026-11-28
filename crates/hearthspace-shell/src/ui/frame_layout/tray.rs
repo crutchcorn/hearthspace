@@ -85,7 +85,15 @@ pub(super) fn content(
         } else {
             desired.0 > bounded.0
         };
-    let strip = crate::ui::tray_view::frame_strip(output, &state.tray, vertical, chain, overflow);
+    let owns_menu = super::popups::is_widget_owner(state, output.key(), instance, "tray");
+    let strip = crate::ui::tray_view::frame_strip(
+        output,
+        &state.tray,
+        vertical,
+        chain,
+        overflow,
+        owns_menu,
+    );
     if grouped {
         strip.boxed()
     } else {

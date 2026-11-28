@@ -64,7 +64,7 @@ fn panel_view(
 fn button_view(
     state: &ShellState,
 ) -> impl WidgetView<ShellState, Widget = masonry::widgets::SizedBox> + use<> {
-    sized_box(map_button(&state.outputs[0]))
+    sized_box(map_button(&state.outputs[0], state.outputs[0].show_map))
 }
 
 #[test]

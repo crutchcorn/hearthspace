@@ -90,6 +90,7 @@ fn every_active_app_has_an_icon_without_a_container_button() {
                 vertical,
                 &chain,
                 false,
+                true,
             ))
         };
         let mut state = state();

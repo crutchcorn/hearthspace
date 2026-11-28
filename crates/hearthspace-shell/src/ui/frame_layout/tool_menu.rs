@@ -124,6 +124,7 @@ pub(in crate::ui) fn size(state: &ShellState, output: &ShellOutputInstance) -> L
 pub(super) fn trigger(
     state: &ShellState,
     output: &ShellOutputInstance,
+    instance: &str,
     chain: &focus::Chain,
 ) -> impl WidgetView<ShellState> + use<> {
     let key = output.key().to_owned();
@@ -136,7 +137,9 @@ pub(super) fn trigger(
         primary
     };
     let entry = &TOOLS[index(displayed)];
-    let open = output.show_controls && output.quick_panel == Kind::Tools;
+    let open = output.show_controls
+        && output.quick_panel == Kind::Tools
+        && super::popups::is_widget_owner(state, output.key(), instance, "tools");
     let name = if compact {
         "Canvas tools".into()
     } else {
@@ -159,7 +162,7 @@ pub(super) fn trigger(
                 ))
                 .gap(0.0.px()),
                 name,
-                Some(selected),
+                Some(selected || open),
                 move |state: &mut ShellState| {
                     if !compact && state.frame_layout.snapshot.canvas_tool != Some(primary) {
                         super::select_tool(state, primary);
@@ -253,8 +256,18 @@ pub(in crate::ui) fn panel(
                     if let Some(tool) = tool {
                         super::tool_selection::choose(state, &key, tool);
                     } else {
+                        // A popup action continues from its original widget,
+                        // rather than falling back to the first tools instance.
+                        let origin = state
+                            .frame_layout
+                            .popup_origin
+                            .clone()
+                            .filter(|origin| origin.output == key);
+                        let previous =
+                            std::mem::replace(&mut state.frame_layout.activation_origin, origin);
                         state.dismiss_panels();
                         state.toggle_map(&key);
+                        state.frame_layout.activation_origin = previous;
                     }
                 },
             )

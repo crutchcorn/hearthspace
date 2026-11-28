@@ -96,18 +96,19 @@ pub(super) fn content(
     };
     if id == "tools" {
         return if super::tool_menu::compact(state, output.key()) {
-            super::tool_menu::trigger(state, output, chain).boxed()
+            super::tool_menu::trigger(state, output, instance, chain).boxed()
         } else {
-            tools(state, output, vertical, chain).boxed()
+            tools(state, output, instance, vertical, chain).boxed()
         };
     }
     if id == "launcher" {
         let key = output.key().to_owned();
         return focus::item(
-            crate::ui::icons::icon_button(
+            crate::ui::icons::icon_toggle_button(
                 crate::ui::icons::Icon::Apps,
                 "Apps List",
-                output.show_search,
+                output.show_search
+                    && super::popups::is_widget_owner(state, output.key(), instance, "apps"),
                 move |state| state.toggle_search(&key),
             ),
             chain,
@@ -257,14 +258,24 @@ pub(super) fn content(
 fn tools(
     state: &ShellState,
     output: &ShellOutputInstance,
+    instance: &str,
     vertical: bool,
     chain: &focus::Chain,
 ) -> impl WidgetView<ShellState> + use<> {
     let children: Vec<Box<AnyWidgetView<ShellState>>> = vec![
-        super::tool_menu::trigger(state, output, chain).boxed(),
+        super::tool_menu::trigger(state, output, instance, chain).boxed(),
         focus::item(crate::ui::window_group::button(state), chain, 1).boxed(),
         focus::item(layout_button(state), chain, 2).boxed(),
-        focus::item(crate::ui::canvas_map::map_button(output), chain, 3).boxed(),
+        focus::item(
+            crate::ui::canvas_map::map_button(
+                output,
+                output.show_map
+                    && super::popups::is_widget_owner(state, output.key(), instance, "tools"),
+            ),
+            chain,
+            3,
+        )
+        .boxed(),
     ];
     flex_row(children).direction(axis(vertical)).gap(4.0.px())
 }
@@ -287,10 +298,11 @@ fn apps(
         (desired > 0.0)
             .then(|| crate::ui::dock::frame_view(state, output, dock_width, vertical, chain)),
         focus::item(
-            crate::ui::icons::icon_button(
+            crate::ui::icons::icon_toggle_button(
                 crate::ui::icons::Icon::Apps,
                 "Apps List",
-                output.show_search,
+                output.show_search
+                    && super::popups::is_widget_owner(state, output.key(), instance, "apps"),
                 move |state| state.toggle_search(&key),
             ),
             chain,
