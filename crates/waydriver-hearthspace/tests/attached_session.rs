@@ -87,7 +87,8 @@ async fn attach_discovers_shell_on_private_bus_and_preserves_the_desktop() {
     let accessibility = SessionAccessibility::new(&address).unwrap();
     accessibility.enable(Duration::from_secs(5)).await.unwrap();
     for selector in [
-        "//Button[@name='Canvas map' and @focusable='true']",
+        // Popup triggers expose their pressed state; Zoom in is momentary.
+        "//ToggleButton[@name='Canvas map' and @focusable='true']",
         "//Button[@name='Zoom in' and @focusable='true']",
     ] {
         loop {
