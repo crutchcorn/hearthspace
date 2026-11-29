@@ -65,7 +65,9 @@ impl App {
         match tool {
             CanvasTool::Select => self.select_desktop_tool(),
             CanvasTool::Pan => {
-                self.leave_window_focus_views();
+                if self.output_logical_rects().len() <= 1 {
+                    self.leave_window_focus_views();
+                }
                 self.disable_desktop_selection();
                 self.disarm_group_selection();
                 self.canvas_pan.selected = true;

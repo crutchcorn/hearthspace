@@ -142,7 +142,7 @@ impl App {
         Ok(())
     }
 
-    fn reveal_window(&mut self, index: usize, center: bool) {
+    pub(super) fn reveal_window(&mut self, index: usize, center: bool) {
         if self.frame_window_attached(index) {
             let _ = self.reveal_frame_window(self.windows[index].id);
             return;
@@ -170,7 +170,8 @@ impl App {
             .copied()
             .map(|output| self.usable_output(output))
             .collect();
-        let screen = self.normal_window_screen_rect(index)?;
+        // Switcher previews are temporary poses, not a window's destination.
+        let screen = self.base_window_screen_bounds(index);
         if !center && usable.iter().any(|output| output.contains_rect(screen)) {
             return None;
         }

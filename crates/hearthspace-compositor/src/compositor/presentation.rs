@@ -13,6 +13,8 @@ mod geometry;
 mod projection;
 pub(in crate::compositor) use projection::Projection;
 mod groups;
+#[cfg(all(test, feature = "udev"))]
+mod multimonitor_tests;
 mod restore;
 #[cfg(test)]
 mod tests;

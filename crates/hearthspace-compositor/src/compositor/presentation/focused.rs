@@ -151,6 +151,25 @@ impl App {
             .any(|window| window.mapped && window.presentation.focused_view)
     }
 
+    /// A pinned display does not take navigation away from the other displays.
+    pub(in crate::compositor) fn canvas_navigation_suspended(&self) -> bool {
+        self.output_logical_rects().len() <= 1 && self.window_focus_view_active()
+    }
+
+    pub(in crate::compositor) fn canvas_navigation_blocked_at(
+        &self,
+        location: smithay::utils::Point<f64, smithay::utils::Logical>,
+    ) -> bool {
+        self.canvas_navigation_suspended()
+            || self.windows.iter().enumerate().any(|(index, window)| {
+                window.mapped
+                    && window.presentation.focused_view
+                    && self
+                        .presentation_output_rect(index)
+                        .is_some_and(|output| output.contains(location.to_i32_round()))
+            })
+    }
+
     pub(in crate::compositor) fn window_focus_view_pending_for_focus(
         &self,
         focused: usize,
@@ -225,9 +244,12 @@ impl App {
         let Some(focused) = focused.filter(|index| self.is_navigable_window(*index)) else {
             return;
         };
+        let single_output = self.output_logical_rects().len() <= 1;
         for index in 0..self.windows.len() {
             if !self.window_focus_view_contains_focus(index, focused) {
-                self.leave_window_focus_view(index);
+                if single_output {
+                    self.leave_window_focus_view(index);
+                }
             } else if self.is_navigable_window(index) && self.activate_window_focus_view(index) {
                 self.refresh_focused_output_bounds(index);
                 self.configure_window_presentation(index);

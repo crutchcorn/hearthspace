@@ -136,7 +136,7 @@ impl App {
     }
 
     pub(super) fn pan_viewport_by(&mut self, x: i32, y: i32) {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return;
         }
         debug!(x, y, "panning viewport");
@@ -152,7 +152,7 @@ impl App {
     /// Direct manipulation follows the pointer immediately, at the current
     /// zoom. Its own one-finger touch/pointer grab must remain alive.
     pub(super) fn pan_viewport_to(&mut self, x: i32, y: i32) -> Result<(), String> {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return Err("canvas navigation is unavailable in focused view".into());
         }
         if !(-1_000_000..=1_000_000).contains(&x) || !(-1_000_000..=1_000_000).contains(&y) {
@@ -186,7 +186,7 @@ impl App {
     }
 
     pub(super) fn zoom_viewport_to(&mut self, scale: f64) -> Result<(), String> {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return Err("canvas navigation is unavailable in focused view".into());
         }
         if !scale.is_finite()
@@ -199,7 +199,7 @@ impl App {
     }
 
     pub(super) fn animate_zoom_around_viewport_center(&mut self, multiplier: f64) {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return;
         }
         self.animate_zoom_around_output_center(self.primary_output_logical_rect(), multiplier);
@@ -210,7 +210,7 @@ impl App {
     }
 
     fn animate_zoom_around_pointer_at(&mut self, multiplier: f64, now: Instant) {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return;
         }
         self.cancel_canvas_pan();
@@ -233,7 +233,7 @@ impl App {
         output_name: &str,
         operation: ZoomOperation,
     ) -> Result<(), String> {
-        if self.window_focus_view_active() {
+        if self.canvas_navigation_suspended() {
             return Err("canvas navigation is unavailable in focused view".into());
         }
         let output = self

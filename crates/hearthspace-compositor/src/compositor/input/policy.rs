@@ -109,7 +109,7 @@ impl App {
             pointer_grab: self.pointer.is_grabbed(),
             window_operation: self.drag.is_some() || self.resize.is_some(),
             group: self.group_interaction_active(),
-            focused_view: self.window_focus_view_active(),
+            focused_view: self.canvas_navigation_suspended(),
             remote_enabled: self.remote_input.enabled,
             remote_active: self.remote_input.active,
         }
