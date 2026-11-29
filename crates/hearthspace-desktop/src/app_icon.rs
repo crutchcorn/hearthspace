@@ -3,7 +3,7 @@ use std::{
     fs::{self, File},
     io::{Cursor, Read},
     path::{Path, PathBuf},
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
 };
 
 use gio::prelude::SettingsExt;
@@ -242,6 +242,7 @@ fn decode_raster(
 
 fn decode_svg(bytes: &[u8]) -> Option<RasterImage> {
     let options = resvg::usvg::Options {
+        fontdb: svg_fonts(),
         image_href_resolver: resvg::usvg::ImageHrefResolver {
             // Icons must be self-contained vector images. Do not expand image
             // references into additional unbounded file reads or decoders.
@@ -275,6 +276,19 @@ fn decode_svg(bytes: &[u8]) -> Option<RasterImage> {
         height,
         rgba,
     })
+}
+
+fn svg_fonts() -> Arc<resvg::usvg::fontdb::Database> {
+    static FONTS: OnceLock<Arc<resvg::usvg::fontdb::Database>> = OnceLock::new();
+    // Icon decoding runs on the artwork worker. Discover installed fonts once,
+    // then share the database so text-bearing SVGs do not rescan it per icon.
+    FONTS
+        .get_or_init(|| {
+            let mut fonts = resvg::usvg::fontdb::Database::new();
+            fonts.load_system_fonts();
+            Arc::new(fonts)
+        })
+        .clone()
 }
 
 fn valid_pixmap(icon: &RasterImage) -> bool {
