@@ -1,6 +1,6 @@
 //! Pointer/touch return focus without a ring; keyboard return remains visible.
 use super::{
-    navigation_tests::{bounds, key, touch},
+    navigation_tests::{bounds, key, swipe_categories, touch},
     tests::{state, view},
 };
 use crate::{state::SettingsApp, test_support::Ui};
@@ -24,6 +24,9 @@ fn pointer_category_selection_restores_native_focus_without_a_keyboard_ring() {
     let mut ui = Ui::new(state, view, (480, 490));
     let toggle = ui.button("Settings categories");
     ui.harness.mouse_click_on(toggle, None);
+    ui.dispatch(&view);
+    ui.harness.mouse_move((240.0, 200.0));
+    ui.harness.mouse_wheel((0.0, -200.0).into());
     ui.dispatch(&view);
     ui.harness.mouse_click_on(ui.button("System"), None);
     ui.dispatch(&view);
@@ -67,6 +70,9 @@ fn touch_selection_is_pointer_origin_and_escape_is_keyboard_origin() {
         ui.harness
             .process_pointer_event(touch(kind, point.x, point.y));
     }
+    ui.dispatch(&view);
+    assert!(ui.state.navigation.open);
+    swipe_categories(&mut ui);
     ui.dispatch(&view);
     assert!(ui.state.navigation.open);
     let point = bounds(&ui, ui.button("System")).center();
