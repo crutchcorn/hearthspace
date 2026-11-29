@@ -212,3 +212,25 @@ fn oversized_reply_is_rejected_without_allocating_its_claimed_payload() {
     worker.join().unwrap();
     fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn compositor_initialization_precedes_shell_readiness_but_still_requires_active_outputs() {
+    let mut value = status(true);
+    value["shell_ready"] = false.into();
+    assert!(initialized_outputs(&value, true).is_some());
+    assert!(ready_outputs(&value, true).is_none());
+    for (field, wrong) in [
+        ("active", false.into()),
+        ("recovery_ready", false.into()),
+        ("locked", true.into()),
+        ("outputs", serde_json::json!([])),
+        ("backend", "nested".into()),
+    ] {
+        let mut invalid = value.clone();
+        invalid[field] = wrong;
+        assert!(
+            initialized_outputs(&invalid, true).is_none(),
+            "accepted {field}"
+        );
+    }
+}

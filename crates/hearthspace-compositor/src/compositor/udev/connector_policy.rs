@@ -1,6 +1,21 @@
 //! Target comparison separated from device access for deterministic lifecycle tests.
 use std::time::Instant;
 
+#[derive(Default)]
+pub(super) struct ConfigurationProgress {
+    pub(super) in_flight: bool,
+    pub(super) not_before: Option<Instant>,
+}
+
+impl From<Option<Instant>> for ConfigurationProgress {
+    fn from(not_before: Option<Instant>) -> Self {
+        Self {
+            in_flight: false,
+            not_before,
+        }
+    }
+}
+
 /// Give only this device's new configuration time to reach its first flip.
 /// Pending scenes are deliberately not an exemption once the deadline passes.
 pub(super) fn refresh_after_configuration<T: PartialEq>(
@@ -9,10 +24,13 @@ pub(super) fn refresh_after_configuration<T: PartialEq>(
     complete_surface_set: bool,
     force_rebuild: bool,
     now: Instant,
-    not_before: Option<Instant>,
+    progress: impl Into<ConfigurationProgress>,
     rebuild: impl FnOnce() -> bool,
 ) -> TargetRefresh {
-    if current == discovered && not_before.is_some_and(|deadline| now < deadline) {
+    let progress = progress.into();
+    if current == discovered
+        && (progress.in_flight || progress.not_before.is_some_and(|deadline| now < deadline))
+    {
         return TargetRefresh {
             rebuilt: false,
             recovery_needed: force_rebuild,

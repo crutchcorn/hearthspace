@@ -1496,8 +1496,6 @@ dependencies = [
 [[package]]
 name = "drm-ffi"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51a91c9b32ac4e8105dec255e849e0d66e27d7c34d184364fb93e469db08f690"
 dependencies = [
  "drm-sys",
  "rustix 1.1.6",
@@ -2688,8 +2686,10 @@ version = "0.1.0"
 dependencies = [
  "async-io",
  "atspi 0.30.0",
+ "bindgen 0.69.5",
  "calloop 0.14.5",
  "cursor-icon",
+ "drm-ffi",
  "fontique",
  "gtk4",
  "hearthspace-ai",
@@ -2702,12 +2702,14 @@ dependencies = [
  "masonry",
  "masonry_winit",
  "naga",
+ "pkg-config",
  "png 0.18.1",
  "proptest",
  "rstest",
  "rustix 1.1.6",
  "serde",
  "serde_json",
+ "sha2",
  "smithay",
  "tempfile",
  "tiny-skia 0.12.0",

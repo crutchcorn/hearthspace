@@ -37,10 +37,10 @@ request or a right-button press cannot begin the operation.
 
 The server title bar's expand button enters **focused view** instead. The window
 fills its output at native scale, retains its title bar, and uses square corners.
-The canvas stays still while the application receives input. Click the button
-again to restore the original floating size and position. Double-clicking the
-header instead returns to ordinary canvas maximization; another header
-double-click restores the original window. Super+Shift+F switches between focused
+On a single display, the canvas stays still while the application receives input.
+Click the button again to restore the original floating size and position.
+Double-clicking the header instead returns to ordinary canvas maximization;
+another header double-click restores the original window. Super+Shift+F switches between focused
 view and canvas maximization. Frame-attached windows use both header actions to
 expand or tuck at their existing edge.
 
@@ -68,8 +68,17 @@ with a 450 ms grace after leaving them; a touchscreen corner tap grants 2.5
 seconds. Server-decorated header buttons do not trigger this reveal. Super+F6
 reveals and focuses shell controls for keyboard use. Escape dismisses a shell
 panel or returns keyboard focus to the application; it does not exit focused
-view. Activating another app, canvas search, or the layout editor leaves focused
-view and keeps the previous app maximized on the canvas.
+view. On a single display, activating another app leaves focused view and keeps
+its previous app maximized on the canvas.
+
+On multiple displays, focused windows stay pinned to their output when another
+application receives focus, including through Alt+Tab. Pan and zoom the canvas
+on another display without moving or scaling the pinned window. Scroll over the
+pinned window still goes to the application; a canvas pinch must start on a
+non-focused display. Alt+Tab keeps a selected window already visible on another
+display in place instead of centering it on the switcher's display. Explicit
+restore still returns a focused window to its saved floating geometry. Canvas
+search and the layout editor leave focused view on all displays.
 
 Application-requested fullscreen (such as F11) and Super+F remain separate.
 An X11 window matching a monitor’s dimensions does not itself request
@@ -239,8 +248,9 @@ gesture, leaves it closed. Click or tap a preview, or press Enter, to activate t
 a background click/tap, or a completed outward pinch dismisses it. A drag across
 a preview does not activate it.
 
-Switcher pinches also work in focused view. Dismissal retains the focused app;
-activating another preview leaves the previous app maximized on the canvas.
+Switcher pinches also work in focused view. Dismissal retains the focused app.
+On a single display, activating another preview leaves the previous app maximized
+on the canvas. On multiple displays, its focused view stays pinned to its output.
 
 Swipe four fingers left on a native touchpad, or four/five on a touchscreen,
 to select the next window. Swipe right to select the previous window. The same

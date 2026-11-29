@@ -14,6 +14,20 @@ use super::{connect_until, remaining};
 const STATUS_LIMIT: usize = 256 * 1024;
 const CAPTURE_LIMIT: usize = 128 * 1024 * 1024;
 
+/// A listening socket precedes native device setup. Require an event-loop
+/// response and usable outputs before starting clients such as the portal.
+/// Shell mapping and fresh presentation are checked separately after launch.
+pub(crate) fn compositor_ready(
+    path: &Path,
+    native: bool,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> io::Result<bool> {
+    let payload = request(path, "status", STATUS_LIMIT, deadline, cancelled)?;
+    let status: Value = serde_json::from_slice(&payload)?;
+    Ok(initialized_outputs(&status, native).is_some())
+}
+
 pub(crate) fn probe(
     path: &Path,
     native: bool,
@@ -48,6 +62,13 @@ pub(crate) fn probe(
 }
 
 fn ready_outputs(status: &Value, native: bool) -> Option<Vec<(String, u64)>> {
+    if status["shell_ready"] != true {
+        return None;
+    }
+    initialized_outputs(status, native)
+}
+
+fn initialized_outputs(status: &Value, native: bool) -> Option<Vec<(String, u64)>> {
     let backend_matches = if native {
         status["backend"] == "native"
     } else {
@@ -55,7 +76,6 @@ fn ready_outputs(status: &Value, native: bool) -> Option<Vec<(String, u64)>> {
     };
     if !backend_matches
         || status["active"] != true
-        || status["shell_ready"] != true
         || status["locked"] != false
         || (native && status["recovery_ready"] != true)
     {

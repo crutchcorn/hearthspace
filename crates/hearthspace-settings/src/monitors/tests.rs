@@ -126,8 +126,13 @@ fn live_outputs_repair_overlapping_saved_active_monitors() {
         Some("eDP-1"),
     );
 
-    assert_eq!((monitors[0].x, monitors[0].y), (0, 0));
-    assert_eq!((monitors[1].x, monitors[1].y), (2560, 0));
+    // The primary remains anchored; the other display joins its nearest edge.
+    assert_eq!((monitors[0].x, monitors[0].y), (-1280, -736));
+    assert_eq!((monitors[1].x, monitors[1].y), (-2646, -540));
+    assert_eq!(
+        monitors[1].x + monitor_logical_width(&monitors[1]),
+        monitors[0].x
+    );
     assert!(!monitors_overlap(&monitors));
 }
 

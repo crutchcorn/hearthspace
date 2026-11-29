@@ -1,6 +1,7 @@
 //! Worker notifications carry output generations and exact submission identity.
 use super::{
     UdevBackendState, apply_connector_sync,
+    device::ConnectorProbe,
     identity::DeviceToken,
     presenter::{OutputKey, PresenterEvent},
     udev_backend_mut,
@@ -41,7 +42,18 @@ fn handle_event(data: &mut CalloopData, token: DeviceToken, event: PresenterEven
         return;
     }
     match event {
-        PresenterEvent::Ready => {}
+        PresenterEvent::Ready { atomic } => {
+            backend
+                .opened_devices
+                .get_mut(&token.id)
+                .unwrap()
+                .supports_custom_modes = atomic;
+            // Learning atomic-mode support changes the catalog, not the cable.
+            backend.refresh_device(token.id, false, ConnectorProbe::Cached);
+            backend.refresh_backend_state();
+            let sync = backend.connector_sync();
+            apply_connector_sync(data, sync);
+        }
         PresenterEvent::Configured {
             key,
             control_generation,

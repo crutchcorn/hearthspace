@@ -19,6 +19,13 @@ impl App {
         if self.session_locked() || self.window_switcher_active() {
             return None;
         }
+        // Rendering evaluates visibility separately for each display. Input
+        // must use that same display, rather than defaulting normal windows to
+        // the primary output and rejecting a pinned secondary-output client.
+        let pointer_output = self
+            .output_logical_rects()
+            .into_iter()
+            .find(|output| output.contains(location.to_i32_round()));
         let mut order: Vec<_> = (0..self.windows.len()).collect();
         order.sort_by_cached_key(|index| {
             (
@@ -54,9 +61,12 @@ impl App {
             } else {
                 window.shell_output_name.clone()
             };
-            let output = self
-                .output_logical_rect_for_name(output_name.as_deref())
-                .unwrap_or_else(|| self.primary_output_logical_rect());
+            let output = if window.kind == ManagedWindowKind::Normal {
+                pointer_output
+            } else {
+                self.output_logical_rect_for_name(output_name.as_deref())
+            }
+            .unwrap_or_else(|| self.primary_output_logical_rect());
             if !self.window_visible_on_output(window_index, output) {
                 continue;
             }

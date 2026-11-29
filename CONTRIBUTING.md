@@ -111,6 +111,7 @@ ruff format --check scripts
 cargo clippy --locked --workspace --all-targets --features udev,e2e,test-apps -- -D warnings
 cargo build --locked --workspace --all-targets --features udev,e2e,test-apps
 cargo test --locked --workspace --all-targets --features udev,e2e,test-apps -- --test-threads=1
+cargo test --locked --manifest-path vendor/drm-ffi/Cargo.toml --lib
 python3 -m unittest discover -s scripts/tests -v
 cargo deny check advisories bans sources --warn unmaintained
 ```

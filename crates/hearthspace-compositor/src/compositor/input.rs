@@ -8,7 +8,6 @@ use smithay::{
         PointerMotionEvent, TouchEvent,
     },
     input::pointer::AxisFrame,
-    utils::{Logical, Point, Rectangle},
 };
 use tracing::trace;
 
@@ -23,6 +22,7 @@ mod interactive;
 mod keyboard;
 #[cfg(feature = "winit")]
 mod nested;
+mod physical_touch;
 mod pinch;
 mod pointer;
 pub(super) mod policy;
@@ -32,6 +32,7 @@ mod scroll;
 mod shell_grab;
 mod titlebar;
 mod touch;
+mod touch_output;
 mod touch_tracker;
 mod transitions;
 mod ui_touch;
@@ -48,6 +49,9 @@ pub(super) use pinch::PinchZoom;
 use pointer::relative_pointer_location;
 pub(super) use remote::RemoteInput;
 pub(super) use titlebar::TitlebarInput;
+#[cfg(feature = "udev")]
+pub(super) use touch_output::TouchDeviceInfo;
+pub(super) use touch_output::{TouchOutput, TouchOutputs};
 pub(super) use touch_tracker::TouchTracker;
 pub(super) use ui_touch::UiTouch;
 pub(super) use window_switcher::SwitcherInput;
@@ -69,6 +73,7 @@ pub(in crate::compositor) fn handle_input_event<B: InputBackend>(
                 // bare-key actions before releasing all held input state.
                 state.reset_session_input();
             }
+            state.touch_outputs.remove(&device.id());
             state.remove_touch_device(&device.id());
             state.end_pinch_zoom(PinchInput::Touchpad, &device.id(), true, InputTime::now());
             state.end_pinch_zoom(
@@ -191,36 +196,24 @@ pub(in crate::compositor) fn handle_input_event<B: InputBackend>(
             pointer.axis(state, axis_frame_from_event(&event, time));
             pointer.frame(state);
         }
-        InputEvent::TouchDown { event } => {
-            let output = state.primary_output_logical_rect();
-            let location =
-                touch_location_in_primary_output(event.position_transformed(output.size), output);
-            state.touch_down(&event.device().id(), event.slot(), location, event.time());
-        }
-        InputEvent::TouchMotion { event } => {
-            let output = state.primary_output_logical_rect();
-            let location =
-                touch_location_in_primary_output(event.position_transformed(output.size), output);
-            state.touch_motion(&event.device().id(), event.slot(), location, event.time());
-        }
+        InputEvent::TouchDown { event } => state.physical_touch_down(event),
+        InputEvent::TouchMotion { event } => state.physical_touch_motion(event),
         InputEvent::TouchUp { event } => {
-            state.touch_up(&event.device().id(), event.slot(), event.time());
+            let device = event.device().id();
+            if state.touch_outputs.up(&device, event.slot()) {
+                state.touch_up(&device, event.slot(), event.time());
+            }
         }
         InputEvent::TouchCancel { event } => {
-            state.touch_cancel(&event.device().id(), event.slot(), event.time());
+            let device = event.device().id();
+            state.touch_outputs.cancel(&device, event.slot());
+            state.touch_cancel(&device, event.slot(), event.time());
         }
         InputEvent::TouchFrame { event } => {
             state.flush_touch_frame(&event.device().id(), event.time())
         }
         _ => {}
     }
-}
-
-fn touch_location_in_primary_output(
-    local_location: Point<f64, Logical>,
-    primary_output: Rectangle<i32, Logical>,
-) -> Point<f64, Logical> {
-    local_location + primary_output.loc.to_f64()
 }
 
 fn axis_frame_from_event<B: InputBackend>(
@@ -265,20 +258,4 @@ fn scroll_amount_for_axis<B: InputBackend>(
             .amount_v120(axis)
             .map(|amount| amount / 120.0 * WHEEL_SCROLL_PIXEL_EQUIVALENT)
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use smithay::utils::{Logical, Point, Rectangle};
-
-    use super::touch_location_in_primary_output;
-
-    #[test]
-    fn touch_location_is_relative_to_primary_output_not_combined_desktop() {
-        let primary = Rectangle::<i32, Logical>::new((2560, 400).into(), (2560, 1600).into());
-
-        let location = touch_location_in_primary_output(Point::from((1280.0, 800.0)), primary);
-
-        assert_eq!(location, Point::from((3840.0, 1200.0)));
-    }
 }

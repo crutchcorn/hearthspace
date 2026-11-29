@@ -14,18 +14,22 @@ const MAX_EXPRESSION_BYTES: usize = 512;
 /// Let fend decide which results are suitable for a single-line live preview.
 /// Each query is independent; assignments never leak into subsequent searches.
 pub fn answer(query: &str) -> Option<String> {
+    let deadline = Deadline(Instant::now() + Duration::from_millis(50));
+    answer_with_interrupt(query, &deadline)
+}
+
+fn answer_with_interrupt(query: &str, interrupt: &impl fend_core::Interrupt) -> Option<String> {
     let query = query.trim();
     if query.is_empty() || query.len() > MAX_EXPRESSION_BYTES {
         return None;
     }
     let context = fend_core::Context::new();
-    let deadline = Deadline(Instant::now() + Duration::from_millis(50));
-    let mut result = fend_core::evaluate_preview_with_interrupt(query, &context, &deadline);
+    let mut result = fend_core::evaluate_preview_with_interrupt(query, &context, interrupt);
     if result.output_is_empty() {
         // Keep the original numeric shorthand (`.5 + 2.`) as a fallback only.
         // Never rewrite valid fend syntax, quoted text, units or function names.
         if let Some(decimal) = decimal_shorthand(query) {
-            result = fend_core::evaluate_preview_with_interrupt(&decimal, &context, &deadline);
+            result = fend_core::evaluate_preview_with_interrupt(&decimal, &context, interrupt);
         }
     }
     let text = result.get_main_result();
@@ -61,6 +65,22 @@ fn decimal_shorthand(query: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Syntax/formatting checks must not depend on the runner being scheduled
+    // within the live preview's wall-clock budget. Test interruption separately.
+    struct Uninterrupted;
+    impl fend_core::Interrupt for Uninterrupted {
+        fn should_interrupt(&self) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn expired_deadline_suppresses_valid_calculations_and_decimal_fallback() {
+        let deadline = Deadline(Instant::now());
+        assert_eq!(answer_with_interrupt("2 + 3 * 4", &deadline), None);
+        assert_eq!(answer_with_interrupt(".5 + 2.", &deadline), None);
+    }
 
     #[test]
     fn inline_calculations_keep_fend_syntax_and_formatting() {
@@ -99,7 +119,7 @@ mod tests {
             ("'×.−'", "×.−"),
         ] {
             assert_eq!(
-                answer(expression).as_deref(),
+                answer_with_interrupt(expression, &Uninterrupted).as_deref(),
                 Some(expected),
                 "{expression}"
             );
@@ -122,7 +142,11 @@ mod tests {
             "2^1000",
             "a + 1",
         ] {
-            assert_eq!(answer(expression), None, "{expression}");
+            assert_eq!(
+                answer_with_interrupt(expression, &Uninterrupted),
+                None,
+                "{expression}"
+            );
         }
         assert_eq!(answer(&"1+".repeat(MAX_EXPRESSION_BYTES)), None);
     }
