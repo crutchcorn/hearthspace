@@ -6,7 +6,7 @@ use smithay::{
     },
     reexports::{
         calloop::{LoopHandle, RegistrationToken},
-        input::Libinput,
+        input::{ClickMethod, Libinput},
     },
 };
 use tracing::{debug, info, trace, warn};
@@ -40,7 +40,8 @@ pub(super) fn insert_libinput_source(
     context
         .udev_assign_seat(seat_name)
         .map_err(|()| format!("failed to assign libinput to seat {seat_name}"))?;
-    let token = handle.insert_source(LibinputInputBackend::new(context), |event, _, data| {
+    let source = LibinputInputBackend::new(context);
+    let token = handle.insert_source(source, |mut event, _, data| {
         let Some(backend) = udev_backend_mut(data) else {
             return;
         };
@@ -50,6 +51,7 @@ pub(super) fn insert_libinput_source(
         }
         backend.input_event_count += 1;
         log_input_event(&event);
+        configure_click_method(&mut event);
         // Recovery shortcuts must bypass search's pending-key buffer, shell
         // overlays, client grabs, and the lock screen. Only native events reach
         // this path; nested/headless input cannot switch the host's VT.
@@ -73,6 +75,24 @@ pub(super) fn insert_libinput_source(
     })?;
     info!(seat = seat_name, "native libinput source registered");
     Ok(token)
+}
+
+fn configure_click_method(event: &mut InputEvent<LibinputInputBackend>) {
+    let InputEvent::DeviceAdded { device } = event else {
+        return;
+    };
+    let methods = device.config_click_methods();
+    if !methods.contains(&ClickMethod::Clickfinger) {
+        return;
+    }
+    // Configure each new libinput device, including hotplug and VT recreation.
+    // Libinput owns finger classification and keeps the button stable until release.
+    match device.config_click_set_method(ClickMethod::Clickfinger) {
+        Ok(()) => info!(device = %device.id(), name = %Device::name(device),
+            "enabled finger-count touchpad clicking"),
+        Err(error) => warn!(device = %device.id(), name = %Device::name(device), ?error,
+            "failed to enable finger-count touchpad clicking"),
+    }
 }
 
 fn log_input_event(event: &InputEvent<LibinputInputBackend>) {

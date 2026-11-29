@@ -337,6 +337,15 @@ def worker(session, kind):
                     device.syn()
                     if counts:
                         time.sleep(0.2)
+                elif operation == "button":
+                    if not counts or not isinstance(request.get("pressed"), bool):
+                        raise ControlError(
+                            "touchpad button requires a boolean pressed state"
+                        )
+                    # Clickpads expose only BTN_LEFT; libinput chooses the logical
+                    # button from the active contacts and configured click method.
+                    device.write(e.EV_KEY, e.BTN_LEFT, int(request["pressed"]))
+                    device.syn()
                 elif operation == "end":
                     for slot in range(fingers):
                         device.write(e.EV_ABS, e.ABS_MT_SLOT, slot)

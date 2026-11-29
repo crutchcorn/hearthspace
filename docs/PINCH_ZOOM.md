@@ -18,6 +18,19 @@ This guide covers touch controls and input ownership. See
 presentation and keyboard controls, and [backend availability](#backend-availability)
 for input-device limits.
 
+## Touchpad clicks
+
+On native clickpads that support finger-count clicking, press with one finger
+for a left click, two for a right click, or three for a middle click. A two-finger
+press opens the context menu at the pointer, in applications and on the canvas.
+These are physical button presses. Tap-to-click retains the device's libinput
+default.
+
+The compositor selects libinput's `Clickfinger` method when each device appears,
+including hotplug and recreation after a VT switch. Devices without that method
+keep their existing button behavior. Nested sessions use the host desktop's
+touchpad configuration.
+
 ## Three-finger pan and zoom
 
 Spread three fingers to zoom in; bring them together to zoom out. Move all three
@@ -201,11 +214,25 @@ integration checks also need to exercise direct client touch, authenticated
 move/resize handoff, pointer fallback, and release ownership.
 
 For the kernel-to-compositor path, the native acceptance tools create temporary
-virtual touchpad and touchscreen devices. `scripts/pan-smoke` exercises translation
+virtual touchpad and touchscreen devices. `scripts/touchpad-click-smoke` checks
+one-, two-, and three-finger button presses and releases in a real Wayland client,
+including a visible two-finger context menu and device replacement.
+`scripts/pan-smoke` exercises translation
 and combined scaling; `scripts/pinch-smoke` exercises zoom and contact arbitration;
 `scripts/window-switcher-smoke` exercises held switching, pinches, and cancellation.
 See [development](DEVELOPMENT.md) and [native testing](NATIVE_TESTING.md) for setup,
 commands, and persistent-switcher acceptance.
+
+After building the native runtime, run the click regression with a fresh,
+persistent evidence directory:
+
+```sh
+scripts/touchpad-click-smoke --session "$HOME/.local/state/hearthspace-tests/touchpad-click-$(date +%Y%m%d-%H%M%S)"
+```
+
+It requires the native harness prerequisites, `libinput-tools`, `python3-evdev`,
+and GTK 3 Python bindings. The harness restores the recorded VT and checks
+cleanup even when an assertion fails.
 
 Synthetic device tests can establish routing and visible presentation in the
 chosen environment. They do not reproduce a person's physical finger feel or
