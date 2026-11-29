@@ -1,3 +1,5 @@
+mod repair;
+
 use hearthspace_common::output_identity::{SavedOutput, compare_connectors, resolve_preferences};
 use smithay::utils::{Logical, Physical, Point, Rectangle, Size};
 use tracing::debug;
@@ -118,9 +120,9 @@ impl OutputGeometry {
 }
 
 fn scaled_dimension(size: i32, scale: i32) -> i32 {
-    let size = size.max(1);
-    let scale = scale.max(1);
-    ((size + scale - 1) / scale).max(1)
+    let size = i64::from(size.max(1));
+    let scale = i64::from(scale.max(1));
+    ((size + scale - 1) / scale).max(1) as i32
 }
 
 pub(super) struct OutputLayoutPlan {
@@ -241,7 +243,9 @@ pub(super) fn output_locations_for_layout(
         });
     }
 
-    if !placements_connected(&placed) {
+    // A previously connected logical layout can acquire a gap when live mode
+    // dimensions shrink. That is not evidence of legacy physical coordinates.
+    if !placements_connected(&placed) && !repair::saved_geometry_connected(layout) {
         let physical_placed = output_placements_for_physical_positions(
             fallback_primary.clone(),
             fallback_secondary.clone(),
@@ -257,9 +261,11 @@ pub(super) fn output_locations_for_layout(
         }
     }
 
-    if placements_overlap(&placed) {
-        debug!(placements = ?placement_debug(&placed), "repairing overlapping active monitor layout");
-        placed = fallback_output_placements(fallback_primary, fallback_secondary);
+    if placements_overlap(&placed) || !placements_connected(&placed) {
+        debug!(placements = ?placement_debug(&placed), "repairing disconnected or overlapping active monitor layout");
+        if !repair::repair_placements(&mut placed) {
+            placed = fallback_output_placements(fallback_primary, fallback_secondary);
+        }
     }
 
     let min_x = placed
@@ -555,8 +561,8 @@ mod tests {
     #[test]
     fn output_layout_uses_connector_positions_and_normalizes_to_zero_origin() {
         let plan = output_locations_for_layout(
-            geometry("eDP-1"),
-            vec![geometry("HDMI-A-1")],
+            geometry_with_size("eDP-1", 1920, 1080),
+            vec![geometry_with_size("HDMI-A-1", 1920, 1080)],
             &layout(&[("eDP-1", 1920, 0), ("HDMI-A-1", 0, -200)]),
         );
 
@@ -569,11 +575,11 @@ mod tests {
         let plan = output_locations_for_layout(
             geometry("eDP-1"),
             vec![geometry("HDMI-A-1")],
-            &layout(&[("primary", 0, 0), ("secondary", -100, 100)]),
+            &layout(&[("primary", 0, 0), ("secondary", -100, 50)]),
         );
 
         assert_eq!(plan.primary, Point::from((100, 0)));
-        assert_eq!(plan.secondary_location("HDMI-A-1"), Point::from((0, 100)));
+        assert_eq!(plan.secondary_location("HDMI-A-1"), Point::from((0, 50)));
     }
 
     #[test]
@@ -712,8 +718,10 @@ mod tests {
             &layout(&[("primary", -1280, -736), ("secondary", -1920, -540)]),
         );
 
-        assert_eq!(plan.primary, Point::from((0, 0)));
-        assert_eq!(plan.secondary_location("HDMI-A-1"), Point::from((2560, 0)));
+        // Repair at the nearest edge, retaining the vertical offset rather
+        // than throwing away the whole arrangement for a horizontal row.
+        assert_eq!(plan.primary, Point::from((1366, 0)));
+        assert_eq!(plan.secondary_location("HDMI-A-1"), Point::from((0, 196)));
     }
 
     #[test]
@@ -755,3 +763,9 @@ mod tests {
 #[cfg(test)]
 #[path = "layout/identity_tests.rs"]
 mod identity_tests;
+
+#[cfg(test)]
+mod reflow_tests;
+
+#[cfg(all(test, feature = "udev"))]
+mod pointer_tests;

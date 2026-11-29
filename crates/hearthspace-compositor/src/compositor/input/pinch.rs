@@ -212,6 +212,7 @@ impl App {
     ) {
         if self.pinch_zoom.is_active()
             || self.canvas_pinch_blocked()
+            || self.canvas_navigation_blocked_at(anchor)
             || self.window_switcher_active()
         {
             return;

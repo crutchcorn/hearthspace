@@ -223,6 +223,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn reconcile_pointer_after_output_geometry_change(&mut self) {
+        self.reconcile_touch_outputs();
         self.cancel_canvas_pan();
         // The old screen anchor is no longer meaningful after output changes.
         self.interrupt_pinch_zoom();

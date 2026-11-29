@@ -172,19 +172,25 @@ impl App {
                     let _ = self.reveal_frame_window(self.windows[index].id);
                 }
                 if !pending_focus_view && !self.window_uses_output_coordinates(index) {
-                    self.viewport_animation = None;
-                    self.viewport_offset = super::navigation::reveal_offset(
-                        self.window_canvas_rect(index),
-                        Rectangle::new(
-                            (session.view.x.round() as i32, session.view.y.round() as i32).into(),
-                            (
-                                session.view.width.round() as i32,
-                                session.view.height.round() as i32,
-                            )
-                                .into(),
-                        ),
-                        self.viewport_scale,
-                    );
+                    if self.output_logical_rects().len() > 1 {
+                        // Keep work already visible on another monitor there.
+                        self.reveal_window(index, false);
+                    } else {
+                        self.viewport_animation = None;
+                        self.viewport_offset = super::navigation::reveal_offset(
+                            self.window_canvas_rect(index),
+                            Rectangle::new(
+                                (session.view.x.round() as i32, session.view.y.round() as i32)
+                                    .into(),
+                                (
+                                    session.view.width.round() as i32,
+                                    session.view.height.round() as i32,
+                                )
+                                    .into(),
+                            ),
+                            self.viewport_scale,
+                        );
+                    }
                 }
                 let index = self.raise_window(index);
                 if let Some(surface) = self.windows[index].surface.wl_surface() {

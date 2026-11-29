@@ -59,33 +59,8 @@ pub(crate) fn recalculate_monitor_positions_for_scale(
     let Some(index) = monitors.iter().position(|monitor| monitor.id == id) else {
         return;
     };
-    let old_monitor = monitors[index].clone();
-    let old_width = monitor_logical_width(&old_monitor);
-    let old_height = monitor_logical_height(&old_monitor);
-    let old_right = old_monitor.x + old_width;
-    let old_bottom = old_monitor.y + old_height;
-
     monitors[index].scale = scale.max(1);
-    let new_width = monitor_logical_width(&monitors[index]);
-    let new_height = monitor_logical_height(&monitors[index]);
-    let dx = new_width - old_width;
-    let dy = new_height - old_height;
-
-    for (monitor_index, monitor) in monitors.iter_mut().enumerate() {
-        if monitor_index == index {
-            continue;
-        }
-        if monitor.x >= old_right {
-            monitor.x += dx;
-        }
-        if monitor.y >= old_bottom {
-            monitor.y += dy;
-        }
-    }
-
-    if monitors_overlap(monitors) {
-        place_monitors_edge_to_edge(monitors);
-    }
+    repair_monitor_positions(monitors, id);
 }
 
 /// Derive connected rows; the caller retains the complete saved preference list.
@@ -148,21 +123,36 @@ pub(crate) fn monitors_for_live_outputs(
         rows[index].x = next_x;
         next_x = next_x.saturating_add(monitor_logical_width(&rows[index]));
     }
-    if monitors_overlap(&rows) {
-        place_monitors_edge_to_edge(&mut rows);
-    }
+    let anchor = rows.first().map(|row| row.id.clone()).unwrap_or_default();
+    repair_monitor_positions(&mut rows, &anchor);
     rows
 }
 
-fn place_monitors_edge_to_edge(monitors: &mut [MonitorConfig]) {
-    let mut next_x = 0;
-    for monitor in monitors {
-        monitor.x = next_x;
-        monitor.y = 0;
-        next_x += monitor_logical_width(monitor);
+pub(crate) fn repair_monitor_positions(monitors: &mut [MonitorConfig], anchor: &str) {
+    use hearthspace_common::output_layout::{Rect, repair};
+    let rects: Vec<_> = monitors
+        .iter()
+        .map(|monitor| Rect {
+            x: monitor.x,
+            y: monitor.y,
+            width: monitor_logical_width(monitor),
+            height: monitor_logical_height(monitor),
+        })
+        .collect();
+    let index = monitors
+        .iter()
+        .position(|monitor| monitor.id == anchor)
+        .unwrap_or(0);
+    let Some(repaired) = repair(&rects, index) else {
+        return;
+    };
+    for (monitor, rect) in monitors.iter_mut().zip(repaired) {
+        monitor.x = rect.x;
+        monitor.y = rect.y;
     }
 }
 
+#[cfg(test)]
 pub(crate) fn monitors_overlap(monitors: &[MonitorConfig]) -> bool {
     monitors.iter().enumerate().any(|(index, monitor)| {
         monitors
@@ -172,6 +162,7 @@ pub(crate) fn monitors_overlap(monitors: &[MonitorConfig]) -> bool {
     })
 }
 
+#[cfg(test)]
 fn monitor_rects_overlap(a: &MonitorConfig, b: &MonitorConfig) -> bool {
     a.x < b.x + monitor_logical_width(b)
         && a.x + monitor_logical_width(a) > b.x
@@ -195,3 +186,6 @@ fn logical_dimension(size: i32, scale: i32) -> i32 {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod reflow_tests;

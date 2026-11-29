@@ -1246,3 +1246,29 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   patch. Remove only this patch and its ledger/provenance entries, preserving
   the optional overlay bridge and all unrelated repairs until their own removal
   conditions are met.
+
+## DRM empty-connector cached queries
+
+- **Dependency:** `drm-ffi` 0.9.1, vendored in
+  [`vendor/drm-ffi`](../vendor/drm-ffi/). [Provenance](../vendor/drm-ffi/PROVENANCE.md)
+  records the published archive, checksum, source revision, and retained license.
+- **Patch:** [cached connector probe repair](drm-ffi-cached-connector-probe.patch),
+  backported from upstream commit
+  [`85aa46537ea66694e8a23caae25f578fb085701d`](https://github.com/Smithay/drm-rs/commit/85aa46537ea66694e8a23caae25f578fb085701d).
+- **Reason:** after an empty connector's sizing query, the data query passed
+  `count_modes=0` despite `force_probe=false`. The kernel interprets zero as a
+  forced hardware probe. Repeated discovery then blocked compositor dispatch,
+  delayed startup and first flips, and exhausted display-preview rollback budgets.
+- **Upstream:** [issue 248](https://github.com/Smithay/drm-rs/issues/248) and
+  [merged PR 250](https://github.com/Smithay/drm-rs/pull/250). The fix is merged;
+  0.9.1 remained the latest published release on 2026-11-28. Hearthspace separately
+  reserves explicit probes for device opening, reactivation and genuine hotplug.
+- **Verification:**
+  `cargo test --locked --manifest-path vendor/drm-ffi/Cargo.toml --lib` exercises
+  the complete two-stage query with only ioctl substituted. Empty cached queries
+  and hotplug during enumeration fail without the backport. Existing mode-preview
+  deadlines, native first-frame checks, Keep persistence and automatic rollback
+  remain required; a larger timeout is not the repair.
+- **Removal:** use a compatible published release containing the upstream fix;
+  rerun the query regressions and native multi-display startup/mode-switch checks,
+  then remove the Cargo patch, vendored package and patch file and refresh locks.

@@ -52,7 +52,10 @@ signal.signal(signal.SIGTERM, terminated)
 write_report(root / (role + "-started.json"), identity)
 if role == "compositor":
     assert "--tty" in sys.argv
-    endpoint = Path(os.environ["XDG_RUNTIME_DIR"]) / os.environ["HEARTHSPACE_WAYLAND_DISPLAY"]
+    wayland = socket.socket(socket.AF_UNIX)
+    wayland.bind(str(Path(os.environ["XDG_RUNTIME_DIR"]) / os.environ["HEARTHSPACE_WAYLAND_DISPLAY"]))
+    wayland.listen()
+    endpoint = os.environ["HEARTHSPACE_COMMAND_SOCKET"]
 else:
     endpoint = os.environ["HEARTHSPACE_SETTINGS_SOCKET"]
 with socket.socket(socket.AF_UNIX) as server:
@@ -64,3 +67,14 @@ with socket.socket(socket.AF_UNIX) as server:
             if role == "settingsd":
                 assert conn.recv(1024) == b"get\n"
                 conn.sendall(b"ok {}\n")
+            else:
+                request = conn.recv(1024)
+                if not request:
+                    continue
+                assert request == b"status\n"
+                payload = json.dumps({
+                    "backend": "native", "active": True, "locked": False,
+                    "recovery_ready": True, "shell_ready": False,
+                    "outputs": [{"name": "fixture", "frame_id": 0}],
+                }).encode()
+                conn.sendall(("ok %d\n" % len(payload)).encode() + payload)

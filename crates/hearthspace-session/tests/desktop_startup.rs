@@ -28,7 +28,7 @@ with socket.socket(socket.AF_UNIX) as server:
         ),
         (
             "hearthspace-compositor",
-            r#"import os,socket,json
+            r#"import os,socket,json,time
 root=os.environ['HEARTHSPACE_HOST_XDG_RUNTIME_DIR']
 wayland=socket.socket(socket.AF_UNIX)
 wayland.bind(os.path.join(os.environ['XDG_RUNTIME_DIR'],os.environ['HEARTHSPACE_WAYLAND_DISPLAY']))
@@ -44,7 +44,8 @@ with socket.socket(socket.AF_UNIX) as server:
    if not request: continue
    assert request == b'status\n', request
    open(root+'/status-probed','w').write(request.decode())
-   payload=json.dumps({'backend':'nested','active':True,'shell_ready':False,'locked':False,'outputs':[]}).encode()
+   while os.path.exists(root+'/gate-required') and not os.path.exists(root+'/gate-released'): time.sleep(0.005)
+   payload=json.dumps({'backend':'nested','active':True,'shell_ready':False,'locked':False,'outputs':[{'name':'fixture','frame_id':0}]}).encode()
    try: peer.sendall(('ok %d\n'%len(payload)).encode()+payload)
    except (BrokenPipeError,ConnectionResetError): pass
 "#,
@@ -204,6 +205,63 @@ fn compositor_fixture_preserves_status_and_serves_requests_after_abandoned_probe
         "status\n"
     );
     drop(subsequent);
+    drop(child);
+    fs::remove_dir_all(root).unwrap();
+}
+
+fn wait_for_file(path: &std::path::Path) {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !path.exists() {
+        assert!(Instant::now() < deadline, "missing {}", path.display());
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn dependent_clients_wait_for_dispatch_even_when_wayland_is_listening() {
+    let root = fixture(
+        "dispatch-gated",
+        r#"import os
+open(os.environ['HEARTHSPACE_HOST_XDG_RUNTIME_DIR']+'/shell-started','w').write('started')
+raise SystemExit(7)
+"#,
+    );
+    fs::write(root.join("gate-required"), "").unwrap();
+    let mut child = FixtureChild(start(&root));
+    wait_for_file(&root.join("status-probed"));
+    let processes: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("runtime/processes.json")).unwrap()).unwrap();
+    assert_eq!(
+        processes["shell"], 0,
+        "shell spawned before dispatch readiness"
+    );
+    assert!(
+        !root.join("shell-started").exists(),
+        "shell launched before compositor dispatch readiness"
+    );
+    fs::write(root.join("gate-released"), "").unwrap();
+    wait_for_file(&root.join("shell-started"));
+    failed_exit(&mut child.0);
+    assert!(!root.join("runtime").exists());
+    drop(child);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn listening_but_unresponsive_compositor_expires_without_launching_shell() {
+    let root = fixture(
+        "dispatch-stalled",
+        r#"import os,time
+open(os.environ['HEARTHSPACE_HOST_XDG_RUNTIME_DIR']+'/shell-started','w').write('started')
+time.sleep(60)
+"#,
+    );
+    fs::write(root.join("gate-required"), "").unwrap();
+    let mut child = FixtureChild(start(&root));
+    failed_exit(&mut child.0);
+    assert!(root.join("status-probed").exists());
+    assert!(!root.join("shell-started").exists());
+    assert!(!root.join("runtime").exists());
     drop(child);
     fs::remove_dir_all(root).unwrap();
 }

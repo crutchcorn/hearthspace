@@ -68,6 +68,7 @@ pub(super) fn new(dh: &DisplayHandle, handle: LoopHandle<'static, CalloopData>) 
         pointer_location: (0., 0.).into(),
         raw_pointer_location: (0., 0.).into(),
         touch_input: Default::default(),
+        touch_outputs: Default::default(),
         dispatching_touch: false,
         touch_pointer_pressed: false,
         scroll_zooms_without_super: false,

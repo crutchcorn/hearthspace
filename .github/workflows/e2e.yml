@@ -107,6 +107,9 @@ jobs:
       - name: Prepare private Xwayland
         uses: ./.github/actions/prepare-xwayland
 
+      - name: Test cached DRM connector queries
+        run: cargo test --locked --manifest-path vendor/drm-ffi/Cargo.toml --lib 2>&1 | tee "$TMPDIR/drm-ffi-tests.log"
+
       # Keep GPU workloads sequential, including within each Rust test binary.
       - name: Run Rust workspace and headless E2E tests
         run: cargo test --locked --workspace --all-targets --features udev,e2e,test-apps -- --test-threads=1 2>&1 | tee "$TMPDIR/rust-tests.log"

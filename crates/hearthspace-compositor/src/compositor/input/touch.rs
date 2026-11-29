@@ -140,6 +140,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn cancel_input_gestures(&mut self) {
+        self.touch_outputs.reset_sequences();
         self.cancel_canvas_pan();
         self.gtk_shell.reset_input();
         self.cancel_titlebar_pointer();

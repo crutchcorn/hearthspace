@@ -29,6 +29,7 @@ pub(super) struct Updates {
 
 pub(super) struct Mailbox {
     state: Mutex<Updates>,
+    pub(super) operations: super::progress::Operations,
     admitted: AtomicBool,
     ping: Ping,
 }
@@ -43,6 +44,7 @@ impl Mailbox {
                 },
                 ..Updates::default()
             }),
+            operations: Default::default(),
             admitted: AtomicBool::new(true),
             ping,
         }

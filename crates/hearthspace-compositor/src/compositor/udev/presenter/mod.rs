@@ -1,11 +1,13 @@
 //! Device-local presentation. No caller-side method performs a DRM/GL operation.
 mod capture;
+mod completion;
 mod continuity;
 mod cursor;
 mod fallback;
 mod lifecycle;
 mod mailbox;
 mod output;
+mod progress;
 mod render;
 mod retirement;
 mod scene_element;
@@ -37,6 +39,7 @@ use smithay::{
 
 use super::{cursor_snapshot::CursorSnapshot, identity::DeviceToken};
 use mailbox::Mailbox;
+pub(super) use progress::WorkProgress;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct OutputKey {
@@ -98,7 +101,9 @@ pub(super) struct CapturedFrame {
 }
 
 pub(super) enum PresenterEvent {
-    Ready,
+    Ready {
+        atomic: bool,
+    },
     Configured {
         key: OutputKey,
         control_generation: u64,
@@ -168,6 +173,10 @@ impl Presenter {
             },
             receiver,
         ))
+    }
+
+    pub fn work_progress(&self, outputs: impl Iterator<Item = OutputKey>) -> WorkProgress {
+        self.mailbox.operations.snapshot(outputs)
     }
 
     pub fn configure(&self, outputs: Vec<OutputConfig>) -> u64 {

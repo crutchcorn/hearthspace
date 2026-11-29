@@ -236,28 +236,36 @@ impl Supervisor {
     }
 
     pub(crate) fn wait_for_compositor_ready(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        let socket = self
-            .paths
-            .session_dir
-            .join(&self.session_env.wayland_display);
-        info!(socket = %socket.display(), "waiting for compositor readiness");
+        let native = match self.backend {
+            Some(Backend::Native) => true,
+            Some(Backend::Nested) => false,
+            None => select_compositor_backend() == CompositorBackend::NativeTty,
+        };
+        info!(socket = %self.paths.shell_command_socket.display(), "waiting for responsive compositor and outputs");
+        let mut last_error = None;
         loop {
-            self.check_startup_deadline("compositor")?;
+            if let Err(error) = self.check_startup_deadline("compositor") {
+                return Err(format!("{error}; last readiness response: {last_error:?}").into());
+            }
             if let Some(status) = poll_process(&mut self.compositor)? {
                 return Err(format!("compositor exited before readiness: {status}").into());
             }
-            if crate::readiness::connect_until(
-                &socket,
-                self.startup_deadline
-                    .min(Instant::now() + Duration::from_millis(250)),
+            let deadline = self
+                .startup_deadline
+                .min(Instant::now() + Duration::from_secs(3));
+            match crate::readiness::desktop::compositor_ready(
+                &self.paths.shell_command_socket,
+                native,
+                deadline,
                 &self.shutdown_requested,
-            )
-            .is_ok()
-            {
-                info!("compositor ready");
-                return Ok(());
+            ) {
+                Ok(true) => {
+                    info!("compositor ready: event loop responsive and outputs initialized");
+                    return Ok(());
+                }
+                Ok(false) => last_error = Some("outputs are not yet active".to_owned()),
+                Err(error) => last_error = Some(error.to_string()),
             }
-            self.check_startup_deadline("compositor")?;
             thread::sleep(Duration::from_millis(50));
         }
     }

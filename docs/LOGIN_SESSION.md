@@ -55,9 +55,12 @@ Hearthspace runtime, and uses the login's logind seat and shared user bus. It
 publishes the ordinary-application environment with generation-owned restoration.
 Explicit private harness sessions retain their private bus and never publish into
 the shared user manager. See [launch environments](APPS.md#launch-services-and-environment).
-Startup waits for the shell to map and for fresh native presentation on every
-connected output, within the configured startup deadline. Failed startup cleans
-up its children and returns control to GDM.
+Before starting desktop clients and portals, startup waits for a responsive
+compositor control request and active, initialized outputs. A listening Wayland
+socket alone is insufficient: native device and display setup may still be in
+progress. Startup then waits for the shell to map and for fresh native
+presentation on every connected output, within the same configured startup
+deadline. Failed startup cleans up its children and returns control to GDM.
 
 Managed desktop processes start in separate POSIX sessions without the login's
 controlling terminal. This prevents an application's interactive shell helper

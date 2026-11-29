@@ -23,7 +23,7 @@ impl App {
         if self.window_switcher_active() || self.group_interaction_active() {
             return true;
         }
-        if self.session_locked() || self.window_focus_view_active() {
+        if self.session_locked() || self.canvas_navigation_blocked_at(self.pointer_location) {
             return false;
         }
         let super_active = self.keyboard.modifier_state().logo

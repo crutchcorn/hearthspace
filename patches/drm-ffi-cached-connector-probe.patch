@@ -1,0 +1,219 @@
+diff --git a/src/mode.rs b/src/mode.rs
+--- a/src/mode.rs
++++ b/src/mode.rs
+@@ -380,11 +380,34 @@
+ pub fn get_connector(
+     fd: BorrowedFd<'_>,
+     connector_id: u32,
++    props: Option<&mut Vec<u32>>,
++    prop_values: Option<&mut Vec<u64>>,
++    modes: Option<&mut Vec<drm_mode_modeinfo>>,
++    encoders: Option<&mut Vec<u32>>,
++    force_probe: bool,
++) -> io::Result<drm_mode_get_connector> {
++    get_connector_with_query(
++        connector_id,
++        props,
++        prop_values,
++        modes,
++        encoders,
++        force_probe,
++        |query| {
++            // The query owns its arrays for the entire synchronous ioctl.
++            unsafe { ioctl::mode::get_connector(fd, query) }
++        },
++    )
++}
++
++fn get_connector_with_query(
++    connector_id: u32,
+     mut props: Option<&mut Vec<u32>>,
+     mut prop_values: Option<&mut Vec<u64>>,
+     mut modes: Option<&mut Vec<drm_mode_modeinfo>>,
+     mut encoders: Option<&mut Vec<u32>>,
+     force_probe: bool,
++    mut query: impl FnMut(&mut drm_mode_get_connector) -> io::Result<()>,
+ ) -> io::Result<drm_mode_get_connector> {
+     assert_eq!(props.is_some(), prop_values.is_some());
+
+@@ -400,9 +423,7 @@
+         ..Default::default()
+     };
+
+-    unsafe {
+-        ioctl::mode::get_connector(fd, &mut sizes)?;
+-    }
++    query(&mut sizes)?;
+
+     let info = loop {
+         map_reserve!(props, sizes.count_props as usize);
+@@ -414,8 +435,8 @@
+             connector_id,
+             encoders_ptr: map_ptr!(&encoders),
+             modes_ptr: match &mut modes {
+-                Some(b) => b.as_mut_ptr() as _,
+-                None => {
++                Some(b) if b.capacity() != 0 => b.as_mut_ptr() as _,
++                None | Some(_) => {
+                     if force_probe {
+                         0 as _
+                     } else {
+@@ -426,6 +447,7 @@
+             props_ptr: map_ptr!(&props),
+             prop_values_ptr: map_ptr!(&prop_values),
+             count_modes: match &modes {
++                Some(b) if b.capacity() == 0 && !force_probe => 1,
+                 Some(b) => b.capacity() as _,
+                 None => u32::from(!force_probe),
+             },
+@@ -434,9 +456,7 @@
+             ..Default::default()
+         };
+
+-        unsafe {
+-            ioctl::mode::get_connector(fd, &mut info)?;
+-        }
++        query(&mut info)?;
+
+         if info.count_modes == sizes.count_modes
+             && info.count_encoders == sizes.count_encoders
+@@ -930,3 +950,7 @@
+         Ok(map)
+     }
+ }
++
++#[cfg(test)]
++#[path = "mode/connector_probe_tests.rs"]
++mod connector_probe_tests;
+diff --git a/src/mode/connector_probe_tests.rs b/src/mode/connector_probe_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/src/mode/connector_probe_tests.rs
+@@ -0,0 +1,127 @@
++//! Exercise the real two-stage query, substituting only the kernel ioctl.
++use super::*;
++
++fn reply(query: &mut drm_mode_get_connector, count: u32) {
++    if count > 0 && query.count_modes >= count && query.modes_ptr != 0 {
++        for index in 0..count as usize {
++            let value = drm_mode_modeinfo {
++                clock: 100 + index as u32,
++                ..Default::default()
++            };
++            // Emulate the kernel only when the caller supplied enough storage.
++            unsafe {
++                (query.modes_ptr as *mut drm_mode_modeinfo)
++                    .add(index)
++                    .write(value)
++            };
++        }
++    }
++    query.count_modes = count;
++    query.count_props = 0;
++    query.count_encoders = 0;
++}
++
++#[test]
++fn disconnected_cached_queries_never_implicitly_probe() {
++    let mut modes = Vec::new();
++    let empty_pointer = modes.as_ptr() as u64;
++    let mut requests = Vec::new();
++    for _ in 0..2 {
++        let info =
++            get_connector_with_query(42, None, None, Some(&mut modes), None, false, |query| {
++                assert_eq!(query.connector_id, 42);
++                requests.push((query.count_modes, query.modes_ptr));
++                assert_ne!(query.modes_ptr, empty_pointer);
++                reply(query, 0);
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(info.count_modes, 0);
++        assert!(modes.is_empty());
++    }
++    assert_eq!(requests.len(), 4);
++    assert!(requests
++        .iter()
++        .all(|(capacity, pointer)| *capacity == 1 && *pointer != 0));
++}
++
++#[test]
++fn cached_query_without_a_modes_buffer_never_probes() {
++    let mut calls = 0;
++    get_connector_with_query(42, None, None, None, None, false, |query| {
++        calls += 1;
++        assert_eq!(query.count_modes, 1);
++        assert_ne!(query.modes_ptr, 0);
++        reply(query, 0);
++        Ok(())
++    })
++    .unwrap();
++    assert_eq!(calls, 2);
++}
++
++#[test]
++fn connected_cached_query_copies_all_reported_modes() {
++    let mut modes = Vec::new();
++    let mut calls = 0;
++    get_connector_with_query(42, None, None, Some(&mut modes), None, false, |query| {
++        calls += 1;
++        assert!(query.count_modes > 0);
++        reply(query, 2);
++        Ok(())
++    })
++    .unwrap();
++    assert_eq!(calls, 2);
++    assert_eq!(
++        modes.iter().map(|m| m.clock).collect::<Vec<_>>(),
++        [100, 101]
++    );
++}
++
++#[test]
++fn hotplug_between_size_and_data_queries_retries_without_forcing_a_probe() {
++    let mut modes = Vec::new();
++    let mut calls = 0;
++    get_connector_with_query(42, None, None, Some(&mut modes), None, false, |query| {
++        calls += 1;
++        assert!(query.count_modes > 0);
++        reply(query, if calls == 1 { 0 } else { 2 });
++        Ok(())
++    })
++    .unwrap();
++    assert_eq!(calls, 3);
++    assert_eq!(
++        modes.iter().map(|m| m.clock).collect::<Vec<_>>(),
++        [100, 101]
++    );
++}
++
++#[test]
++fn explicit_hardware_refresh_still_requests_a_probe() {
++    let mut modes = Vec::new();
++    let mut capacities = Vec::new();
++    get_connector_with_query(42, None, None, Some(&mut modes), None, true, |query| {
++        capacities.push(query.count_modes);
++        reply(query, 0);
++        Ok(())
++    })
++    .unwrap();
++    assert_eq!(capacities, [0, 0]);
++}
++
++#[test]
++fn failed_data_query_returns_the_ioctl_error_without_inventing_modes() {
++    let mut modes = Vec::new();
++    let mut calls = 0;
++    let error = get_connector_with_query(42, None, None, Some(&mut modes), None, false, |query| {
++        calls += 1;
++        if calls == 2 {
++            return Err(io::Error::other("fixture ioctl failure"));
++        }
++        reply(query, 0);
++        Ok(())
++    })
++    .unwrap_err();
++    assert_eq!(calls, 2);
++    assert_eq!(error.to_string(), "fixture ioctl failure");
++    assert!(modes.is_empty());
++}
