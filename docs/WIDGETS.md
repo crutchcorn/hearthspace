@@ -60,7 +60,16 @@ Menu key or Shift+F10 opens it from the keyboard on empty canvas.
 **Change layout** moves an instance between canvas and frame, using the existing
 edge guides and grouping interactions. Canvas widgets move and zoom with the
 canvas; frame widgets stay attached to their output. Moving an instance retains
-its identity, settings, and function.
+its identity, settings, and function. Dragging across screens previews the edge
+and orientation of the screen under the pointer. Releasing there moves that
+instance to the destination output, including when that output has another copy
+of the same kind. Groups can cross screens together and retain their member order.
+
+Unplugging an output keeps its arrangement saved under its connector name;
+reconnecting that connector restores its widgets and frame groups. If output
+geometry changes during a drag, the drag is cancelled and the last committed
+arrangements are restored. The later release cannot place the interrupted copy
+on another screen.
 
 A canvas widget can be removed without deleting a file, closing an application,
 or disabling its service. Removal retires that instance. Adding the same kind

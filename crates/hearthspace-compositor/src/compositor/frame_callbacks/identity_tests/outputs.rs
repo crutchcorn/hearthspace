@@ -111,3 +111,42 @@ fn cached_outputless_frame_identity_follows_current_primary_and_output_reappeara
         f.assert_done(&on_b);
     }
 }
+
+#[test]
+fn transferred_widget_surface_follows_its_current_owner_with_its_original_app_id() {
+    let mut f = AppFixture::new();
+    outputs(&mut f, &["A", "B"], ["unused-a", "unused-b"]);
+    f.app.reconcile_layout_editor();
+    let id = f.app.layout_editor.layouts["A"].widget_id("wifi").unwrap();
+    let widget = f.window(
+        ManagedWindowKind::ShellBar,
+        Some("A"),
+        Rectangle::new((0, 0).into(), (54, 54).into()),
+    );
+    f.set_app_id(widget, &frame_widget_app_id(Some("A"), &id));
+    let mut source = f.app.layout_editor.layouts["A"].clone();
+    source
+        .transfer_target_to(
+            &LayoutTarget::widget(&id),
+            f.app.layout_editor.layouts.get_mut("B").unwrap(),
+        )
+        .unwrap();
+    f.app.layout_editor.layouts.insert("A".into(), source);
+    f.app.reconcile_layout_editor();
+    assert_eq!(
+        f.app.frame_widget_identity(widget),
+        Some(("B".into(), id.clone()))
+    );
+    assert!(f.app.layout_surface_visible(widget));
+    outputs(&mut f, &["A"], ["unused-a", "unused-b"]);
+    f.app.reconcile_layout_editor();
+    assert_eq!(
+        f.app.frame_widget_identity(widget),
+        Some(("B".into(), id.clone()))
+    );
+    assert!(!f.app.layout_surface_visible(widget));
+    outputs(&mut f, &["A", "B"], ["unused-a", "unused-b"]);
+    f.app.reconcile_layout_editor();
+    assert_eq!(f.app.frame_widget_identity(widget), Some(("B".into(), id)));
+    assert!(f.app.layout_surface_visible(widget));
+}

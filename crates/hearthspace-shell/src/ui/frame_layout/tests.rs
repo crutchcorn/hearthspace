@@ -6,6 +6,8 @@ use xilem::{WidgetView, masonry::accesskit::Role, view::sized_box};
 
 #[path = "compact_tests.rs"]
 mod compact;
+#[path = "output_tests.rs"]
+mod output;
 #[path = "../quick_clock_tests.rs"]
 mod quick_clock;
 #[path = "resize_tests.rs"]

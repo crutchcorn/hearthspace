@@ -3,6 +3,7 @@
 mod catalog;
 mod collisions;
 mod persistence;
+mod transfer;
 mod widgets;
 pub use catalog::*;
 mod editor;

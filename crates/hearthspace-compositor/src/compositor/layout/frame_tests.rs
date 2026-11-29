@@ -80,3 +80,39 @@ fn legacy_runtime_references_cannot_attach_to_reused_ids_after_reload() {
     assert!(restored.placement(&durable).is_frame());
     restored.validate().unwrap();
 }
+
+#[test]
+fn transferred_widgets_keep_both_connector_arrangements_across_session_reload() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("layout.json");
+    let mut store = LayoutStore::load(Some(path.clone()));
+    let mut laptop = FrameLayout::default();
+    let mut monitor = FrameLayout::default();
+    let id = laptop.widget_id("clock").unwrap();
+    let target = LayoutTarget::widget(&id);
+    laptop.transfer_target_to(&target, &mut monitor).unwrap();
+    monitor.set_placement(&target, ObjectPlacement::frame(FrameEdge::Right, 0.37));
+    let expected = BTreeMap::from([("eDP-1".into(), laptop), ("DP-1".into(), monitor)]);
+    store.layout.frames = expected.clone();
+    store.save().unwrap();
+    let restarted = LayoutStore::load(Some(path));
+    assert_eq!(restarted.frame_layouts(), expected);
+    assert!(
+        restarted.frame_layouts()["eDP-1"]
+            .widget_kind(&id)
+            .is_none()
+    );
+    assert_eq!(
+        restarted.frame_layouts()["DP-1"].widget_kind(&id),
+        Some("clock")
+    );
+}
+
+#[test]
+fn saved_layout_rejects_a_widget_claimed_by_two_outputs() {
+    let mut saved = Layout::default();
+    let layout = FrameLayout::default();
+    saved.frames.insert("eDP-1".into(), layout.clone());
+    saved.frames.insert("DP-1".into(), layout);
+    assert_eq!(saved.validate(), Err("widget belongs to multiple outputs"));
+}

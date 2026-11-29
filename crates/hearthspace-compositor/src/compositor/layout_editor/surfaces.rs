@@ -13,7 +13,16 @@ impl App {
         index: usize,
     ) -> Option<(String, String)> {
         let (output, id) = self.windows[index].frame_identity(FrameKind::Widget)?;
-        Some((self.resolved_frame_output(output)?, id))
+        // app_id records creation, not durable output ownership. Moving a copy
+        // must keep its existing native surface and pending input sequence alive.
+        let owner = self
+            .layout_editor
+            .layouts
+            .iter()
+            .find(|(_, layout)| layout.widget_kind(&id).is_some())
+            .map(|(output, _)| output.clone())
+            .or_else(|| self.resolved_frame_output(output))?;
+        Some((owner, id))
     }
     pub(in crate::compositor) fn frame_group_identity(
         &self,

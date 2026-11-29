@@ -276,8 +276,9 @@ pub(super) fn observe_popup_epoch(state: &mut ShellState, epoch: u64) -> bool {
     true
 }
 
-fn widget_key(output: &str, id: &str) -> String {
-    format!("widget:{output}:{id}")
+// Output ownership can change while the native window and its input stay alive.
+fn widget_key(_output: &str, id: &str) -> String {
+    format!("widget:{id}")
 }
 
 pub(super) fn windows(state: &ShellState) -> Vec<WindowView<ShellState>> {

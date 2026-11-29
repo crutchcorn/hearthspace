@@ -105,12 +105,37 @@ impl WidgetStore {
         self.instances.remove(&id).ok_or(Error::UnknownInstance(id))
     }
 
+    /// Move a live identity between output collections without allocating a new copy.
+    /// The source keeps its allocation sequence, including when the copy later returns.
+    pub fn transfer_to(&mut self, id: InstanceId, destination: &mut Self) -> Result<(), Error> {
+        if !self.instances.contains_key(&id) {
+            return Err(Error::UnknownInstance(id));
+        }
+        if destination.instances.len() >= MAX_INSTANCES {
+            return Err(Error::TooManyInstances);
+        }
+        if destination.instances.contains_key(&id)
+            || (id.namespace == destination.namespace && id.serial >= destination.next_serial)
+        {
+            return Err(Error::InvalidSnapshot("duplicate or unallocated identity"));
+        }
+        let instance = self.instances.remove(&id).expect("checked identity");
+        destination.instances.insert(id, instance);
+        Ok(())
+    }
+
     fn snapshot(&self) -> Snapshot {
         Snapshot {
             schema_version: SCHEMA_VERSION,
             namespace: self.namespace,
             next_serial: self.next_serial,
             instances: self.instances.values().cloned().collect(),
+            imported: self
+                .instances
+                .keys()
+                .filter(|id| id.namespace != self.namespace)
+                .copied()
+                .collect(),
         }
     }
 
@@ -142,19 +167,30 @@ impl WidgetStore {
         if snapshot.instances.len() > MAX_INSTANCES {
             return Err(Error::TooManyInstances);
         }
+        let imported: std::collections::BTreeSet<_> = snapshot.imported.iter().copied().collect();
+        if imported.len() != snapshot.imported.len() || imported.len() > MAX_INSTANCES {
+            return Err(Error::InvalidSnapshot("imported instance identity"));
+        }
         let mut instances = BTreeMap::new();
         for instance in snapshot.instances {
             instance.preferences.validate(instance.kind)?;
             let id = instance.id;
-            if id.namespace != snapshot.namespace
+            if id.namespace.is_nil()
                 || id.serial == 0
-                || id.serial >= snapshot.next_serial
+                || (id.namespace == snapshot.namespace && id.serial >= snapshot.next_serial)
+                || (id.namespace != snapshot.namespace && !imported.contains(&id))
             {
                 return Err(Error::InvalidSnapshot("instance identity"));
             }
             if instances.insert(id, instance).is_some() {
                 return Err(Error::InvalidSnapshot("duplicate instance identity"));
             }
+        }
+        if imported
+            .iter()
+            .any(|id| id.namespace == snapshot.namespace || !instances.contains_key(id))
+        {
+            return Err(Error::InvalidSnapshot("imported instance identity"));
         }
         Ok(Self {
             namespace: snapshot.namespace,
@@ -171,6 +207,8 @@ struct Snapshot {
     namespace: Uuid,
     next_serial: u64,
     instances: Vec<WidgetInstance>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    imported: Vec<InstanceId>,
 }
 
 fn json_error(error: serde_json::Error) -> Error {

@@ -145,6 +145,7 @@ impl App {
             self.update_layout_emphasis();
             return;
         }
+        self.cancel_layout_drag_on_output_change();
         self.reconcile_layout_confirmation();
         for output in self.capture_outputs() {
             let allow = self.layout_editor.allow_hide_tools;
