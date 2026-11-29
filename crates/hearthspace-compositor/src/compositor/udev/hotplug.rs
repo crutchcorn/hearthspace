@@ -42,6 +42,8 @@ impl UdevBackendState {
 
     pub(super) fn reset_native_input(&mut self) {
         self.native_shortcuts.clear();
+        // Release cloned devices before dropping their old libinput context.
+        self.input_devices.clear();
         if let Some(token) = self.input_source.take() {
             self.loop_handle.remove(token);
         }

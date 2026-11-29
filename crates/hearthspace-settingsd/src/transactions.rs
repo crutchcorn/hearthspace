@@ -5,6 +5,28 @@ use hearthspace_ipc::{BackgroundMode, MonitorConfig, Settings, display_layout_re
 
 use crate::{load_settings_from_path, tests::round_trip};
 
+#[test]
+fn pointer_preferences_persist_independently_without_replacing_other_domains() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join("config.toml");
+    assert!(round_trip("set color-mode dark\n", &config).starts_with("ok "));
+    let mut expected = load_settings_from_path(&config).unwrap();
+    assert!(round_trip("set natural-scroll mouse true\n", &config).starts_with("ok "));
+    expected.input.mouse_natural_scroll = true;
+    assert_eq!(load_settings_from_path(&config).unwrap(), expected);
+    assert!(round_trip("set natural-scroll touchpad true\n", &config).starts_with("ok "));
+    expected.input.touchpad_natural_scroll = true;
+    assert!(round_trip("set two-finger-right-click false\n", &config).starts_with("ok "));
+    expected.input.two_finger_right_click = false;
+    assert_eq!(load_settings_from_path(&config).unwrap(), expected);
+    assert!(round_trip("set natural-scroll mouse false\n", &config).starts_with("ok "));
+    expected.input.mouse_natural_scroll = false;
+    assert_eq!(load_settings_from_path(&config).unwrap(), expected);
+    let contents = fs::read_to_string(&config).unwrap();
+    assert!(round_trip("set natural-scroll joystick true\n", &config).starts_with("err "));
+    assert_eq!(fs::read_to_string(&config).unwrap(), contents);
+}
+
 fn third_monitor() -> MonitorConfig {
     MonitorConfig {
         id: "DP-3".into(),

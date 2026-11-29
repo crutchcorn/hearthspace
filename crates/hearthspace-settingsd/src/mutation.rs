@@ -4,6 +4,12 @@ use std::io;
 pub(super) fn apply(settings: &mut Settings, request: SettingsRequest) -> io::Result<()> {
     match request {
         SettingsRequest::Get => {}
+        SettingsRequest::SetTwoFingerRightClick(value) => {
+            settings.input.two_finger_right_click = value
+        }
+        SettingsRequest::SetNaturalScroll { kind, enabled } => {
+            settings.input.set_natural_scroll(kind, enabled)
+        }
         SettingsRequest::SetTest(value) => settings.test = value,
         SettingsRequest::SetColorMode(value) => settings.appearance.color_mode = value,
         SettingsRequest::SetAccentColor(value) => settings.appearance.accent_color = value,

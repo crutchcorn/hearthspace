@@ -6,6 +6,8 @@ use std::str::FromStr;
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub test: bool,
+    #[serde(default)]
+    pub input: crate::InputSettings,
     #[serde(with = "crate::settings_snapshot::appearance")]
     pub appearance: Appearance,
     pub background_mode: BackgroundMode,
@@ -86,6 +88,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             test: false,
+            input: crate::InputSettings::default(),
             appearance: Appearance::default(),
             background_mode: BackgroundMode::default(),
             background_image_path: None,
@@ -117,6 +120,11 @@ impl Default for Settings {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsRequest {
     Get,
+    SetTwoFingerRightClick(bool),
+    SetNaturalScroll {
+        kind: crate::PointerDeviceKind,
+        enabled: bool,
+    },
     SetTest(bool),
     SetColorMode(ColorMode),
     SetAccentColor(AccentColor),

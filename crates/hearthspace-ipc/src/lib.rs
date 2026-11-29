@@ -6,12 +6,14 @@ pub mod transport;
 pub mod windows;
 
 mod display_layout;
+mod input;
 mod model;
 pub use display_layout::{
     client_set_display_layout, client_set_display_layout_at, display_layout_request,
     validate_display_layout, validate_monitor_configs,
 };
 pub use hearthspace_common::{AccentColor, Appearance, ColorMode};
+pub use input::{InputSettings, PointerDeviceKind};
 pub use model::{BackgroundMode, MonitorConfig, Settings, SettingsRequest};
 
 mod settings_client;

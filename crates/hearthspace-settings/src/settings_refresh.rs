@@ -99,6 +99,9 @@ pub(crate) fn apply_refresh(
         state.background_shader_status.reload();
     }
     state.settings.test = settings.test;
+    if !state.input_preferences.pending {
+        state.settings.input = settings.input;
+    }
     state.settings.background_mode = settings.background_mode;
     if !state.background_picker_pending
         && (state.settings.background_image_path != settings.background_image_path

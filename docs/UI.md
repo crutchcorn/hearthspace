@@ -270,6 +270,8 @@ frame-layout actions; operation callbacks and confirmation remain in Settings.
 native switch, with one focus stop. AI and canvas-tool preferences use this
 extension. The compact and form switches share their track painter. Do not wrap
 the card in a second button or move confirmation state into the component.
+Keyboard input and accessibility focus request Masonry's scroll-to-control path,
+so a focused switch reveals its full row in a constrained Settings viewport.
 
 `LevelSlider` is the Storybook slider widget, including its gradient track,
 20-unit thumb and thumb focus ring. It retains native input, a configurable lower

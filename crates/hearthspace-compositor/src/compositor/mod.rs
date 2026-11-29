@@ -323,6 +323,7 @@ struct App {
     popup_grab: Option<smithay::desktop::PopupGrab<App>>,
     background_mode: hearthspace_ipc::BackgroundMode,
     appearance: hearthspace_ipc::Appearance,
+    input_settings: hearthspace_ipc::InputSettings,
     palette: hearthspace_ui_components::Palette,
     background_image_path: Option<String>,
     background_shader_path: Option<String>,
@@ -353,6 +354,7 @@ struct SettingsRefresh {
     output_layout_changed: bool,
     background_changed: bool,
     appearance_changed: bool,
+    input_changed: bool,
 }
 
 impl App {
@@ -362,6 +364,8 @@ impl App {
                 .set_output_layout(OutputLayout::from_monitors(settings.monitors)),
             ..SettingsRefresh::default()
         };
+        refresh.input_changed = self.input_settings != settings.input;
+        self.input_settings = settings.input;
         if refresh.output_layout_changed {
             self.configure_shell_bars();
             self.reconcile_pointer_after_output_geometry_change();
@@ -740,6 +744,7 @@ pub(in crate::compositor) fn initialize_app(
         popup_grab: None,
         background_mode: settings.background_mode,
         appearance: settings.appearance,
+        input_settings: settings.input,
         palette: hearthspace_ui_components::Palette::new(settings.appearance),
         background_image_path: settings.background_image_path,
         background_shader_path: settings.background_shader_path,

@@ -51,6 +51,7 @@ fn parses_ipc_response() {
             .unwrap(),
             Settings {
                 test: true,
+                input: InputSettings::default(),
                 appearance: Appearance::default(),
                 background_mode: BackgroundMode::Contains,
                 background_image_path: Some("/tmp/wallpaper.png".to_string()),

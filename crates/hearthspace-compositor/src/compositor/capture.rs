@@ -343,6 +343,7 @@ impl CalloopData {
             "window_group": self.state.group_status(),
             "canvas_maps": self.state.canvas_maps_status(),
             "shell_panels": self.state.shell_panels_status(),
+            "input_settings": self.state.input_settings,
             "shell_corners": self.state.shell_corners_status(),
             "control_osds": self.state.control_osds_status(),
             "screen_overlays": self.state.x11_overlays_status(),

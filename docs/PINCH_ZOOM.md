@@ -20,16 +20,19 @@ for input-device limits.
 
 ## Touchpad clicks
 
-On native clickpads that support finger-count clicking, press with one finger
+With [Two-finger right-click](SETTINGS.md#mouse-and-touchpad) enabled, native
+clickpads that support finger-count clicking use one finger
 for a left click, two for a right click, or three for a middle click. A two-finger
 press opens the context menu at the pointer, in applications and on the canvas.
 These are physical button presses. Tap-to-click retains the device's libinput
 default.
 
-The compositor selects libinput's `Clickfinger` method when each device appears,
-including hotplug and recreation after a VT switch. Devices without that method
-keep their existing button behavior. Nested sessions use the host desktop's
-touchpad configuration.
+The compositor selects libinput's `Clickfinger` method when enabled, or button
+areas when disabled, and applies changes to connected devices. Preferences are
+reapplied on hotplug and recreation after a VT switch. Devices without the
+requested method keep their existing button behavior. Nested sessions use the
+host desktop's touchpad configuration. The same Settings page chooses mouse and
+touchpad scrolling directions independently.
 
 ## Three-finger pan and zoom
 

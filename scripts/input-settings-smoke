@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from agentlib.input_settings_smoke import main
+
+raise SystemExit(main())

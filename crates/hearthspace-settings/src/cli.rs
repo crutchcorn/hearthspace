@@ -4,7 +4,7 @@ use crate::state::SettingsCategory;
 
 pub(crate) const USAGE: &str = "Usage: hearthspace-settings [--page PAGE | --category PAGE]
 
-Pages: appearance (default), displays, background, gestures, shortcuts, ai, system
+Pages: appearance (default), displays, background, gestures, shortcuts, input, ai, system
 Aliases: display, search, advanced
 Options: --help, -h";
 
@@ -54,6 +54,7 @@ pub(crate) fn parse_page(page: &str) -> Result<SettingsCategory, String> {
             Ok(SettingsCategory::KeyboardShortcuts)
         }
         "ai" => Ok(SettingsCategory::Ai),
+        "input" | "mouse" | "touchpad" | "mouse & touchpad" => Ok(SettingsCategory::Input),
         "advanced" | "system" => Ok(SettingsCategory::System),
         _ => Err(format!("Unknown settings page: {page:?}.\n{USAGE}")),
     }
@@ -88,6 +89,10 @@ mod tests {
             ("keyboard-shortcuts", SettingsCategory::KeyboardShortcuts),
             ("keyboard shortcuts", SettingsCategory::KeyboardShortcuts),
             ("ai", SettingsCategory::Ai),
+            ("input", SettingsCategory::Input),
+            ("mouse", SettingsCategory::Input),
+            ("touchpad", SettingsCategory::Input),
+            ("mouse & touchpad", SettingsCategory::Input),
             ("advanced", SettingsCategory::System),
             ("system", SettingsCategory::System),
         ] {

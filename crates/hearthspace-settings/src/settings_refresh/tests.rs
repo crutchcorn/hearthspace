@@ -20,6 +20,7 @@ fn state() -> (tempfile::TempDir, SettingsApp) {
         ai: Default::default(),
         favorites,
         frame_settings: Default::default(),
+        input_preferences: Default::default(),
         display_layout: Default::default(),
         saved_monitors: Settings::default().monitors,
         settings: Settings::default(),
@@ -54,6 +55,35 @@ fn live(state: &mut SettingsApp) {
             primary: Some("DP-1".into()),
         },
     );
+}
+
+#[test]
+fn pending_input_save_defers_input_reads_and_reconciles_after_completion() {
+    let (_directory, mut state) = state();
+    state.input_preferences.pending = true;
+    let mut external = state.settings.clone();
+    external.input.mouse_natural_scroll = true;
+    external.appearance.color_mode = ColorMode::Dark;
+    let observed = SettingsSnapshot::new(1, external.clone()).unwrap();
+    apply_refresh(&mut state, (0, observed.clone()));
+    assert!(!state.settings.input.mouse_natural_scroll);
+    assert_eq!(state.settings.appearance.color_mode, ColorMode::Dark);
+
+    let mut saved = state.settings.input;
+    saved.two_finger_right_click = false;
+    crate::input_preferences::receive(&mut state, Ok(saved));
+    apply_refresh(&mut state, (0, observed));
+    assert!(
+        !state.settings.input.two_finger_right_click,
+        "an older read must not undo the save"
+    );
+    external.input.two_finger_right_click = false;
+    let current_generation = state.preferences.generation.load(Ordering::SeqCst);
+    let latest = SettingsSnapshot::new(2, external).unwrap();
+    apply_refresh(&mut state, (current_generation, latest));
+    assert!(state.settings.input.mouse_natural_scroll);
+    assert!(!state.settings.input.two_finger_right_click);
+    assert_eq!(state.settings.appearance.color_mode, ColorMode::Dark);
 }
 
 #[test]

@@ -105,6 +105,7 @@ pub fn run_udev(options: RunOptions) -> Result<(), Box<dyn std::error::Error>> {
         session_active,
         loop_handle: handle.clone(),
         input_source: None,
+        input_devices: Default::default(),
         recovery_source: None,
         recovery_needed: true,
         recovery_exhausted: false,

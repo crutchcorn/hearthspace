@@ -14,6 +14,7 @@ pub(crate) struct SettingsApp {
     pub(crate) ai: crate::ai::AiSettings,
     pub(crate) favorites: crate::favorites::FavoriteSettings,
     pub(crate) frame_settings: crate::frame_settings::State,
+    pub(crate) input_preferences: crate::input_preferences::State,
     pub(crate) display_layout: crate::settings_backend::DisplayLayoutState,
     /// Non-display preferences plus the connected, editable display projection.
     pub(crate) settings: Settings,
@@ -37,6 +38,7 @@ pub(crate) enum SettingsCategory {
     Background,
     Gestures,
     KeyboardShortcuts,
+    Input,
     Ai,
     System,
 }
@@ -49,6 +51,7 @@ impl SettingsCategory {
             Self::Background => "Background",
             Self::Gestures => "Gestures",
             Self::KeyboardShortcuts => "Keyboard shortcuts",
+            Self::Input => "Mouse & Touchpad",
             Self::Ai => "AI",
             Self::System => "System",
         }
@@ -61,6 +64,7 @@ impl SettingsCategory {
             Self::Background => "A backdrop for your workspace.",
             Self::Gestures => "Draw shortcuts for your apps.",
             Self::KeyboardShortcuts => "Fixed shortcuts for the canvas tools.",
+            Self::Input => "Choose how your mouse and touchpad click and scroll.",
             Self::Ai => "Find related windows across your canvas.",
             Self::System => "Your system tray and canvas controls.",
         }
@@ -100,6 +104,7 @@ pub(crate) fn initial_state(selected_category: SettingsCategory) -> SettingsApp 
         ai: crate::ai::AiSettings::default(),
         favorites: crate::favorites::FavoriteSettings::load(),
         frame_settings: Default::default(),
+        input_preferences: Default::default(),
         display_layout: Default::default(),
         settings,
         saved_monitors,

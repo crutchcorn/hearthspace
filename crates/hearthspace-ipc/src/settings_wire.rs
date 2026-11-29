@@ -8,6 +8,13 @@ pub fn parse_settings_request(line: &str) -> Result<SettingsRequest, String> {
     let parts = line.split_whitespace().collect::<Vec<_>>();
     match parts.as_slice() {
         ["get"] => Ok(SettingsRequest::Get),
+        ["set", "two-finger-right-click", value] => {
+            Ok(SettingsRequest::SetTwoFingerRightClick(parse_bool(value)?))
+        }
+        ["set", "natural-scroll", kind, value] => Ok(SettingsRequest::SetNaturalScroll {
+            kind: kind.parse()?,
+            enabled: parse_bool(value)?,
+        }),
         ["set", "test", value] => Ok(SettingsRequest::SetTest(parse_bool(value)?)),
         ["set", "color-mode", value] => Ok(SettingsRequest::SetColorMode(value.parse()?)),
         ["set", "accent-color", value] => Ok(SettingsRequest::SetAccentColor(value.parse()?)),
@@ -67,9 +74,20 @@ pub fn settings_response(settings: Settings) -> String {
         ));
     }
     response.push_str(&format!(
-        " color-mode {} accent-color {}\n",
+        " color-mode {} accent-color {}",
         settings.appearance.color_mode, settings.appearance.accent_color
     ));
+    // Keep default legacy payloads stable; older responses omit these fields too.
+    if !settings.input.two_finger_right_click {
+        response.push_str(" two-finger-right-click false");
+    }
+    if settings.input.touchpad_natural_scroll {
+        response.push_str(" touchpad-natural-scroll true");
+    }
+    if settings.input.mouse_natural_scroll {
+        response.push_str(" mouse-natural-scroll true");
+    }
+    response.push('\n');
     response
 }
 
@@ -163,6 +181,7 @@ fn parse_settings_response_parts(
     mut rest: &[&str],
 ) -> io::Result<Settings> {
     let mut settings = Settings {
+        input: InputSettings::default(),
         test: parse_bool(test).map_err(io::Error::other)?,
         background_mode,
         background_image_path,
@@ -172,6 +191,21 @@ fn parse_settings_response_parts(
     };
     while !rest.is_empty() {
         rest = match rest {
+            ["two-finger-right-click", value, rest @ ..] => {
+                settings.input.two_finger_right_click =
+                    parse_bool(value).map_err(io::Error::other)?;
+                rest
+            }
+            ["touchpad-natural-scroll", value, rest @ ..] => {
+                settings.input.touchpad_natural_scroll =
+                    parse_bool(value).map_err(io::Error::other)?;
+                rest
+            }
+            ["mouse-natural-scroll", value, rest @ ..] => {
+                settings.input.mouse_natural_scroll =
+                    parse_bool(value).map_err(io::Error::other)?;
+                rest
+            }
             ["background-shader-path", value, rest @ ..] => {
                 settings.background_shader_path = parse_background_image_path(value)?;
                 rest

@@ -13,6 +13,8 @@ use super::invalid;
 struct Document {
     version: u32,
     #[serde(default)]
+    input: hearthspace_ipc::InputSettings,
+    #[serde(default)]
     revision: u64,
     #[serde(default)]
     test: bool,
@@ -48,6 +50,7 @@ pub(super) fn parse_snapshot(
                 )));
             }
             let settings = Settings {
+                input: document.input,
                 test: document.test,
                 appearance: Appearance {
                     color_mode: document.color_mode.parse().map_err(invalid)?,
@@ -76,6 +79,7 @@ pub(super) fn format(
     validate_monitor_configs(&settings.monitors).map_err(invalid)?;
     toml::to_string_pretty(&Document {
         version: 1,
+        input: settings.input,
         revision: snapshot.revision,
         test: settings.test,
         background_mode: settings.background_mode,

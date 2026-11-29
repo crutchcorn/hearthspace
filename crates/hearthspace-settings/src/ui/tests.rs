@@ -24,6 +24,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
             appearance_theme: Default::default(),
             navigation: Default::default(),
             frame_settings: Default::default(),
+            input_preferences: Default::default(),
             display_layout: Default::default(),
             ai: AiSettings::default(),
             favorites,
@@ -361,6 +362,7 @@ fn every_settings_page_fits_the_compact_minimum_and_desktop_breakpoint() {
             "Background",
             "Gestures",
             "Keyboard shortcuts",
+            "Mouse & Touchpad",
             "AI",
             "System",
         ] {

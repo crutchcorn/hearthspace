@@ -65,6 +65,11 @@ def client(smoke, manifest):
 
 
 def click(smoke, device, state, window, fingers, button, *, phase="initial"):
+    # Opening another app can move the canvas projection. Resolve the stable
+    # client identity again instead of reusing its original screen coordinates.
+    window = smoke.window(window["id"])
+    if window is None:
+        raise ControlError("click fixture disappeared")
     with Input(smoke.control) as inputs:
         inputs.motion(
             window["x"] + window["width"] / 2, window["y"] + window["height"] / 2

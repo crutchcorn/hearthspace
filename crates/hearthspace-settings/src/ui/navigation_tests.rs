@@ -158,6 +158,7 @@ fn keyboard_category_order_and_boundaries_remain_native_without_a_focus_trap() {
         "Background",
         "Gestures",
         "Keyboard shortcuts",
+        "Mouse & Touchpad",
         "AI",
         "System",
     ] {

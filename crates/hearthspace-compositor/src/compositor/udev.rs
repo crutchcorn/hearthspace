@@ -9,6 +9,7 @@ mod gpu;
 mod hotplug;
 mod identity;
 mod input;
+mod input_devices;
 mod modes;
 mod native_shortcuts;
 mod output_sync;
@@ -46,6 +47,7 @@ pub(super) struct UdevBackendState {
     session_active: bool,
     loop_handle: LoopHandle<'static, super::CalloopData>,
     input_source: Option<RegistrationToken>,
+    input_devices: input_devices::InputDevices,
     recovery_source: Option<RegistrationToken>,
     recovery_needed: bool,
     recovery_exhausted: bool,
@@ -76,6 +78,13 @@ fn udev_backend_mut(data: &mut super::CalloopData) -> Option<&mut UdevBackendSta
         super::Backend::Winit(_) | super::Backend::Headless(_) => None,
         #[cfg(not(feature = "winit"))]
         super::Backend::Headless(_) => None,
+    }
+}
+
+pub(super) fn apply_input_settings(data: &mut super::CalloopData) {
+    let settings = data.state.input_settings;
+    if let Some(backend) = udev_backend_mut(data) {
+        backend.input_devices.apply(settings);
     }
 }
 

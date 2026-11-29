@@ -88,11 +88,16 @@ pub(super) fn subscribe(handle: &LoopHandle<'static, CalloopData>) -> io::Result
             };
             if let Some(snapshot) = snapshot {
                 let changed = data.state.apply_settings(snapshot.settings);
+                #[cfg(feature = "udev")]
+                if changed.input_changed {
+                    super::udev::apply_input_settings(data);
+                }
                 tracing::debug!(
                     revision = snapshot.revision,
                     output_layout_changed = changed.output_layout_changed,
                     background_changed = changed.background_changed,
                     appearance_changed = changed.appearance_changed,
+                    input_changed = changed.input_changed,
                     "applied committed compositor settings"
                 );
             }

@@ -4,7 +4,7 @@ use xilem::{
     Pod, ViewCtx,
     core::{MessageCtx, MessageResult, Mut, View, ViewMarker},
     masonry::{
-        accesskit::{Node, Role},
+        accesskit::{Action, Node, Role},
         core::{
             AccessCtx, AccessEvent, ChildrenIds, CursorIcon, EventCtx, LayoutCtx, MeasureCtx,
             PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, QueryCtx, RegisterCtx, TextEvent,
@@ -164,6 +164,11 @@ impl Widget for NamedSwitch {
     ) {
         self.focus.text(event);
         self.inner.on_text_event(ctx, props, event);
+        if ctx.is_focus_target() && matches!(event, TextEvent::Keyboard(_)) {
+            // Tab-up reaches the newly focused control. Reveal its whole card,
+            // including the description and focus ring, inside a small viewport.
+            ctx.request_scroll_to_this();
+        }
         ctx.request_paint_only();
     }
 
@@ -173,6 +178,9 @@ impl Widget for NamedSwitch {
         props: &mut PropertiesMut<'_>,
         event: &AccessEvent,
     ) {
+        if event.action == Action::Focus {
+            ctx.request_scroll_to_this();
+        }
         self.inner.on_access_event(ctx, props, event);
     }
 

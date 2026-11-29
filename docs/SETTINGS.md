@@ -13,16 +13,36 @@ Open **Hearthspace Settings** from Apps List to adjust the desktop:
   while the canvas moves. A photo does not change window positions or grid snapping.
 - **Gestures:** record [drawn app shortcuts](FAVORITE_APPS.md).
 - **Keyboard shortcuts:** look up the fixed canvas-tool bindings and pointer gestures.
+- **Mouse & Touchpad:** enable two-finger right-click and choose scrolling direction
+  separately for touchpads and mice in native sessions.
 - **AI:** explicitly enable or remove the local model for
   [gathering similar windows](WINDOW_GROUPS.md#optional-local-model).
 - **System:** open [Change layout](SHELL.md#change-layout), allow Canvas tools
   to be hidden, or restore them.
 
-Changes to appearance, background, and display placement save through the session
+Changes to appearance, background, input, and display placement save through the session
 daemon and update connected consumers. Errors remain visible in Settings; a local
 preview is not proof that a change was saved. Disconnected monitor preferences
 are retained for their return. Narrow windows expose categories through the
 **Settings categories** button.
+
+## Mouse and touchpad
+
+**Two-finger right-click** is enabled by default. Pressing a supported touchpad
+with two fingers opens the context menu at the pointer; one finger clicks left,
+and three click middle. Turn it off to use the touchpad's click areas instead.
+These are physical button presses. Tap-to-click keeps libinput's device default.
+
+**Touchpad natural scrolling** moves content in the direction your fingers move.
+**Mouse natural scrolling** reverses the wheel's direction independently.
+Both start off to preserve existing scrolling behavior. The preferences apply
+to all devices in each class, including devices connected later; they are not
+individual-device overrides.
+
+Changes save automatically and apply to connected native devices without a
+restart. Saved preferences are reapplied after hotplug and VT resume. Unsupported
+device options retain their existing behavior. Nested sessions use the host
+desktop's input configuration; saved preferences apply when running natively.
 
 ## Keyboard shortcuts
 
@@ -61,7 +81,7 @@ panning from a canvas desktop icon, select the [Pan canvas tool](WINDOW_MANAGEME
 
 ## Ownership
 
-`hearthspace-settingsd` owns the appearance, background, and monitor preferences
+`hearthspace-settingsd` owns the appearance, background, input, and monitor preferences
 in `config.toml`. Clients should use the daemon rather than write that file
 directly. Favorites and gestures use their own atomic store; frame layout belongs
 to the compositor, and model installation belongs to `hearthspace-ai`. Those
@@ -136,6 +156,11 @@ background_mode = "repeat-with-canvas"
 color_mode = "light"
 accent_color = "orange"
 
+[input]
+two_finger_right_click = true
+touchpad_natural_scroll = false
+mouse_natural_scroll = false
+
 [[monitor]]
 id = "primary"
 name = "Primary"
@@ -168,6 +193,7 @@ The shared settings model lives in `hearthspace-ipc`:
 Settings
 - test: bool
 - appearance: Appearance (color_mode: Light | Dark, accent_color: Orange | Rose | Violet | Blue | Teal | Olive)
+- input: InputSettings (two_finger_right_click, touchpad_natural_scroll, mouse_natural_scroll)
 - background_mode: BackgroundMode
 - background_image_path: Option<String>
 - background_shader_path: Option<String>
@@ -232,6 +258,8 @@ commit set display-layout {"version":1,"monitors":[...]}
 set test <true|false>
 set color-mode <light|dark>
 set accent-color <orange|rose|violet|blue|teal|olive>
+set two-finger-right-click <true|false>
+set natural-scroll <mouse|touchpad> <true|false>
 set background-mode <repeat-with-canvas|stretch|contains|cover>
 set background-image-path <default|percent-encoded-path>
 set background-shader-path <default|percent-encoded-path>
@@ -281,6 +309,8 @@ client_get_settings()
 client_get_settings_at(path)
 client_set_color_mode(mode)
 client_set_accent_color(accent)
+client_set_two_finger_right_click(enabled)
+client_set_natural_scroll(kind, enabled)
 client_set_test(test)
 client_set_background_mode(mode)
 client_set_background_image_path(path)
@@ -317,9 +347,17 @@ On startup, the settings app:
 - Keeps live output observations, saved monitor preferences, and local drafts separate.
 - Watches committed snapshots for changes made by other Settings windows or sessions.
 
-The app never writes `config.toml` directly. User actions update local UI state optimistically, then call the daemon through `hearthspace-ipc`:
+The app never writes `config.toml` directly. User actions save through the daemon
+using `hearthspace-ipc`; input controls show the committed value after a successful
+save, while appearance and background controls preview changes optimistically:
 
 - Appearance mode and accent choices call `client_set_color_mode()` and `client_set_accent_color()`.
+- Mouse and touchpad controls use one serial background worker and granular
+  setters. A save changes only its input preference; display drafts and other
+  domains remain intact. Controls retain keyboard focus while saving, errors stay
+  visible, and subscription reads received during the save are reconciled after
+  completion. Older files and responses without input fields use the defaults
+  described above.
 - The background fit dropdown calls `client_set_background_mode()`.
 - Background photo controls call `client_set_background_image_path()`; GLSL controls call `client_set_background_shader_path()`. Either setter clears the other source atomically.
 - Dragging a monitor or changing scale queues one complete display-layout transaction.
@@ -337,6 +375,23 @@ windows watch committed snapshots on background tasks, retaining the last palett
 on errors. A generation check prevents an in-flight observation from undoing a
 newer local save. Background-picker completion refetches deferred changes even
 when selection was cancelled.
+
+## Input acceptance
+
+After building the native runtime, run with a fresh persistent evidence directory:
+
+```sh
+scripts/input-settings-smoke --session "$HOME/.local/state/hearthspace-tests/input-settings-$(date +%Y%m%d-%H%M%S)"
+```
+
+The test opens the real Settings page, changes its switches through keyboard and
+accessibility input, and checks button and scroll events received by a real
+Wayland client. Temporary uinput devices verify independent mouse/touchpad
+directions, hotplug, and preserving a held button's release across a preference
+change. Reopening Settings verifies the saved values. The [native testing](NATIVE_TESTING.md)
+prerequisites, GTK 3 Python bindings, `libinput-tools`, and `python3-evdev` are
+required. Captures and cleanup records remain in the evidence directory. Synthetic
+input does not establish physical finger feel for every touchpad.
 
 ## Linux Appearance Publication
 

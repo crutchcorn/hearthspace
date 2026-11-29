@@ -32,6 +32,7 @@ pub(crate) fn app_logic(state: &mut SettingsApp) -> impl WidgetView<SettingsApp>
     let content = settings_view(state);
     let content = fork(content, crate::background_shader_status::task());
     let content = fork(content, crate::frame_settings::task());
+    let content = fork(content, crate::input_preferences::task());
     let content = fork(content, crate::settings_backend::task());
     let content = fork(content, crate::display_modes::task());
     let content = fork(content, crate::wayland_outputs::task());
@@ -154,18 +155,23 @@ fn sidebar_view(state: &SettingsApp) -> impl WidgetView<SettingsApp> + use<> {
         (SettingsCategory::Background, Icon::Photo),
         (SettingsCategory::Gestures, Icon::GestureStroke),
         (SettingsCategory::KeyboardShortcuts, Icon::List),
+        (SettingsCategory::Input, Icon::Cursor),
         (SettingsCategory::Ai, Icon::Processor),
         (SettingsCategory::System, Icon::Sliders),
     ]
     .map(|(category, glyph)| {
         let selected = state.selected_category == category;
+        let wrap_label = matches!(
+            category,
+            SettingsCategory::KeyboardShortcuts | SettingsCategory::Input
+        );
         let tint = if selected {
             palette.accent_decorative
         } else {
             palette.muted
         };
         let title = label(category.label()).text_size(11.0);
-        let title = if category == SettingsCategory::KeyboardShortcuts {
+        let title = if wrap_label {
             title.line_height(LineHeight::FontSizeRelative(1.0))
         } else {
             title
@@ -176,7 +182,7 @@ fn sidebar_view(state: &SettingsApp) -> impl WidgetView<SettingsApp> + use<> {
             } else {
                 palette.muted
             })
-            .line_break_mode(if category == SettingsCategory::KeyboardShortcuts {
+            .line_break_mode(if wrap_label {
                 LineBreaking::WordWrap
             } else {
                 LineBreaking::Overflow
@@ -194,11 +200,7 @@ fn sidebar_view(state: &SettingsApp) -> impl WidgetView<SettingsApp> + use<> {
             .height(40.0.px())
             .border_width(1.0.px())
             .padding(Padding::from_vh(
-                if category == SettingsCategory::KeyboardShortcuts {
-                    8.0.px()
-                } else {
-                    9.0.px()
-                },
+                if wrap_label { 8.0.px() } else { 9.0.px() },
                 10.0.px(),
             )),
             components::SettingsButton::Bare,
@@ -260,6 +262,7 @@ fn selected_category_view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>
         SettingsCategory::Background => crate::background_view::view(state),
         SettingsCategory::Gestures => crate::favorites_view::view(state),
         SettingsCategory::KeyboardShortcuts => crate::shortcuts_view::view(state),
+        SettingsCategory::Input => crate::input_view::view(state),
         SettingsCategory::Ai => crate::ai_view::view(state),
         SettingsCategory::System => crate::system_view::view(state),
     }

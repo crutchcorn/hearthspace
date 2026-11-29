@@ -85,6 +85,7 @@ pub(super) fn new(dh: &DisplayHandle, handle: LoopHandle<'static, CalloopData>) 
         popup_grab: None,
         background_mode: settings.background_mode,
         appearance: settings.appearance,
+        input_settings: settings.input,
         palette: hearthspace_ui_components::Palette::new(settings.appearance),
         background_image_path: None,
         background_shader_path: None,

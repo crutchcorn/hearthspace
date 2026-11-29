@@ -2,6 +2,18 @@ use super::*;
 use hearthspace_ipc::{AccentColor, BackgroundMode, ColorMode};
 
 #[test]
+fn older_profiles_default_to_two_finger_clicking_and_standard_scrolling() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("config.toml");
+    fs::write(&path, "version = 1\n").unwrap();
+    let settings = load_settings_from_path(&path).unwrap();
+    assert!(settings.input.two_finger_right_click);
+    assert!(!settings.input.mouse_natural_scroll);
+    assert!(!settings.input.touchpad_natural_scroll);
+    assert_eq!(fs::read_to_string(&path).unwrap(), "version = 1\n");
+}
+
+#[test]
 fn versioned_toml_round_trips_quotes_hashes_unicode_and_newline_paths() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("config.toml");

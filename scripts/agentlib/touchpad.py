@@ -1,6 +1,5 @@
 """Temporary uinput touch devices, restricted to an owned native test VT."""
 
-import argparse
 import json
 import math
 import os
@@ -149,6 +148,10 @@ def worker(session, kind):
     signal.signal(signal.SIGTERM, interrupted)
     signal.signal(signal.SIGALRM, interrupted)
     signal.alarm(180)
+    if kind == "mouse":
+        from .mouse import worker as mouse_worker
+
+        return mouse_worker(session)
     axes = [
         (e.ABS_X, AbsInfo(0, 0, 2000, 0, 0, 20)),
         (e.ABS_Y, AbsInfo(0, 0, 1400, 0, 0, 20)),
@@ -371,24 +374,3 @@ def worker(session, kind):
                 except subprocess.TimeoutExpired:
                     observer.kill()
                     observer.wait(timeout=5)
-
-
-def worker_main(argv):
-    parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--touchpad", type=Path)
-    group.add_argument("--touchscreen", type=Path)
-    args = parser.parse_args(argv)
-    try:
-        kind = "touchpad" if args.touchpad else "touchscreen"
-        worker(getattr(args, kind).resolve(), kind)
-        return 0
-    except (
-        ControlError,
-        OSError,
-        ValueError,
-        KeyError,
-        subprocess.SubprocessError,
-    ) as error:
-        print(json.dumps({"ok": False, "error": str(error)}), flush=True)
-        return 1

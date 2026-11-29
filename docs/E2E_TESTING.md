@@ -308,6 +308,10 @@ output offsets. Axis amounts use the control socket's scroll-distance units;
 synthetic and physical scrolling share the compositor's Super modifier and
 `--scroll-zooms` policy.
 
+Unlocked `status` also includes `input_settings`, the compositor's committed
+mouse/touchpad preferences. It establishes subscription delivery, not hardware
+behavior; the native input-settings acceptance also checks actual client events.
+
 The `status` response also includes `viewport` with canvas offset `x`/`y`,
 `scale`, and `pinch_active` (also true during a three-finger swipe).
 Native [gesture tests](PINCH_ZOOM.md) inspect this

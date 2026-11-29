@@ -35,6 +35,30 @@ pub fn client_set_test(test: bool) -> io::Result<Settings> {
     send_settings_request(&format!("set test {value}\n"))
 }
 
+pub fn client_set_two_finger_right_click(enabled: bool) -> io::Result<Settings> {
+    let path = settings_socket_path()?;
+    client_set_two_finger_right_click_at(&path, enabled)
+}
+
+pub fn client_set_two_finger_right_click_at(path: &Path, enabled: bool) -> io::Result<Settings> {
+    let request = format!("set two-finger-right-click {enabled}\n");
+    send_settings_request_at(path, &request, Duration::from_secs(1))
+}
+
+pub fn client_set_natural_scroll(kind: PointerDeviceKind, enabled: bool) -> io::Result<Settings> {
+    let path = settings_socket_path()?;
+    client_set_natural_scroll_at(&path, kind, enabled)
+}
+
+pub fn client_set_natural_scroll_at(
+    path: &Path,
+    kind: PointerDeviceKind,
+    enabled: bool,
+) -> io::Result<Settings> {
+    let request = format!("set natural-scroll {kind} {enabled}\n");
+    send_settings_request_at(path, &request, Duration::from_secs(1))
+}
+
 pub fn client_set_color_mode(mode: ColorMode) -> io::Result<Settings> {
     send_settings_request(&format!("set color-mode {mode}\n"))
 }
@@ -82,6 +106,11 @@ fn send_settings_request(request: &str) -> io::Result<Settings> {
 }
 
 fn send_settings_request_with_timeout(request: &str, timeout: Duration) -> io::Result<Settings> {
-    let response = transport::request_line(&settings_socket_path()?, request, timeout)?;
+    let path = settings_socket_path()?;
+    send_settings_request_at(&path, request, timeout)
+}
+
+fn send_settings_request_at(path: &Path, request: &str, timeout: Duration) -> io::Result<Settings> {
+    let response = transport::request_line(path, request, timeout)?;
     parse_settings_response(&response)
 }
