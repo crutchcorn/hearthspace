@@ -96,6 +96,8 @@ the game's local cached icon before falling back to Steam. Cache discovery is
 bounded to known native, Snap, and Flatpak Steam locations; ambiguous artwork is
 ignored. It does not download assets or rewrite desktop entries. PNG, SVG, and
 JPEG decoding retains the application's existing size and allocation limits.
+SVG icons can include text, using installed fonts shared across artwork requests.
+External image references remain disabled.
 
 File previews do not write to the user's files or thumbnail cache. Lofty reads
 FLAC picture metadata; the existing `image` decoder handles PNG and JPEG covers.
