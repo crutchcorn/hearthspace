@@ -57,6 +57,10 @@ Run headless regressions with the `e2e` feature:
 
 ```sh
 unset HEARTHSPACE_COMMAND_SOCKET HEARTHSPACE_HOST_XDG_RUNTIME_DIR
+unset HEARTHSPACE_ACTIVATION_OWNER HEARTHSPACE_SESSION_DIR HEARTHSPACE_SESSION_SOCKET
+unset HEARTHSPACE_SESSION_BUS_ADDRESS HEARTHSPACE_SETTINGS_SOCKET HEARTHSPACE_APP_SCOPE_UNIT
+unset HEARTHSPACE_APP_XDG_RUNTIME_DIR HEARTHSPACE_APP_WAYLAND_DISPLAY
+unset HEARTHSPACE_DEV HEARTHSPACE_REPO_ROOT
 export TMPDIR="$(mktemp -d -t hs-e2e.XXXXXX)"
 export LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo
 export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
@@ -74,6 +78,14 @@ owned headless fixtures. A retired desktop's D-Bus activation environment can
 retain an empty override; an empty `HEARTHSPACE_COMMAND_SOCKET` still overrides
 the fixture's private runtime default and prevents its control socket from
 appearing. These `unset` commands affect only the dedicated test shell.
+
+Live desktop activation ownership must also stay out of headless fixtures,
+including checks started as user services. An inherited owner and session
+directory can make a test compositor attempt live DISPLAY publication; the
+generation/revision guard may reject an application launch instead. The Rust
+headless fixture clears published session bindings before applying its explicit
+private overrides. Do not change the user manager's global environment to set up
+a test; isolate the test process and its children.
 
 Add `test-apps` when exercising the optional GTK client. Pure transport,
 coordinate mapping, input cleanup, and timeout tests belong below the native

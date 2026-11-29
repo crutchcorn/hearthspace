@@ -259,6 +259,16 @@ impl HeadlessCompositor {
         let log = std::fs::File::create(runtime_dir.path().join("compositor.log"))
             .expect("create compositor log");
         let mut command = Command::new(executable);
+        // A fixture must not claim the live desktop's activation generation or
+        // app scope. Tests needing a private session bind it explicitly below.
+        for key in hearthspace_desktop::activation::KEYS {
+            if key.starts_with("HEARTHSPACE_") {
+                command.env_remove(key);
+            }
+        }
+        command
+            .env_remove(hearthspace_desktop::environment::APP_RUNTIME)
+            .env_remove(hearthspace_desktop::environment::APP_DISPLAY);
         command
             .args(["--headless", "--no-shell", "--headless-size", size])
             .arg(format!("--headless-scale={scale}"))

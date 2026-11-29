@@ -13,6 +13,39 @@ use serde_json::{Value, json};
 
 const GREEN: [u8; 4] = [0x66, 0xcc, 0, 0xff];
 
+#[test]
+fn settings_launch_ignores_inherited_live_session_bindings() {
+    const CHILD: &str = "HEARTHSPACE_TEST_INHERITED_ACTIVATION";
+    if std::env::var_os(CHILD).is_none() {
+        let owned = tempfile::tempdir().unwrap();
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "layout_confirmation::settings_launch_ignores_inherited_live_session_bindings",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env(CHILD, "1")
+            .env(hearthspace_desktop::activation::MARKER, "owned-test-parent")
+            .env(hearthspace_common::SESSION_DIR_ENV, owned.path())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
+    protected_tools_group_warning_cancels_without_changes_and_opens_system_settings_without_hiding(
+    );
+    assert_eq!(
+        std::env::var(hearthspace_desktop::activation::MARKER).unwrap(),
+        "owned-test-parent"
+    );
+}
+
 fn saved_layout(path: &Path, layout: &FrameLayout) {
     std::fs::write(
         path,
