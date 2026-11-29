@@ -130,6 +130,7 @@ impl MonitorLayoutWidget {
         let mut monitors = self.monitors.clone();
         set_monitor_position(&mut monitors, &drag.id, x, y);
         if normalize {
+            crate::monitors::repair_monitor_positions(&mut monitors, &drag.id);
             normalize_monitors_near_origin(&mut monitors);
         }
         monitors
@@ -376,3 +377,6 @@ mod edge_tests;
 mod focus_tests;
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod reflow_tests;

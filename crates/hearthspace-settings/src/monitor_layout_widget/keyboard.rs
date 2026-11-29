@@ -56,6 +56,7 @@ impl MonitorLayoutWidget {
             };
             let moved_id = monitor.id.clone();
             set_monitor_position(&mut self.monitors, &moved_id, x, y);
+            crate::monitors::repair_monitor_positions(&mut self.monitors, &moved_id);
             normalize_monitors_near_origin(&mut self.monitors);
             ctx.submit_action::<MonitorEditorAction>(MonitorEditorAction::Drag {
                 moved_id,

@@ -323,6 +323,10 @@ The app never writes `config.toml` directly. User actions update local UI state 
 - The background fit dropdown calls `client_set_background_mode()`.
 - Background photo controls call `client_set_background_image_path()`; GLSL controls call `client_set_background_shader_path()`. Either setter clears the other source atomically.
 - Dragging a monitor or changing scale queues one complete display-layout transaction.
+- Releasing a dragged display closes the hole it left between other displays.
+  Displays join along an actual shared edge, without overlapping; corner-only
+  contact is not enough for a mouse crossing. Keyboard arrangement uses the same
+  rule. The preview remains free while a drag is held.
 - Live hotplug/mode observations update the open Displays page while retaining disconnected preferences and pending edits.
 
 On success, the app merges the returned settings with live output data. Appearance saves update only the appearance fields, preserving pending edits elsewhere in Settings. On failure, it restores the previous local state where needed and shows the error in the status label.
@@ -411,7 +415,9 @@ Layout application follows these rules:
 - Place outputs with saved positions first.
 - Put any unplaced outputs to the right of the placed group.
 - Normalize the resulting layout so the minimum x/y starts at zero.
-- Repair overlapping active monitor layouts by falling back to edge-to-edge placement.
+- Repair gaps and overlaps with the same logical-geometry rules used by Settings.
+  Already-connected groups move together to the nearest collision-free shared
+  edge; valid arrangements retain their positions and relative alignment.
 
 If the daemon is unavailable at startup, the compositor uses its default layout. Later failures retain the last committed layout; reconnection applies the current snapshot.
 
@@ -477,3 +483,13 @@ Only **Keep changes** writes the selection to
 when the same connector is discovered again. If a saved timing is no longer
 available, discovery falls back to the monitor's first/default mode. Arrangement
 and scale continue to use the settings service's existing display-layout storage.
+
+When resolution or scale changes a display's logical size, connected neighbors
+follow its new edge. Shrinking closes the resulting gap; growing moves neighbors
+out of overlap, preserving stacks and connected groups rather than resetting the
+arrangement to a horizontal row. Both the live compositor layout and Settings
+apply this repair to current output dimensions. Mode previews use the repaired
+layout temporarily; reverting recomputes the original arrangement from the saved
+preferences without writing a new arrangement. A gap opened by changing a valid
+saved logical layout is not reinterpreted as legacy physical coordinates, so mode
+changes cannot silently rescale logical offsets.
