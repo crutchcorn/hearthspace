@@ -23,6 +23,7 @@ impl App {
         if first {
             self.cancel_shell_popup_outside_press(location);
         }
+        self.begin_desktop_long_press(device, slot, location, first);
         if self.favorite_touch_down(device, slot, location) {
             return;
         }
@@ -74,6 +75,7 @@ impl App {
         location: Point<f64, Logical>,
         time: InputTime,
     ) {
+        self.move_desktop_long_press(device, slot, location);
         if !self.favorite_touch_motion(device, slot, location) {
             self.motion_ui_touch(device, slot, location, time);
             self.touch_input.motion(device, slot, location);
@@ -86,6 +88,7 @@ impl App {
         slot: TouchSlot,
         time: InputTime,
     ) {
+        self.end_desktop_long_press(device, slot);
         if !self.favorite_touch_up(device, slot, false) {
             self.end_ui_touch(device, slot, false, time);
             self.touch_input.up(device, slot);
@@ -98,6 +101,7 @@ impl App {
         slot: TouchSlot,
         time: InputTime,
     ) {
+        self.end_desktop_long_press(device, slot);
         self.cancel_gtk_touch(device, slot);
         if self.touch_pointer_pressed && self.touch_input.has_device_input(device) {
             self.cancel_titlebar_pointer();
@@ -118,6 +122,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn remove_touch_device(&mut self, device: &str) {
+        self.end_desktop_long_press(device, None.into());
         // A completed tap may outlive the tracker's contacts while GTK replies.
         self.gtk_shell.reset_input();
         if self.touch_pointer_pressed && self.touch_input.has_device_input(device) {
@@ -154,7 +159,7 @@ impl App {
         self.cancel_pinch_zoom();
     }
 
-    pub(super) fn apply_touch_actions(
+    pub(in crate::compositor) fn apply_touch_actions(
         &mut self,
         actions: Vec<(String, TouchAction)>,
         time: InputTime,

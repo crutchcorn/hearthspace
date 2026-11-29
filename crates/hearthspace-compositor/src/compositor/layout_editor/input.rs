@@ -6,6 +6,9 @@ use std::collections::BTreeMap;
 mod drop;
 mod grid;
 mod motion;
+#[cfg(test)]
+mod output_tests;
+mod outputs;
 
 #[derive(Clone)]
 pub(super) struct Drag {
@@ -15,8 +18,11 @@ pub(super) struct Drag {
     moved: bool,
     interrupted: bool,
     original_vertical: bool,
+    original_placement: ObjectPlacement,
     edge: Option<frame_layout::FrameEdge>,
     layouts: BTreeMap<String, FrameLayout>,
+    outputs: BTreeMap<String, Rect>,
+    popup_epoch: u64,
     positions: Vec<(u64, crate::geometry::CanvasPoint)>,
 }
 impl App {
@@ -57,6 +63,9 @@ impl App {
         button: u32,
         state: ButtonState,
     ) -> bool {
+        // Connector and input events can share one dispatch before reconciliation.
+        // Restore the saved arrangement before taking ownership of a final release.
+        self.cancel_layout_drag_on_output_change();
         if state == ButtonState::Released && self.layout_editor.consumed_buttons.remove(&button) {
             return true;
         }
@@ -162,6 +171,7 @@ impl App {
             .is_some_and(|placed| placed.vertical);
         let interrupted = self.interrupt_layout_turn_at(&target, point);
         let (rect, original_vertical) = interrupted.unwrap_or((rect, original_vertical));
+        let original_placement = self.target_placement(&target);
         let layouts = self.layout_editor.layouts.clone();
         let positions = self
             .windows
@@ -226,6 +236,7 @@ impl App {
                     },
                 );
         }
+        let outputs = self.layout_output_geometry();
         self.layout_editor.drag = Some(Drag {
             edge,
             target,
@@ -234,7 +245,10 @@ impl App {
             moved: false,
             interrupted: interrupted.is_some(),
             original_vertical,
+            original_placement,
             layouts,
+            outputs,
+            popup_epoch: self.layout_editor.popup_epoch,
             positions,
         });
         self.layout_editor.placed = self.frame_placements();
@@ -298,7 +312,8 @@ pub(super) fn contains(rect: Rect, point: Point) -> bool {
 impl App {
     pub(in crate::compositor) fn active_drag_zone(&self) -> Option<frame_layout::GuideZone> {
         let drag = self.layout_editor.drag.as_ref().filter(|d| d.moved)?;
-        let view = self.frame_output_rect(&drag.target.output)?;
+        let output = self.layout_drag_output(drag);
+        let view = self.frame_output_rect(&output)?;
         let point = Point {
             x: self.pointer_location.x - view.x,
             y: self.pointer_location.y - view.y,

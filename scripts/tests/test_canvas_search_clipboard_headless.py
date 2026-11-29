@@ -1,5 +1,6 @@
 """Verify the search field's real clipboard transport, not injected paste events."""
 
+import contextlib
 import os
 import sys
 import tempfile
@@ -8,7 +9,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agentlib.canvas_search_clipboard import run
-from shell_headless import run_shell_session
+from shell_headless import ROOT, run_shell_session
+
+
+@contextlib.contextmanager
+def isolated_catalog(_directory, _evidence, env, _deadline):
+    # The bus has already started with system schema discovery intact. Host app
+    # catalogs add unrelated result-window creation to this clipboard workflow.
+    env["XDG_DATA_DIRS"] = str(ROOT / "data")
+    yield
 
 
 @unittest.skipUnless(os.environ.get("HEARTHSPACE_E2E") == "1", "set HEARTHSPACE_E2E=1")
@@ -25,6 +34,7 @@ class CanvasSearchClipboardTests(unittest.TestCase):
                 evidence,
                 run,
                 "HEARTHSPACE_SEARCH_CLIPBOARD",
+                services=isolated_catalog,
                 size=(1280, 800),
                 scale=1,
             )

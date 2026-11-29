@@ -5,6 +5,7 @@ import time
 from .control import ControlError, Deadline
 from .daily_checks import a11y
 from .input import Input
+from .shell_checks import button_selector
 
 
 def query_is(smoke, expected):
@@ -27,7 +28,7 @@ def open_field(smoke):
     smoke.until(
         "visible native search editor",
         lambda: (
-            "Search apps, windows, files, folders, controls, and tools"
+            "Search apps, windows, files, folders, widgets, controls, and tools"
             in a11y(smoke, "snapshot")["snapshot"]
         ),
     )
@@ -36,7 +37,7 @@ def open_field(smoke):
 def run(smoke):
     smoke.until(
         "responsive native shell",
-        lambda: a11y(smoke, "find", "//Button[@name='Apps List']")["elements"],
+        lambda: a11y(smoke, "find", button_selector("Apps List"))["elements"],
     )
     text = "5 ft to m"
     smoke.control.request(f"clipboard-set {text.encode().hex()}")

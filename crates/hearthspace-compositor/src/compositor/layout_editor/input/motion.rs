@@ -2,6 +2,7 @@
 use super::*;
 impl App {
     pub(in crate::compositor) fn layout_pointer_motion(&mut self) -> bool {
+        self.cancel_layout_drag_on_output_change();
         if !self.layout_editing() {
             self.update_frame_hover();
             return false;
@@ -23,24 +24,23 @@ impl App {
         let turning = previous_vertical != drag.edge.is_some_and(|edge| edge.is_vertical());
         let canvas =
             crate::geometry::screen_to_canvas(screen, self.viewport_offset, self.viewport_scale);
-        let edge = self
-            .frame_output_rect(&drag.target.output)
-            .and_then(|view| {
-                frame_layout::frame_drop_target(
-                    Rect {
-                        x: screen.x - view.x,
-                        y: screen.y - view.y,
-                        ..drag.rect
-                    },
-                    view,
-                    72.,
-                    Some(Point {
-                        x: self.pointer_location.x - view.x,
-                        y: self.pointer_location.y - view.y,
-                    }),
-                )
-                .and_then(|placement| placement.edge())
-            });
+        let output = self.layout_drag_output(&drag);
+        let edge = self.frame_output_rect(&output).and_then(|view| {
+            frame_layout::frame_drop_target(
+                Rect {
+                    x: screen.x - view.x,
+                    y: screen.y - view.y,
+                    ..drag.rect
+                },
+                view,
+                72.,
+                Some(Point {
+                    x: self.pointer_location.x - view.x,
+                    y: self.pointer_location.y - view.y,
+                }),
+            )
+            .and_then(|placement| placement.edge())
+        });
         let (x, y) =
             super::grid::align(canvas.x, canvas.y, self.keyboard.modifier_state().alt, edge);
         if let Some(index) = self.target_window_index(&drag.target)
@@ -58,12 +58,7 @@ impl App {
             };
         }
         let canonical = self.canonical_layout_target(&drag.target.target);
-        let placement = if drag.layouts.get(&drag.target.output).is_some_and(|layout| {
-            matches!(
-                layout.placement(&canonical),
-                ObjectPlacement::Background { .. }
-            )
-        }) {
+        let placement = if matches!(drag.original_placement, ObjectPlacement::Background { .. }) {
             ObjectPlacement::Background {
                 x: Some(x),
                 y: Some(y),
@@ -115,11 +110,12 @@ impl App {
         drag: &mut Drag,
         delta: Point,
     ) -> smithay::utils::Point<f64, smithay::utils::Logical> {
-        if !super::super::turns_as_toolbar(&drag.target.target) {
+        if !self.turns_as_toolbar(&drag.target) {
             return (drag.rect.x + delta.x, drag.rect.y + delta.y).into();
         }
         let original_vertical = drag.original_vertical;
-        if let Some(view) = self.frame_output_rect(&drag.target.output) {
+        let output = self.layout_drag_output(drag);
+        if let Some(view) = self.frame_output_rect(&output) {
             let point = Point {
                 x: self.pointer_location.x - view.x,
                 y: self.pointer_location.y - view.y,
@@ -139,7 +135,7 @@ impl App {
         }
         let vertical = drag.edge.is_some_and(|edge| edge.is_vertical());
         let (width, height) = self
-            .frame_output_rect(&drag.target.output)
+            .frame_output_rect(&output)
             .map(|view| self.layout_target_size(&drag.target, vertical, view))
             .unwrap_or((drag.rect.width, drag.rect.height));
         let pivot = super::super::grip::ToolbarGrip::at(drag.rect, drag.start, original_vertical)
@@ -160,9 +156,10 @@ impl App {
         width: f64,
         height: f64,
     ) -> Option<Point> {
-        let drag = self.layout_editor.drag.as_ref().filter(|drag| {
-            drag.moved && drag.target == *target && super::super::turns_as_toolbar(&target.target)
-        })?;
+        let drag =
+            self.layout_editor.drag.as_ref().filter(|drag| {
+                drag.moved && drag.target == *target && self.turns_as_toolbar(target)
+            })?;
         let original_vertical = drag.original_vertical;
         let vertical = drag.edge.is_some_and(|edge| edge.is_vertical());
         let pivot = super::super::grip::ToolbarGrip::at(drag.rect, drag.start, original_vertical)

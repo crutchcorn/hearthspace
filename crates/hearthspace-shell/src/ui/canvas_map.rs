@@ -15,7 +15,7 @@ use xilem::{
 use super::{
     appearance::{ThemeStyle as _, Tone},
     command_client::send_command,
-    icons::{Icon, icon_button},
+    icons::{Icon, icon_toggle_button as icon_button},
     minimap::{CanvasSnapshot, minimap_view},
     popup::{self, PopupKind},
     state::{ShellOutputInstance, ShellState},
@@ -24,9 +24,12 @@ use super::{
 #[cfg(test)]
 mod tests;
 
-pub(super) fn map_button(output: &ShellOutputInstance) -> impl WidgetView<ShellState> + use<> {
+pub(super) fn map_button(
+    output: &ShellOutputInstance,
+    selected: bool,
+) -> impl WidgetView<ShellState> + use<> {
     let key = output.key().to_string();
-    icon_button(Icon::Map, "Canvas map", output.show_map, move |state| {
+    icon_button(Icon::Map, "Canvas map", selected, move |state| {
         state.toggle_map(&key)
     })
 }

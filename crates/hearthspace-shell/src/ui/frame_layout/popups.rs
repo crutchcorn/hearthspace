@@ -60,14 +60,28 @@ pub(in crate::ui) fn defer(state: &mut ShellState, key: &str, popup: Popup) -> b
     if state.frame_layout.opening_popup || !state.frame_layout.visible {
         return false;
     }
+    let origin = state
+        .frame_layout
+        .activation_origin
+        .as_ref()
+        .filter(|origin| origin.output == key)
+        .cloned();
     let Some(output) = state.outputs.iter().find(|output| output.key() == key) else {
         return false;
     };
     // Closing never needs an anchor. Apply it synchronously, so a following
     // reopening receives its own anchor and (for AppsRequest) accepted token.
     if popup.toggles() && popup.visible(output) {
-        return false;
+        if origin.is_none() || origin == state.frame_layout.popup_origin {
+            return false;
+        }
+        state.dismiss_panels();
     }
+    let output = state
+        .outputs
+        .iter()
+        .find(|output| output.key() == key)
+        .unwrap();
     let (id, app_id) = match &popup {
         Popup::Apps => ("apps", output.launcher_app_id()),
         Popup::AppsRequest { token, .. } => (
@@ -101,32 +115,41 @@ pub(in crate::ui) fn defer(state: &mut ShellState, key: &str, popup: Popup) -> b
                 .unwrap_or_else(|| hearthspace_common::QUICK_PANEL_APP_ID.into()),
         ),
     };
+    let target = origin
+        .as_ref()
+        .map(|origin| origin.target.clone())
+        .or_else(|| {
+            default_widget(state, key, id)
+                .map(hearthspace_common::frame_layout::LayoutTarget::widget)
+        });
+
     let command = format!(
         "frame-popup-anchor {}",
         serde_json::to_string(&hearthspace_ipc::frame_layout::Anchor {
             app_id: app_id.clone(),
             output: output.key().into(),
-            target: hearthspace_common::frame_layout::LayoutTarget::widget(id)
+            target
         })
         .unwrap()
     );
-    if let Some(prior) =
-        state
-            .frame_layout
-            .intents
-            .reverse(key, &popup, state.frame_layout.popup_epoch)
-    {
+    if let Some(prior) = state.frame_layout.intents.reverse(
+        key,
+        &popup,
+        state.frame_layout.popup_epoch,
+        origin.as_ref(),
+    ) {
         // Fold open then close in one UI update. Reuse the real handlers so
         // dismissal/reset effects survive (including quick kind and query).
         open(state, key, prior);
         open(state, key, popup);
         return true;
     }
-    let intent =
-        state
-            .frame_layout
-            .intents
-            .begin(key.to_owned(), popup, state.frame_layout.popup_epoch);
+    let intent = state.frame_layout.intents.begin(
+        key.to_owned(),
+        popup,
+        state.frame_layout.popup_epoch,
+        origin.clone(),
+    );
     let request = super::task::Request {
         command,
         open: Some(intent),
@@ -139,6 +162,8 @@ pub(in crate::ui) fn defer(state: &mut ShellState, key: &str, popup: Popup) -> b
         }
         true
     } else {
+        state.frame_layout.intents.cancel();
+        state.frame_layout.popup_origin = origin;
         false
     }
 }
@@ -179,6 +204,38 @@ pub(in crate::ui) fn open(state: &mut ShellState, key: &str, popup: Popup) {
         Popup::TrayMenu(item) => crate::ui::tray_state::open_menu(state, key, &item),
     }
     state.frame_layout.opening_popup = false;
+}
+
+/// Shared device state does not make every copy the owner of an open popup.
+pub(super) fn is_widget_owner(
+    state: &ShellState,
+    output: &str,
+    instance: &str,
+    kind: &str,
+) -> bool {
+    if let Some(origin) = &state.frame_layout.popup_origin {
+        return origin.output == output
+            && origin.target == hearthspace_common::frame_layout::LayoutTarget::widget(instance);
+    }
+    // Global shortcuts use the same default instance as the anchor request.
+    default_widget(state, output, kind).as_deref() == Some(instance)
+}
+
+fn default_widget(state: &ShellState, output: &str, kind: &str) -> Option<String> {
+    let layout = &state
+        .frame_layout
+        .snapshot
+        .outputs
+        .iter()
+        .find(|layout| layout.output == output)?
+        .layout;
+    if matches!(kind, "apps" | "launcher") {
+        layout
+            .widget_id("launcher")
+            .or_else(|| layout.widget_id("apps"))
+    } else {
+        layout.widget_id(kind)
+    }
 }
 
 #[cfg(test)]

@@ -16,7 +16,7 @@ impl App {
         identity
     }
 
-    pub(super) fn ui_touch_geometry(&self, index: usize) -> [f64; 5] {
+    pub(in crate::compositor) fn ui_touch_geometry(&self, index: usize) -> [f64; 5] {
         let projection = self.window_projection(index);
         let origin = match self.windows[index].kind {
             ManagedWindowKind::ShellBar => self.shell_bar_logical_origin(index).map(|p| p.to_f64()),

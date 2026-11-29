@@ -20,38 +20,24 @@ impl App {
             x: self.pointer_location.x,
             y: self.pointer_location.y,
         };
-        let output = self
-            .capture_outputs()
-            .into_iter()
-            .find(|o| {
-                contains(
-                    Rect {
-                        x: f64::from(o.logical_x),
-                        y: f64::from(o.logical_y),
-                        width: f64::from(o.logical_width),
-                        height: f64::from(o.logical_height),
-                    },
-                    point,
-                )
-            })
-            .map(|o| o.name)
-            .unwrap_or_else(|| drag.target.output.clone());
-        if matches!(
+        let output = self.layout_drag_output(drag);
+        let Some(view) = self.frame_output_rect(&output) else {
+            return;
+        };
+        let transferred;
+        let drag = if matches!(
             drag.target.target.kind,
             TargetKind::Widget | TargetKind::Group
         ) && output != drag.target.output
         {
-            // Per-output controls keep their identity; another output may already own this widget.
-            // Canvas coordinates can cross outputs without replacing that other control.
-            if drag.target.target.kind == TargetKind::Group {
-                self.release_canvas_group(&drag.target);
-            } else {
-                self.finish_canvas_widget_drop(drag);
-            }
-            return;
-        }
-        let Some(view) = self.frame_output_rect(&output) else {
-            return;
+            let Some(moved) = self.transfer_layout_drag(drag, &output) else {
+                self.layout_editor.layouts = drag.layouts.clone();
+                return;
+            };
+            transferred = moved;
+            &transferred
+        } else {
+            drag
         };
         let target = Target {
             output: output.clone(),
@@ -217,19 +203,11 @@ impl App {
             self.frame_output_rect(output)
                 .is_some_and(|view| contains(view, point))
         })?;
-        if matches!(
-            drag.target.target.kind,
-            TargetKind::Widget | TargetKind::Group
-        ) && *output != drag.target.output
-        {
-            return None;
-        }
         self.layout_drop_candidate(drag, output, point)
             .map(|p| p.target)
     }
     fn finish_canvas_widget_drop(&mut self, drag: &Drag) {
-        let original_vertical =
-            super::super::turns_as_toolbar(&drag.target.target) && drag.original_vertical;
+        let original_vertical = self.turns_as_toolbar(&drag.target) && drag.original_vertical;
         let (width, height) = self
             .frame_output_rect(&drag.target.output)
             .map(|view| self.layout_target_size(&drag.target, false, view))
@@ -249,12 +227,7 @@ impl App {
             self.viewport_offset,
             self.viewport_scale,
         );
-        let placement = if drag.layouts.get(&drag.target.output).is_some_and(|l| {
-            matches!(
-                l.placement(&self.canonical_layout_target(&drag.target.target)),
-                ObjectPlacement::Background { .. }
-            )
-        }) {
+        let placement = if matches!(drag.original_placement, ObjectPlacement::Background { .. }) {
             ObjectPlacement::Background {
                 x: Some(canvas.x),
                 y: Some(canvas.y),

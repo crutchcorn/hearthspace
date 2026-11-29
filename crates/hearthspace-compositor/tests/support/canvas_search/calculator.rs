@@ -169,3 +169,36 @@ fn canvas_search_fend_inline_results_copy_units_bases_and_precision_verbatim() {
         assert_eq!(canonical(&compositor), before);
     }
 }
+
+#[test]
+fn widget_picker_excludes_calculator_answers_without_disabling_regular_calculations() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    calculator(&mut client);
+    action(
+        &compositor,
+        format!(
+            "canvas-search-register {}",
+            json!({"offset":0,"entries":[
+                {"id":"widget:clock","title":"Add Clock","search_text":"clock widget time"}
+            ]})
+        ),
+    );
+    action(&compositor, "canvas-search-open {\"filter\":\"widgets\"}");
+    let picker = search(&compositor);
+    field(&mut client, &picker);
+    let session = picker["session"].as_u64().unwrap();
+    assert_eq!(result_ids(&picker), ["widget:clock"]);
+    update(&compositor, session, "6 * 7");
+    assert!(result_ids(&search(&compositor)).is_empty());
+    update(&compositor, session, "");
+    assert_eq!(result_ids(&search(&compositor)), ["widget:clock"]);
+    action(&compositor, format!("canvas-search-close {session}"));
+
+    open(&compositor, &mut client, "6 * 7");
+    let regular = search(&compositor);
+    assert_eq!(result_ids(&regular), [RESULT_ID]);
+    assert_eq!(regular["results"][0]["title"], "42");
+}

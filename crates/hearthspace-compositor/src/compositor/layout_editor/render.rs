@@ -70,16 +70,15 @@ impl App {
         &self,
         key: &str,
     ) -> Option<(u64, TargetKind)> {
-        let target = LayoutTarget::from_key(
-            key.strip_prefix("object-")
-                .or_else(|| key.strip_prefix("drop-"))?,
-        )?;
-        let kind = target.kind;
+        let encoded = key
+            .strip_prefix("object-")
+            .or_else(|| key.strip_prefix("drop-"))?;
+        let target: Target = serde_json::from_str(encoded).ok()?;
+        let kind = target.target.kind;
         if key.starts_with("drop-") && kind != TargetKind::Item {
             return None;
         }
-        let output = self.layout_editor.session.as_ref()?.output.clone();
-        self.target_window_index(&Target { output, target })
+        self.target_window_index(&target)
             .map(|index| (self.windows[index].id, kind))
     }
 
@@ -157,7 +156,10 @@ impl App {
         else {
             return (back, front);
         };
-        let Some(view) = self.frame_output_rect(&session.output) else {
+        let Some(output) = self.layout_preview_output() else {
+            return (back, front);
+        };
+        let Some(view) = self.frame_output_rect(&output) else {
             return (back, front);
         };
         let palette = self.palette();
@@ -204,9 +206,8 @@ impl App {
         let drop_target = self.active_layout_drop_target();
         let mut seen = BTreeSet::new();
         for placed in &self.layout_editor.placed {
-            if placed.target.output != session.output {
-                continue;
-            }
+            // Outlines belong to each object across the whole desktop. The
+            // editor window stays on its host output while a drag crosses screens.
             if super::compact::backing(&placed.target.target.id) {
                 continue;
             }
@@ -240,7 +241,7 @@ impl App {
                 3.0
             };
             front.push(outline(
-                &placed.target.target.key(),
+                &placed.target,
                 bounds,
                 inset,
                 selected,
@@ -249,7 +250,7 @@ impl App {
             ));
             if dropping {
                 front.push(OverlayShape {
-                    key: format!("drop-{}", placed.target.target.key()),
+                    key: outline_key("drop", &placed.target),
                     bounds,
                     ink: soft,
                     radius: if placed.group.is_some() { 15. } else { 20. },
@@ -276,7 +277,7 @@ impl App {
                 continue;
             }
             let target = Target {
-                output: session.output.clone(),
+                output: output.clone(),
                 target,
             };
             let r = self.window_screen_bounds(index);
@@ -294,7 +295,7 @@ impl App {
                 continue;
             }
             front.push(outline(
-                &target.target.key(),
+                &target,
                 bounds,
                 3.,
                 session.selected.as_ref() == Some(&target),
@@ -307,7 +308,7 @@ impl App {
 }
 
 fn outline(
-    key: &str,
+    target: &Target,
     bounds: Rect,
     inset: f64,
     selected: bool,
@@ -315,7 +316,7 @@ fn outline(
     border: [f32; 4],
 ) -> OverlayShape {
     OverlayShape {
-        key: format!("object-{key}"),
+        key: outline_key("object", target),
         bounds: Rect {
             x: bounds.x - inset,
             y: bounds.y - inset,
@@ -329,4 +330,11 @@ fn outline(
         dashed: !selected,
         opacity: 1.,
     }
+}
+
+// Group IDs are output-local. Include the owner in cache and surface bindings,
+// so two monitors' `system` groups cannot share a render-element identity.
+fn outline_key(prefix: &str, target: &Target) -> String {
+    let encoded = serde_json::to_string(target).expect("serializable layout target");
+    format!("{prefix}-{encoded}")
 }

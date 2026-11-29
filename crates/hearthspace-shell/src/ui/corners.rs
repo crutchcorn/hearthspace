@@ -140,7 +140,7 @@ pub(super) fn canvas_view(
             focus(super::desktop::selection_button(state)),
             focus(super::canvas_search::button(state)),
             focus(super::window_group::button(state)),
-            focus(super::canvas_map::map_button(output)),
+            focus(super::canvas_map::map_button(output, output.show_map)),
         ))
         .main_axis_alignment(MainAxisAlignment::Center)
         .gap(4.0.px()),

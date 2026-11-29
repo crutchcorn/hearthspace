@@ -93,3 +93,28 @@ pub(super) fn icon_button<F: Fn(&mut ShellState) + Send + Sync + 'static>(
         selected,
     )
 }
+
+/// Popup triggers expose the same active state that drives their highlight.
+pub(super) fn icon_toggle_button<F: Fn(&mut ShellState) + Send + Sync + 'static>(
+    kind: Icon,
+    name: &str,
+    selected: bool,
+    action: F,
+) -> impl WidgetView<ShellState> + use<F> {
+    components::button_surface(
+        components::semantic_button(
+            icon(kind.glyph(), kind.size()).theme_color(if selected {
+                Tone::Strong
+            } else {
+                Tone::Text
+            }),
+            name,
+            Some(selected),
+            action,
+        )
+        .padding(((44.0 - kind.size() - 2.0) / 2.0).px())
+        .corner_radius(components::RADIUS_CONTROL.px()),
+        components::ButtonSurface::Bare,
+        selected,
+    )
+}

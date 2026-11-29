@@ -36,6 +36,7 @@ pub(super) fn frame_strip(
     vertical: bool,
     chain: &super::frame_layout::focus::Chain,
     scroll_in_parent: bool,
+    owns_menu: bool,
     palette: components::Palette,
 ) -> impl WidgetView<ShellState> + use<> {
     let icons = tray_state::visible(&state.snapshot)
@@ -43,6 +44,9 @@ pub(super) fn frame_strip(
         .map(|(index, item)| {
             let mut icon = tray_button::icon(output.key(), item, palette);
             icon.appearance.scroll_in_parent = scroll_in_parent;
+            icon.appearance.selected =
+                owns_menu && output.tray.open && output.tray.item.as_ref() == Some(&item.key);
+            icon.appearance.expanded = Some(icon.appearance.selected);
             super::frame_layout::focus::item(icon, chain, index).boxed()
         })
         .collect::<Vec<_>>();

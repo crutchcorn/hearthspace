@@ -103,6 +103,14 @@ impl Layout {
         {
             return Err("invalid frame layouts");
         }
+        let mut widget_ids = std::collections::BTreeSet::new();
+        for layout in self.frames.values() {
+            for instance in layout.widgets.instances() {
+                if !widget_ids.insert(instance.id()) {
+                    return Err("widget belongs to multiple outputs");
+                }
+            }
+        }
         let mut keys = std::collections::HashSet::new();
         for item in &self.placements {
             if item.app_id.is_empty()
