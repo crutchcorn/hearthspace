@@ -106,8 +106,23 @@ and adding one changes the center and spread even if no finger has moved.
 
 Contacts from separate devices never combine into one gesture. An active
 touchscreen sequence also blocks touchpad gesture starts. Native touchscreen
-coordinates map to the primary output; per-device monitor calibration is not part
-of this mapping.
+coordinates use their associated physical output, regardless of which monitor is
+primary or where it is arranged. Hearthspace first honors
+libinput's configured output name, then uses a unique match between the device's
+physical dimensions and the display's EDID dimensions (within 5% on both axes).
+A connector hint must resolve unambiguously; qualified connector identities can
+distinguish identical connector names on different GPUs. Devices without a unique
+automatic match retain primary-output fallback. There is no per-device mapping or
+calibration editor in Settings.
+
+The association applies the output's current logical size, scale, and position.
+It stays attached to that connector while the device is present. If an associated
+output disappears, touches are suppressed rather than redirected to another
+monitor. Rearrangement, resizing, or replacement of an output cancels held
+contacts until all fingers lift. A fresh contact then uses the new geometry.
+Device removal discards the association. Libinput still applies its configured
+calibration matrix before Hearthspace maps coordinates; see its
+[device API](https://wayland.freedesktop.org/libinput/doc/latest/api/group__device.html).
 
 ## Application touch and pointer fallback
 

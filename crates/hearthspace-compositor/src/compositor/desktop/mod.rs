@@ -356,3 +356,6 @@ impl App {
         self.desktop.last_click = None;
     }
 }
+
+#[cfg(all(test, feature = "udev"))]
+mod touch_output_tests;

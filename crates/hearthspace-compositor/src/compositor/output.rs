@@ -10,6 +10,7 @@ use super::App;
 mod layout;
 #[cfg(feature = "udev")]
 mod native;
+mod touch;
 
 pub(in crate::compositor) use layout::OutputLayout;
 use layout::{OutputGeometry, output_locations_for_layout};

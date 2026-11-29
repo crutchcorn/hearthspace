@@ -1,6 +1,6 @@
 use smithay::{
     backend::{
-        input::{Device, Event, InputEvent, KeyboardKeyEvent},
+        input::{Device, DeviceCapability, Event, InputEvent, KeyboardKeyEvent},
         libinput::{LibinputInputBackend, LibinputSessionInterface},
         session::{Session, libseat::LibSeatSession},
     },
@@ -54,7 +54,10 @@ pub(super) fn insert_libinput_source(
         // overlays, client grabs, and the lock screen. Only native events reach
         // this path; nested/headless input cannot switch the host's VT.
         match backend.native_shortcut(&event) {
-            NativeAction::Forward => handle_input_event(&mut data.state, event),
+            NativeAction::Forward => {
+                register_touchscreen(&mut data.state, &event);
+                handle_input_event(&mut data.state, event);
+            }
             NativeAction::Consume => {}
             NativeAction::SwitchVt(vt) => {
                 info!(vt, "native virtual terminal switch requested");
@@ -109,5 +112,24 @@ fn log_input_event(event: &InputEvent<LibinputInputBackend>) {
             debug!("input switch event ignored until native switch handling is needed");
         }
         InputEvent::Special(_) => debug!("backend-specific input event ignored"),
+    }
+}
+
+fn register_touchscreen(
+    state: &mut crate::compositor::App,
+    event: &InputEvent<LibinputInputBackend>,
+) {
+    if let InputEvent::DeviceAdded { device } = event
+        && Device::has_capability(device, DeviceCapability::Touch)
+    {
+        let info = crate::compositor::input::TouchDeviceInfo {
+            syspath: Device::syspath(device),
+            output_hint: device.output_name().map(|name| name.into_owned()),
+            physical_mm: device.size(),
+        };
+        info!(device = %device.id(), name = %Device::name(device),
+            output_hint = ?info.output_hint, physical_mm = ?info.physical_mm,
+            "registered native touchscreen output metadata");
+        state.touch_outputs.register(device.id(), info);
     }
 }
