@@ -37,6 +37,22 @@ impl App {
             .unwrap_or_else(|| drag.target.output.clone())
     }
 
+    pub(in crate::compositor::layout_editor) fn layout_preview_output(&self) -> Option<String> {
+        let session = self.layout_editor.session.as_ref()?;
+        self.layout_editor
+            .drag
+            .as_ref()
+            .filter(|drag| drag.moved)
+            .map(|drag| self.layout_drag_output(drag))
+            .or_else(|| {
+                session
+                    .selected
+                    .as_ref()
+                    .map(|target| target.output.clone())
+            })
+            .or_else(|| Some(session.output.clone()))
+    }
+
     pub(super) fn transfer_layout_drag(&mut self, drag: &Drag, output: &str) -> Option<Drag> {
         let mut source = self.layout_editor.layouts.get(&drag.target.output)?.clone();
         let mut destination = self.layout_editor.layouts.get(output)?.clone();

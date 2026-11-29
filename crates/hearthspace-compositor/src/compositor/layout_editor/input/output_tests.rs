@@ -1,5 +1,6 @@
 //! Real layout input and connector lifecycle; no physical KMS device is substituted.
 use super::*;
+mod guides;
 use crate::compositor::{
     CalloopData, OutputDescriptor, frame_callbacks::test_support::app::new_app,
 };
@@ -80,6 +81,7 @@ fn begin(app: &mut App, output: &str, target: LayoutTarget) {
         y: rect.y + 10.,
     };
     app.pointer_location = (start.x, start.y).into();
+    app.layout_editor.session.as_mut().unwrap().selected = Some(target.clone());
     let original_placement = app.target_placement(&target);
     app.layout_editor.drag = Some(Drag {
         target,
