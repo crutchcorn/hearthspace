@@ -1,19 +1,41 @@
-diff --git a/vendor/masonry/src/widgets/button.rs b/vendor/masonry/src/widgets/button.rs
-index 397cedb..8ead8c2 100755
 --- a/vendor/masonry/src/widgets/button.rs
 +++ b/vendor/masonry/src/widgets/button.rs
-@@ -12 +12 @@ use crate::core::MeasureCtx;
+@@ -9,7 +9,7 @@
+ use tracing::{Span, trace, trace_span};
+
+ use crate::core::MeasureCtx;
 -use crate::core::keyboard::{Key, NamedKey};
 +use crate::core::keyboard::{Code, Key, NamedKey};
-@@ -35,0 +36 @@ pub struct Button {
+ use crate::core::pointer::PointerButton;
+ use crate::core::{
+     AccessCtx, AccessEvent, ArcStr, ChildrenIds, EventCtx, LayoutCtx, NewWidget, PaintCtx,
+@@ -35,6 +35,7 @@
+ pub struct Button {
+     child: WidgetPod<dyn Widget>,
+     tooltip_text: Option<ArcStr>,
 +    keyboard_press: Option<(Key, Code)>,
-@@ -55,0 +57 @@ impl Button {
+ }
+
+ // --- MARK: BUILDERS
+@@ -56,6 +57,7 @@
+         Self {
+             child: child.erased().to_pod(),
+             tooltip_text: None,
 +            keyboard_press: None,
-@@ -137 +139 @@ impl Widget for Button {
+         }
+     }
+
+@@ -153,12 +155,25 @@
+     ) {
+         match event {
+             TextEvent::Keyboard(event)
 -                if event.state.is_up()
 +                if ctx.is_focus_target()
-@@ -141 +143,13 @@ impl Widget for Button {
+                     && (matches!(&event.key, Key::Character(c) if c == " ")
+                         || event.key == Key::Named(NamedKey::Enter)) =>
+             {
 -                ctx.submit_action::<Self::Action>(ButtonPress { button: None });
+-            }
 +                if event.state.is_down() {
 +                    // A repeat can arrive after focus moved from another button.
 +                    // Only the original press establishes activation ownership.
@@ -27,16 +49,15 @@ index 397cedb..8ead8c2 100755
 +                {
 +                    ctx.submit_action::<Self::Action>(ButtonPress { button: None });
 +                }
-@@ -142,0 +157 @@ impl Widget for Button {
++            }
 +            TextEvent::WindowFocusChange(false) => self.keyboard_press = None,
-@@ -161,6 +176,9 @@ impl Widget for Button {
--    fn update(
--        &mut self,
--        _ctx: &mut UpdateCtx<'_>,
--        _props: &mut PropertiesMut<'_>,
--        _event: &Update,
--    ) {
-+    fn update(&mut self, _ctx: &mut UpdateCtx<'_>, _props: &mut PropertiesMut<'_>, event: &Update) {
+             _ => (),
+         }
+     }
+@@ -178,6 +193,14 @@
+     }
+
+     fn update(&mut self, ctx: &mut UpdateCtx<'_>, _props: &mut PropertiesMut<'_>, event: &Update) {
 +        if matches!(
 +            event,
 +            Update::FocusChanged(false)
@@ -45,3 +66,6 @@ index 397cedb..8ead8c2 100755
 +        ) {
 +            self.keyboard_press = None;
 +        }
+         match event {
+             Update::TooltipRequested(pos) => {
+                 let Some(text) = &self.tooltip_text else {

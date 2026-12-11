@@ -5,10 +5,12 @@ use std::{
 };
 
 use accesskit_atspi_common::{
-    Adapter, AdapterCallback, AppContext, Event, InterfaceSet, NodeId, PlatformNode, WindowBounds,
+    Adapter, AdapterCallback, AppContext, Event, FullNodeId as NodeId, InterfaceSet, PlatformNode,
+    WindowBounds,
 };
 use masonry::accesskit::{
-    Action, ActionHandler, ActionRequest, Node, NodeId as LocalId, Role, Tree, TreeId, TreeUpdate,
+    Action, ActionHandler, ActionRequest, Node, NodeId as LocalId, Role, TreeId, TreeInfo,
+    TreeUpdate,
 };
 
 const WINDOW: LocalId = LocalId(1);
@@ -92,7 +94,7 @@ impl Fixture {
             registrations.clone(),
             TreeUpdate {
                 tree_id: TreeId::ROOT,
-                tree: Some(Tree::new(WINDOW)),
+                tree: Some(TreeInfo::new(WINDOW)),
                 nodes: vec![(WINDOW, root), (TARGET, target)],
                 focus: WINDOW,
             },
@@ -281,7 +283,7 @@ fn grafted_tree_actions_preserve_target_tree_and_local_node_id() {
     let mut fixture = Fixture::new(graft);
     fixture.adapter.update(TreeUpdate {
         tree_id: subtree,
-        tree: Some(Tree::new(TARGET)),
+        tree: Some(TreeInfo::new(TARGET)),
         // Deliberately reuse the graft's local ID in a different tree.
         nodes: vec![(TARGET, button(&[Action::Click, Action::ShowContextMenu]))],
         focus: TARGET,

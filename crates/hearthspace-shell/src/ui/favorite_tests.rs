@@ -3,6 +3,8 @@ use super::{
     test_support::Ui,
 };
 use hearthspace_desktop::{app_catalog::AppCatalog, favorites::FavoriteStore};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::{
     io::{Read, Write},
     os::unix::net::UnixListener,
@@ -55,7 +57,13 @@ fn apps_and_draw_tabs_preserve_browsing_and_expose_gesture_settings() {
     assert_eq!(launcher::results(&ui.state, &ui.state.outputs[0]).len(), 1);
     ui.button("Open: Fixture App");
     let editor = ui.harness.focused_widget_id().unwrap();
-    let bounds = |id| ui.harness.access_node(id).unwrap().bounding_box().unwrap();
+    let bounds = |id| {
+        ui.harness
+            .access_node_by_id(id)
+            .unwrap()
+            .bounding_box()
+            .unwrap()
+    };
     let input = bounds(editor);
     let draw = bounds(ui.button("Draw to launch"));
     assert!(draw.x0 >= input.x1);
@@ -159,7 +167,7 @@ fn live_drawing_replaces_prompt_and_keeps_feedback_controls_usable_after_resize(
             .contains("No matching")
     );
     let retry = ui.button("Clear drawing and retry");
-    ui.harness.focus_on(Some(retry));
+    ui.harness.focus_on_id(Some(retry));
     ui.dispatch(&view);
     assert_eq!(ui.harness.focused_widget_id(), Some(retry));
     ui.activate(retry);
@@ -167,7 +175,7 @@ fn live_drawing_replaces_prompt_and_keeps_feedback_controls_usable_after_resize(
     assert!(ui.state.outputs[0].drawing.preview.is_empty());
     assert!(ui.state.outputs[0].drawing.generation > generation);
     assert!(super::test_support::ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("Draw a gesture")
                 || node.label().as_deref() == Some("Draw a gesture")
         })
@@ -282,14 +290,14 @@ fn empty_gestures_keep_drawing_available_and_explain_where_to_assign_one() {
     let mut ui = Ui::new(state, view, (768, 560));
     assert!(
         !ui.harness
-            .access_node(ui.button("Draw to launch"))
+            .access_node_by_id(ui.button("Draw to launch"))
             .unwrap()
             .is_disabled()
     );
     ui.activate(ui.button("Draw to launch"));
     ui.dispatch(&view);
     assert!(super::test_support::ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("Add an app gesture in Settings → Gestures.")
                 || node.label().as_deref() == Some("Add an app gesture in Settings → Gestures.")
         })
@@ -321,13 +329,13 @@ fn one_finger_scrolls_real_search_rows_without_launching_or_changing_query() {
     let first = ui.button("Window: Notes 1");
     let before = ui
         .harness
-        .access_node(first)
+        .access_node_by_id(first)
         .unwrap()
         .bounding_box()
         .unwrap();
     let start = ui
         .harness
-        .access_node(first)
+        .access_node_by_id(first)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -368,7 +376,7 @@ fn one_finger_scrolls_real_search_rows_without_launching_or_changing_query() {
     }
     let after = ui
         .harness
-        .access_node(first)
+        .access_node_by_id(first)
         .unwrap()
         .bounding_box()
         .unwrap();

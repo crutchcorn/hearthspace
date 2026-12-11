@@ -1,6 +1,8 @@
 use super::*;
 use crate::ui::{corners, test_support::Ui};
 use hearthspace_common::{AccentColor, Appearance, ColorMode};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{
     WidgetView,
     masonry::{
@@ -24,7 +26,11 @@ fn unchanged_appearance_reuses_properties_and_changed_palette_repaints_open_cont
     ui.state.outputs[0].query = "preserve query".into();
     ui.harness.press_tab_key(false);
     let focused = ui.harness.focused_widget_id().unwrap();
-    let bounds = ui.harness.access_node(focused).unwrap().bounding_box();
+    let bounds = ui
+        .harness
+        .access_node_by_id(focused)
+        .unwrap()
+        .bounding_box();
     let before = ui.harness.render();
     let old = ui.state.appearance.properties.clone();
     ui.state.appearance.update(Palette::default());
@@ -55,7 +61,10 @@ fn unchanged_appearance_reuses_properties_and_changed_palette_repaints_open_cont
     assert!(found_icon, "the Apps List button retains its native icon");
     assert_eq!(ui.harness.focused_widget_id(), Some(focused));
     assert_eq!(
-        ui.harness.access_node(focused).unwrap().bounding_box(),
+        ui.harness
+            .access_node_by_id(focused)
+            .unwrap()
+            .bounding_box(),
         bounds
     );
     assert_eq!(ui.state.outputs[0].query, "preserve query");

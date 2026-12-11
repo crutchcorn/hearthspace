@@ -34,7 +34,7 @@ fn queued_menu_action_rejects_a_replacement_menu_with_reused_ids() {
 #[test]
 fn held_pointer_rejects_a_replacement_menu_with_reused_ids() {
     let mut ui = Ui::new(opened(), panel, (340, 220));
-    ui.harness.mouse_move_to(name(&ui, "First"));
+    ui.harness.mouse_move_to_id(name(&ui, "First"));
     ui.harness.mouse_button_press(Some(PointerButton::Primary));
     ui.dispatch(&panel);
     replace_menu(&mut ui.state);

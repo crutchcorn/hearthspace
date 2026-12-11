@@ -2,9 +2,9 @@ use super::{Decision, layer::ConfirmationLayer};
 use xilem::masonry::{
     accesskit::{Node, Role},
     core::{
-        AccessCtx, ChildrenIds, EventCtx, LayerType, LayoutCtx, MeasureCtx, NewWidget, PaintCtx,
-        PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, TextEvent, Update, UpdateCtx,
-        Widget, WidgetId, WidgetMut, WidgetPod,
+        AccessCtx, ChildrenIds, EventCtx, LayoutCtx, MeasureCtx, NewWidget, PaintCtx, PointerEvent,
+        PropertiesMut, PropertiesRef, RegisterCtx, SubwindowId, SubwindowType, TextEvent, Update,
+        UpdateCtx, Widget, WidgetMut, WidgetPod,
     },
     imaging::Painter,
     kurbo::{Axis, Point, Size},
@@ -14,7 +14,7 @@ use xilem::masonry::{
 pub(crate) struct ConfirmationOwner {
     inner: WidgetPod<dyn Widget>,
     pub open: bool,
-    layer: Option<WidgetId>,
+    layer: Option<SubwindowId>,
     keyboard: bool,
 }
 
@@ -38,13 +38,15 @@ impl ConfirmationOwner {
                 this.ctx.widget_id(),
                 this.widget.keyboard,
             ));
-            this.widget.layer = Some(layer.id());
-            this.ctx
-                .create_attached_layer(LayerType::Other, layer, Point::ORIGIN);
+            this.widget.layer = Some(this.ctx.create_attached_subwindow(
+                SubwindowType::Other,
+                layer,
+                Point::ORIGIN,
+            ));
         } else if !this.widget.open
             && let Some(layer) = this.widget.layer.take()
         {
-            this.ctx.remove_layer(layer);
+            this.ctx.remove_subwindow(layer);
         }
     }
 }

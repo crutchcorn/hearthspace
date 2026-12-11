@@ -1,5 +1,7 @@
 use super::*;
 use crate::ui::test_support::{Ui, ids};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 
 fn view(
     state: &ShellState,
@@ -34,7 +36,7 @@ fn wifi_and_missing_battery_never_present_simulated_readings() {
     let mut ui = Ui::new(state, view, (320, 300));
     let group = |ui: &Ui<_>, name: &str| {
         ids(&ui.harness).into_iter().any(|id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.role() == masonry::accesskit::Role::Group
                     && node.label().as_deref() == Some(name)
             })
@@ -44,7 +46,7 @@ fn wifi_and_missing_battery_never_present_simulated_readings() {
         ids(&ui.harness)
             .into_iter()
             .filter_map(|id| {
-                ui.harness.access_node(id).and_then(|node| {
+                ui.harness.access_node_by_id(id).and_then(|node| {
                     node.label()
                         .or_else(|| node.value())
                         .map(|value| value.to_string())
@@ -102,7 +104,7 @@ fn battery_dropdown_shows_one_reading_and_state_with_only_real_charge_warnings()
             .into_iter()
             .filter_map(|id| {
                 ui.harness
-                    .access_node(id)
+                    .access_node_by_id(id)
                     .and_then(|node| node.label().or_else(|| node.value()))
             })
             .collect::<Vec<_>>()

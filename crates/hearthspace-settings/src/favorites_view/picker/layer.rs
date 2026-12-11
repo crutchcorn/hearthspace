@@ -3,9 +3,10 @@ use hearthspace_ui_components::{self as components, TouchScroll};
 use xilem::masonry::{
     accesskit::{Node, Role},
     core::{
-        AccessCtx, ActionCtx, ChildrenIds, ComposeCtx, ErasedAction, EventCtx, Layer, LayoutCtx,
+        AccessCtx, ActionCtx, ChildrenIds, ComposeCtx, ErasedAction, EventCtx, LayoutCtx,
         MeasureCtx, NoAction, PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, QueryCtx,
-        RegisterCtx, Widget, WidgetId, WidgetMut, WidgetPod, WidgetRef, find_widget_under_pointer,
+        RegisterCtx, Subwindow, Widget, WidgetId, WidgetMut, WidgetPod, WidgetRef,
+        find_widget_under_pointer,
     },
     imaging::Painter,
     kurbo::{Axis, Point, Rect, Size},
@@ -198,11 +199,11 @@ impl Widget for PickerLayer {
             find_widget_under_pointer(self, ctx, pos)
         }
     }
-    fn as_layer(&mut self) -> Option<&mut dyn Layer> {
+    fn as_subwindow(&mut self) -> Option<&mut dyn Subwindow> {
         Some(self)
     }
 }
-impl Layer for PickerLayer {
+impl Subwindow for PickerLayer {
     fn capture_pointer_event(
         &mut self,
         ctx: &mut EventCtx<'_>,

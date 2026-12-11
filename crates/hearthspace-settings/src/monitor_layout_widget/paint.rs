@@ -136,7 +136,7 @@ pub(super) fn preview(
             ));
             let mut layout = builder.build(&text);
             layout.break_all_lines(None);
-            layout.align(None, TextAlign::Start, TextAlignOptions::default());
+            layout.align(TextAlign::Start, TextAlignOptions::default());
             let origin = (
                 rect.center().x - f64::from(layout.width()) / 2.0,
                 rect.center().y - f64::from(layout.height()) / 2.0,

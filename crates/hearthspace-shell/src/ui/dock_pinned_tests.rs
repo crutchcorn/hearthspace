@@ -113,7 +113,7 @@ fn closed_pin_launches_on_its_output_then_pointer_and_keyboard_cycle_existing_wi
     let mut ui = Ui::new(state, &build, (188, 48));
     assert_eq!(desired_width(&ui.state), 44.0);
     let pin = ui.button("Open Editor, pinned");
-    ui.harness.mouse_click_on(pin, None);
+    ui.harness.mouse_click_on_id(pin, None);
     ui.dispatch(&build);
     worker.complete(&mut ui.state);
     ui.state.windows = vec![window(7, "EditorClass", false), window(2, "editor", false)];
@@ -125,7 +125,7 @@ fn closed_pin_launches_on_its_output_then_pointer_and_keyboard_cycle_existing_wi
         running, pin,
         "pin keeps its keyboard identity when the app opens"
     );
-    ui.harness.focus_on(Some(running));
+    ui.harness.focus_on_id(Some(running));
     ui.harness
         .process_text_event(TextEvent::key_down(KeyboardKey::Named(NamedKey::Enter)));
     ui.dispatch(&build);
@@ -133,7 +133,7 @@ fn closed_pin_launches_on_its_output_then_pointer_and_keyboard_cycle_existing_wi
         .process_text_event(TextEvent::key_up(KeyboardKey::Named(NamedKey::Enter)));
     ui.dispatch(&build);
     assert!(ui.state.windows[1].focused);
-    ui.harness.mouse_click_on(
+    ui.harness.mouse_click_on_id(
         ui.button("Editor: 2 windows, pinned, active. Next: Document 7"),
         None,
     );
@@ -221,7 +221,7 @@ fn compact_control_reaches_every_closed_pin_and_running_app_without_losing_focus
     let mut worker = launch_worker::launch(&mut state);
     let mut ui = Ui::new(state, &build, (40, 48));
     let button = ui.button("Next app: Open Editor, pinned");
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     for label in [
         "Open Editor, pinned",
         "Open Steam, pinned",

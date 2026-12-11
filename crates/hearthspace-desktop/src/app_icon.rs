@@ -3,7 +3,7 @@ use std::{
     fs::{self, File},
     io::{Cursor, Read},
     path::{Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::OnceLock,
 };
 
 use gio::prelude::SettingsExt;
@@ -241,18 +241,18 @@ fn decode_raster(
 }
 
 fn decode_svg(bytes: &[u8]) -> Option<RasterImage> {
-    let options = resvg::usvg::Options {
-        fontdb: svg_fonts(),
-        image_href_resolver: resvg::usvg::ImageHrefResolver {
+    let options = resvg::usvg::Options::default();
+    let resolvers = resvg::usvg::Resolvers {
+        font: svg_fonts(),
+        image_href: resvg::usvg::ImageHrefResolver {
             // Icons must be self-contained vector images. Do not expand image
             // references into additional unbounded file reads or decoders.
-            resolve_data: Box::new(|_, _, _| None),
-            resolve_string: Box::new(|_, _| None),
+            resolve_data: Box::new(|_, _, _, _| None),
+            resolve_string: Box::new(|_, _, _| None),
         },
-        ..Default::default()
     };
     let svg = std::str::from_utf8(bytes).ok()?;
-    let tree = resvg::usvg::Tree::from_str(svg, &options).ok()?;
+    let tree = resvg::usvg::Tree::from_str(svg, &options, &resolvers).ok()?;
     let size = tree.size();
     let scale = ICON_SIZE as f32 / size.width().max(size.height());
     let width = (size.width() * scale).round().max(1.0) as u32;
@@ -278,17 +278,10 @@ fn decode_svg(bytes: &[u8]) -> Option<RasterImage> {
     })
 }
 
-fn svg_fonts() -> Arc<resvg::usvg::fontdb::Database> {
-    static FONTS: OnceLock<Arc<resvg::usvg::fontdb::Database>> = OnceLock::new();
-    // Icon decoding runs on the artwork worker. Discover installed fonts once,
-    // then share the database so text-bearing SVGs do not rescan it per icon.
-    FONTS
-        .get_or_init(|| {
-            let mut fonts = resvg::usvg::fontdb::Database::new();
-            fonts.load_system_fonts();
-            Arc::new(fonts)
-        })
-        .clone()
+fn svg_fonts() -> &'static resvg::usvg::FontdbResolver {
+    static FONTS: OnceLock<resvg::usvg::FontdbResolver> = OnceLock::new();
+    // The resolver lazily discovers system fonts once on the artwork worker.
+    FONTS.get_or_init(resvg::usvg::FontdbResolver::system)
 }
 
 fn valid_pixmap(icon: &RasterImage) -> bool {

@@ -2,37 +2,38 @@
 name = "hearthspace-shell"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.99.0"
+rust-version = "1.100.0"
 license = "Apache-2.0"
 
 [dependencies]
 hearthspace-desktop = { path = "../hearthspace-desktop" }
-chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
-dirs = "6.0.0"
-gio = { version = "0.22.10", features = ["v2_60"] }
-gio-unix = "0.22.8"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+dirs = "7.0.0"
+gio = { version = "0.22.11", features = ["v2_60"] }
+gio-unix = "0.22.11"
 futures-util = "0.3.34"
 hearthspace-common = { path = "../hearthspace-common" }
 hearthspace-ipc = { path = "../hearthspace-ipc" }
 hearthspace-wayland-client = { path = "../hearthspace-wayland-client" }
 hearthspace-ui-components = { path = "../ui-components" }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
-lofty = "0.25.4"
+lofty = "0.26.0"
 rustix = { version = "1.1.6", features = ["fs", "process"] }
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 tempfile = "3.27.0"
-tokio = { version = "1.53.3", features = ["fs", "io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio = { version = "1.54.1", features = ["fs", "io-util", "macros", "net", "process", "rt", "sync", "time"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 wayland-client = "0.31.15"
-xilem = { git = "https://github.com/linebender/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88" }
+xilem = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774" }
 zbus = { version = "5.19.0", default-features = false, features = ["async-io"] }
 
 [dev-dependencies]
-accesskit_atspi_common = "0.18.1"
-masonry = { git = "https://github.com/linebender/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88", features = ["testing"] }
-rstest = "0.27.0"
+hearthspace-ui-components = { path = "../ui-components", features = ["test-support"] }
+accesskit_atspi_common = "=0.21.2"
+masonry = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774", features = ["testing"] }
+rstest = "0.29.1"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

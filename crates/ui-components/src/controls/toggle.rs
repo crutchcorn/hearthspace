@@ -1,5 +1,7 @@
 //! A named, compact switch using Masonry's native input and accessibility behavior.
 use crate as components;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::{
     Pod, ViewCtx,
     core::{MessageCtx, MessageResult, Mut, View, ViewMarker},
@@ -322,7 +324,7 @@ mod tests {
                 .any(|(before, after)| { before != after && after.0[..3] == [r, g, b] })
         );
         assert_eq!(
-            harness.access_node(id).unwrap().toggled(),
+            harness.access_node_by_id(id).unwrap().toggled(),
             Some(Toggled::True)
         );
         harness.process_text_event(TextEvent::key_up(Key::Character(" ".into())));

@@ -1,5 +1,7 @@
 use super::*;
 use hearthspace_common::{AccentColor, Appearance, ColorMode};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::masonry::{
     accesskit::{Action, ActionRequest, Role, Toggled, TreeId},
     core::{
@@ -43,14 +45,14 @@ fn pointer_and_keys_keep_native_focus_without_launching_twice() {
             ..TileState::default()
         },
     );
-    let node = harness.access_node(id).unwrap();
+    let node = harness.access_node_by_id(id).unwrap();
     assert_eq!(node.role(), Role::Button);
     assert_eq!(node.label().as_deref(), Some("Settings"));
     assert_eq!(node.data().toggled(), Some(Toggled::True));
     let bounds = node.data().bounds().unwrap();
     assert_eq!((bounds.width(), bounds.height()), (88.0, 96.0));
 
-    harness.mouse_click_on(id, Some(PointerButton::Primary));
+    harness.mouse_click_on_id(id, Some(PointerButton::Primary));
     assert_eq!(harness.focused_widget_id(), Some(id));
     harness.process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     harness.process_text_event(TextEvent::key_up(Key::Character(" ".into())));
@@ -122,7 +124,7 @@ fn long_unicode_names_wrap_then_ellipsize_while_the_full_name_remains_accessible
     assert!(widget.caption.layout.width() <= 74.01);
     assert!(widget.caption.displayed.ends_with('…'));
     assert_eq!(
-        harness.access_node(id).unwrap().label().as_deref(),
+        harness.access_node_by_id(id).unwrap().label().as_deref(),
         Some(name)
     );
 }

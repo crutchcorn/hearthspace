@@ -9,14 +9,14 @@
 // found in the LICENSE.chromium file.
 
 use crate::{
-    AdapterCallback, Event, ObjectEvent, WindowEvent,
+    AdapterCallback, CacheEvent, DocumentEvent, Event, ObjectEvent, WindowEvent,
     context::{ActionHandlerNoMut, ActionHandlerWrapper, AppContext, Context},
     filters::filter,
     node::{NodeIdOrRoot, NodeWrapper, PlatformNode, PlatformRoot},
     util::WindowBounds,
 };
 use accesskit::{ActionHandler, Role, TreeUpdate};
-use accesskit_consumer::{FilterResult, Node, NodeId, Tree, TreeChangeHandler, TreeState};
+use accesskit_consumer::{FilterResult, FullNodeId, NodeRef, Tree, TreeChangeHandler, TreeState};
 use atspi_common::{InterfaceSet, Politeness, State};
 use std::fmt::{Debug, Formatter};
 use std::{
@@ -32,12 +32,12 @@ use filter_updates::effective_filter;
 
 struct AdapterChangeHandler<'a> {
     adapter: &'a Adapter,
-    added_nodes: HashSet<NodeId>,
-    removed_nodes: HashSet<NodeId>,
-    checked_text_change: HashSet<NodeId>,
-    selection_changed: HashSet<NodeId>,
-    updated_nodes: HashSet<NodeId>,
-    refreshed_filter_scopes: HashSet<NodeId>,
+    added_nodes: HashSet<FullNodeId>,
+    removed_nodes: HashSet<FullNodeId>,
+    checked_text_change: HashSet<FullNodeId>,
+    selection_changed: HashSet<FullNodeId>,
+    updated_nodes: HashSet<FullNodeId>,
+    refreshed_filter_scopes: HashSet<FullNodeId>,
 }
 
 impl<'a> AdapterChangeHandler<'a> {
@@ -53,7 +53,7 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn add_node(&mut self, node: &Node) {
+    fn add_node(&mut self, node: &NodeRef) {
         let id = node.id();
         if self.added_nodes.contains(&id) {
             return;
@@ -65,6 +65,7 @@ impl<'a> AdapterChangeHandler<'a> {
         let wrapper = NodeWrapper(node);
         let interfaces = wrapper.interfaces();
         self.adapter.register_interfaces(node.id(), interfaces);
+        self.adapter.emit_cache_added(node.id());
         if is_root && role == Role::Window {
             let adapter_index = self
                 .adapter
@@ -87,14 +88,14 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn add_subtree(&mut self, node: &Node) {
+    fn add_subtree(&mut self, node: &NodeRef) {
         self.add_node(node);
         for child in node.filtered_children(&filter) {
             self.add_subtree(&child);
         }
     }
 
-    fn remove_node(&mut self, node: &Node) {
+    fn remove_node(&mut self, node: &NodeRef) {
         let id = node.id();
         if self.removed_nodes.contains(&id) {
             return;
@@ -109,6 +110,7 @@ impl<'a> AdapterChangeHandler<'a> {
         }
         self.adapter
             .emit_object_event(node.id(), ObjectEvent::StateChanged(State::Defunct, true));
+        self.adapter.emit_cache_removed(node.id());
         self.adapter
             .unregister_interfaces(node.id(), wrapper.interfaces());
         if let Some(true) = node.is_selected() {
@@ -116,14 +118,14 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn remove_subtree(&mut self, node: &Node) {
+    fn remove_subtree(&mut self, node: &NodeRef) {
         for child in node.filtered_children(&filter) {
             self.remove_subtree(&child);
         }
         self.remove_node(node);
     }
 
-    fn emit_text_change_if_needed_parent(&mut self, old_node: &Node, new_node: &Node) {
+    fn emit_text_change_if_needed_parent(&mut self, old_node: &NodeRef, new_node: &NodeRef) {
         if !new_node.supports_text_ranges() || !old_node.supports_text_ranges() {
             return;
         }
@@ -186,7 +188,7 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn emit_text_change_if_needed(&mut self, old_node: &Node, new_node: &Node) {
+    fn emit_text_change_if_needed(&mut self, old_node: &NodeRef, new_node: &NodeRef) {
         if let Role::TextRun | Role::GenericContainer = new_node.role() {
             if let (Some(old_parent), Some(new_parent)) = (
                 old_node.filtered_parent(&filter),
@@ -199,7 +201,7 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn emit_text_selection_change(&self, old_node: Option<&Node>, new_node: &Node) {
+    fn emit_text_selection_change(&self, old_node: Option<&NodeRef>, new_node: &NodeRef) {
         if !new_node.supports_text_ranges() {
             return;
         }
@@ -251,7 +253,7 @@ impl<'a> AdapterChangeHandler<'a> {
         }
     }
 
-    fn enqueue_selection_changed_if_needed_parent(&mut self, node: Node) {
+    fn enqueue_selection_changed_if_needed_parent(&mut self, node: NodeRef) {
         if !node.is_container_with_selectable_children() {
             return;
         }
@@ -262,7 +264,7 @@ impl<'a> AdapterChangeHandler<'a> {
         self.selection_changed.insert(id);
     }
 
-    fn enqueue_selection_changed_if_needed(&mut self, node: &Node) {
+    fn enqueue_selection_changed_if_needed(&mut self, node: &NodeRef) {
         if !node.is_item_like() {
             return;
         }
@@ -283,13 +285,13 @@ impl<'a> AdapterChangeHandler<'a> {
 }
 
 impl TreeChangeHandler for AdapterChangeHandler<'_> {
-    fn node_added(&mut self, node: &Node) {
+    fn node_added(&mut self, node: &NodeRef) {
         if effective_filter(node) == FilterResult::Include {
             self.add_node(node);
         }
     }
 
-    fn node_updated(&mut self, old_node: &Node, new_node: &Node) {
+    fn node_updated(&mut self, old_node: &NodeRef, new_node: &NodeRef) {
         if self.updated_nodes.contains(&new_node.id()) {
             return;
         }
@@ -334,7 +336,7 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
         }
     }
 
-    fn focus_moved(&mut self, old_node: Option<&Node>, new_node: Option<&Node>) {
+    fn focus_moved(&mut self, old_node: Option<&NodeRef>, new_node: Option<&NodeRef>) {
         if let (None, Some(new_node)) = (old_node, new_node) {
             if let Some(root_window) = root_window(new_node.tree_state) {
                 self.adapter.window_activated(&NodeWrapper(&root_window));
@@ -355,7 +357,7 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
         }
     }
 
-    fn node_removed(&mut self, node: &Node) {
+    fn node_removed(&mut self, node: &NodeRef) {
         if effective_filter(node) == FilterResult::Include {
             self.remove_node(node);
         }
@@ -455,7 +457,7 @@ impl Adapter {
     }
 
     fn register_tree(&self) {
-        fn add_children(node: Node<'_>, to_add: &mut Vec<(NodeId, InterfaceSet)>) {
+        fn add_children(node: NodeRef<'_>, to_add: &mut Vec<(FullNodeId, InterfaceSet)>) {
             for child in node.filtered_children(&filter) {
                 let child_id = child.id();
                 let wrapper = NodeWrapper(&child);
@@ -471,7 +473,7 @@ impl Adapter {
             let tree = self.context.read_tree();
             let tree_state = tree.state();
             let mut app_context = self.context.write_app_context();
-            app_context.toolkit_name = tree_state.toolkit_name().map(|s| s.to_string());
+            app_context.toolkit_name = Some(tree_state.toolkit_name().to_string());
             app_context.toolkit_version = tree_state.toolkit_version().map(|s| s.to_string());
             let adapter_index = app_context.adapter_index(self.id).unwrap();
             let root = tree_state.root();
@@ -490,11 +492,11 @@ impl Adapter {
         }
     }
 
-    pub fn platform_node(&self, id: NodeId) -> PlatformNode {
+    pub fn platform_node(&self, id: FullNodeId) -> PlatformNode {
         PlatformNode::new(&self.context, self.id, id)
     }
 
-    pub fn root_id(&self) -> NodeId {
+    pub fn root_id(&self) -> FullNodeId {
         self.context.read_tree().state().root_id()
     }
 
@@ -502,16 +504,16 @@ impl Adapter {
         PlatformRoot::new(&self.context.app_context)
     }
 
-    fn register_interfaces(&self, id: NodeId, new_interfaces: InterfaceSet) {
+    fn register_interfaces(&self, id: FullNodeId, new_interfaces: InterfaceSet) {
         self.callback.register_interfaces(self, id, new_interfaces);
     }
 
-    fn unregister_interfaces(&self, id: NodeId, old_interfaces: InterfaceSet) {
+    fn unregister_interfaces(&self, id: FullNodeId, old_interfaces: InterfaceSet) {
         self.callback
             .unregister_interfaces(self, id, old_interfaces);
     }
 
-    pub(crate) fn emit_object_event(&self, target: NodeId, event: ObjectEvent) {
+    pub(crate) fn emit_object_event(&self, target: FullNodeId, event: ObjectEvent) {
         let target = NodeIdOrRoot::Node(target);
         self.callback
             .emit_event(self, Event::Object { target, event });
@@ -521,6 +523,21 @@ impl Adapter {
         let target = NodeIdOrRoot::Root;
         self.callback
             .emit_event(self, Event::Object { target, event });
+    }
+
+    pub(crate) fn emit_document_event(&self, target: FullNodeId, event: DocumentEvent) {
+        self.callback
+            .emit_event(self, Event::Document { target, event });
+    }
+
+    fn emit_cache_added(&self, target: FullNodeId) {
+        self.callback
+            .emit_event(self, Event::Cache(CacheEvent::Added(target)));
+    }
+
+    fn emit_cache_removed(&self, target: FullNodeId) {
+        self.callback
+            .emit_event(self, Event::Cache(CacheEvent::Removed(target)));
     }
 
     pub fn set_root_window_bounds(&mut self, new_bounds: WindowBounds) {
@@ -542,7 +559,7 @@ impl Adapter {
         tree.update_host_focus_state_and_process_changes(is_focused, &mut handler);
     }
 
-    fn window_created(&self, adapter_index: usize, window: NodeId) {
+    fn window_created(&self, adapter_index: usize, window: FullNodeId) {
         self.emit_root_object_event(ObjectEvent::ChildAdded(adapter_index, window));
     }
 
@@ -571,7 +588,7 @@ impl Adapter {
         self.emit_object_event(window.id(), ObjectEvent::StateChanged(State::Active, false));
     }
 
-    fn window_destroyed(&self, window: NodeId) {
+    fn window_destroyed(&self, window: FullNodeId) {
         self.emit_root_object_event(ObjectEvent::ChildRemoved(window));
     }
 
@@ -594,7 +611,7 @@ impl Adapter {
     }
 }
 
-fn root_window(current_state: &TreeState) -> Option<Node<'_>> {
+fn root_window(current_state: &TreeState) -> Option<NodeRef<'_>> {
     const WINDOW_ROLES: &[Role] = &[Role::AlertDialog, Role::Dialog, Role::Window];
     let root = current_state.root();
     if WINDOW_ROLES.contains(&root.role()) {
@@ -612,5 +629,211 @@ impl Drop for Adapter {
         // implementation on context, because AppContext owns a second
         // strong reference to Context, and we need that to be released.
         self.context.write_app_context().remove_adapter(self.id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Adapter;
+    use crate::{AdapterCallback, AppContext, CacheEvent, Event, InterfaceSet, WindowBounds};
+    use accesskit::{
+        ActionHandler, ActionRequest, Node, NodeId, Role, TreeId, TreeInfo, TreeUpdate,
+    };
+    use accesskit_consumer::FullNodeId;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum CacheOp {
+        Added(FullNodeId),
+        Removed(FullNodeId),
+    }
+
+    struct CapturingCallback {
+        ops: Arc<Mutex<Vec<CacheOp>>>,
+    }
+
+    impl AdapterCallback for CapturingCallback {
+        fn register_interfaces(&self, _: &Adapter, _: FullNodeId, _: InterfaceSet) {}
+        fn unregister_interfaces(&self, _: &Adapter, _: FullNodeId, _: InterfaceSet) {}
+        fn emit_event(&self, _: &Adapter, event: Event) {
+            let mut ops = self.ops.lock().unwrap();
+            match event {
+                Event::Cache(CacheEvent::Added(id)) => ops.push(CacheOp::Added(id)),
+                Event::Cache(CacheEvent::Removed(id)) => ops.push(CacheOp::Removed(id)),
+                _ => {}
+            }
+        }
+    }
+
+    struct NoOpActionHandler;
+    impl ActionHandler for NoOpActionHandler {
+        fn do_action(&mut self, _request: ActionRequest) {}
+    }
+
+    fn with_children(role: Role, children: &[NodeId]) -> Node {
+        let mut node = Node::new(role);
+        node.set_children(children.to_vec());
+        node
+    }
+
+    fn build(initial: TreeUpdate) -> (Adapter, Arc<Mutex<Vec<CacheOp>>>) {
+        let ops = Arc::new(Mutex::new(Vec::new()));
+        let app_context = AppContext::new(None);
+        let adapter = Adapter::new(
+            &app_context,
+            CapturingCallback { ops: ops.clone() },
+            initial,
+            false,
+            WindowBounds::default(),
+            NoOpActionHandler,
+        );
+        (adapter, ops)
+    }
+
+    fn initial_tree() -> TreeUpdate {
+        TreeUpdate {
+            nodes: vec![
+                (NodeId(0), with_children(Role::Window, &[NodeId(1)])),
+                (NodeId(1), Node::new(Role::Button)),
+            ],
+            tree: Some(TreeInfo::new(NodeId(0))),
+            tree_id: TreeId::ROOT,
+            focus: NodeId(0),
+        }
+    }
+
+    fn update(nodes: Vec<(NodeId, Node)>) -> TreeUpdate {
+        TreeUpdate {
+            nodes,
+            tree: None,
+            tree_id: TreeId::ROOT,
+            focus: NodeId(0),
+        }
+    }
+
+    #[test]
+    fn no_cache_events_on_construction() {
+        let (_adapter, ops) = build(initial_tree());
+        assert!(ops.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn add_node_emits_one_added() {
+        let (mut adapter, ops) = build(initial_tree());
+        ops.lock().unwrap().clear();
+        adapter.update(update(vec![
+            (
+                NodeId(0),
+                with_children(Role::Window, &[NodeId(1), NodeId(2)]),
+            ),
+            (NodeId(2), Node::new(Role::Button)),
+        ]));
+        let ops = ops.lock().unwrap();
+        assert_eq!(ops.len(), 1);
+        assert!(matches!(ops[0], CacheOp::Added(_)));
+    }
+
+    #[test]
+    fn remove_node_emits_removed_for_same_id() {
+        let (mut adapter, ops) = build(initial_tree());
+        adapter.update(update(vec![
+            (
+                NodeId(0),
+                with_children(Role::Window, &[NodeId(1), NodeId(2)]),
+            ),
+            (NodeId(2), Node::new(Role::Button)),
+        ]));
+        let added_id = match ops.lock().unwrap().as_slice() {
+            [CacheOp::Added(id)] => *id,
+            other => panic!("expected exactly one Added, got {other:?}"),
+        };
+        ops.lock().unwrap().clear();
+        adapter.update(update(vec![(
+            NodeId(0),
+            with_children(Role::Window, &[NodeId(1)]),
+        )]));
+        assert_eq!(*ops.lock().unwrap(), vec![CacheOp::Removed(added_id)]);
+    }
+
+    #[test]
+    fn subtree_add_emits_added_per_node() {
+        let (mut adapter, ops) = build(initial_tree());
+        ops.lock().unwrap().clear();
+        adapter.update(update(vec![
+            (
+                NodeId(0),
+                with_children(Role::Window, &[NodeId(1), NodeId(2)]),
+            ),
+            (
+                NodeId(2),
+                with_children(Role::Group, &[NodeId(3), NodeId(4)]),
+            ),
+            (NodeId(3), Node::new(Role::Button)),
+            (NodeId(4), Node::new(Role::Button)),
+        ]));
+        let ops = ops.lock().unwrap();
+        assert_eq!(ops.len(), 3);
+        assert!(ops.iter().all(|op| matches!(op, CacheOp::Added(_))));
+    }
+
+    #[test]
+    fn subtree_remove_emits_removed_per_node() {
+        let (mut adapter, ops) = build(initial_tree());
+        adapter.update(update(vec![
+            (
+                NodeId(0),
+                with_children(Role::Window, &[NodeId(1), NodeId(2)]),
+            ),
+            (
+                NodeId(2),
+                with_children(Role::Group, &[NodeId(3), NodeId(4)]),
+            ),
+            (NodeId(3), Node::new(Role::Button)),
+            (NodeId(4), Node::new(Role::Button)),
+        ]));
+        ops.lock().unwrap().clear();
+        adapter.update(update(vec![(
+            NodeId(0),
+            with_children(Role::Window, &[NodeId(1)]),
+        )]));
+        let ops = ops.lock().unwrap();
+        assert_eq!(ops.len(), 3);
+        assert!(ops.iter().all(|op| matches!(op, CacheOp::Removed(_))));
+    }
+
+    #[test]
+    fn filter_transition_into_tree_emits_added() {
+        let mut hidden = Node::new(Role::Button);
+        hidden.set_hidden();
+        let (mut adapter, ops) = build(TreeUpdate {
+            nodes: vec![
+                (
+                    NodeId(0),
+                    with_children(Role::Window, &[NodeId(1), NodeId(2)]),
+                ),
+                (NodeId(1), Node::new(Role::Button)),
+                (NodeId(2), hidden),
+            ],
+            tree: Some(TreeInfo::new(NodeId(0))),
+            tree_id: TreeId::ROOT,
+            focus: NodeId(0),
+        });
+        ops.lock().unwrap().clear();
+        adapter.update(update(vec![(NodeId(2), Node::new(Role::Button))]));
+        let ops = ops.lock().unwrap();
+        assert_eq!(ops.len(), 1);
+        assert!(matches!(ops[0], CacheOp::Added(_)));
+    }
+
+    #[test]
+    fn filter_transition_out_of_tree_emits_removed() {
+        let (mut adapter, ops) = build(initial_tree());
+        ops.lock().unwrap().clear();
+        let mut hidden = Node::new(Role::Button);
+        hidden.set_hidden();
+        adapter.update(update(vec![(NodeId(1), hidden)]));
+        let ops = ops.lock().unwrap();
+        assert_eq!(ops.len(), 1);
+        assert!(matches!(ops[0], CacheOp::Removed(_)));
     }
 }

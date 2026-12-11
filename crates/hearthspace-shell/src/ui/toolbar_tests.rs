@@ -1,3 +1,5 @@
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, view::sized_box};
 
 use super::*;
@@ -47,7 +49,7 @@ fn empty_search_opens_with_focus_and_escape_closes_without_a_command() {
     state.toggle_search("eDP-1");
     let mut ui = Ui::new(state, search, (360, 144));
     assert!(ui.harness.focused_widget_id().is_some());
-    ui.harness.focus_on(Some(ui.button("Close apps list")));
+    ui.harness.focus_on_id(Some(ui.button("Close apps list")));
     ui.harness
         .process_text_event(masonry::core::TextEvent::key_down(
             masonry::core::keyboard::Key::Named(masonry::core::keyboard::NamedKey::Escape),
@@ -93,7 +95,7 @@ fn search_header_and_field_stay_in_bounds_when_results_scroll() {
         let close = ui.button("Close apps list");
         let close_before = ui
             .harness
-            .access_node(close)
+            .access_node_by_id(close)
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -102,17 +104,18 @@ fn search_header_and_field_stay_in_bounds_when_results_scroll() {
             "{input_before:?}"
         );
         assert!(close_before.x1 <= f64::from(width) - 12.0);
-        ui.harness.scroll_into_view(ui.button("Window: Notes 4"));
+        ui.harness
+            .scroll_into_view_by_id(ui.button("Window: Notes 4"));
         assert_eq!(bounds(&ui), input_before);
         assert_eq!(
             ui.harness
-                .access_node(close)
+                .access_node_by_id(close)
                 .unwrap()
                 .bounding_box()
                 .unwrap(),
             close_before
         );
-        ui.harness.mouse_click_on(close, None);
+        ui.harness.mouse_click_on_id(close, None);
         ui.dispatch(&search);
         assert!(!ui.state.outputs[0].show_search);
     }

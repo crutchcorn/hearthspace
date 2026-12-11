@@ -1,21 +1,43 @@
-diff --git a/vendor/accesskit_atspi_common/src/adapter.rs b/vendor/accesskit_atspi_common/src/adapter.rs
-index f37f7c3..140d233 100644
 --- a/vendor/accesskit_atspi_common/src/adapter.rs
 +++ b/vendor/accesskit_atspi_common/src/adapter.rs
-@@ -29,0 +30,3 @@ use std::{
+@@ -27,12 +27,17 @@
+     },
+ };
+
 +mod filter_updates;
 +use filter_updates::effective_filter;
 +
-@@ -35,0 +39,2 @@ struct AdapterChangeHandler<'a> {
-+    updated_nodes: HashSet<NodeId>,
-+    refreshed_filter_scopes: HashSet<NodeId>,
-@@ -45,0 +51,2 @@ impl<'a> AdapterChangeHandler<'a> {
+ struct AdapterChangeHandler<'a> {
+     adapter: &'a Adapter,
+     added_nodes: HashSet<FullNodeId>,
+     removed_nodes: HashSet<FullNodeId>,
+     checked_text_change: HashSet<FullNodeId>,
+     selection_changed: HashSet<FullNodeId>,
++    updated_nodes: HashSet<FullNodeId>,
++    refreshed_filter_scopes: HashSet<FullNodeId>,
+ }
+
+ impl<'a> AdapterChangeHandler<'a> {
+@@ -43,6 +48,8 @@
+             removed_nodes: HashSet::new(),
+             checked_text_change: HashSet::new(),
+             selection_changed: HashSet::new(),
 +            updated_nodes: HashSet::new(),
 +            refreshed_filter_scopes: HashSet::new(),
-@@ -280 +287 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
+         }
+     }
+
+@@ -279,15 +286,22 @@
+
+ impl TreeChangeHandler for AdapterChangeHandler<'_> {
+     fn node_added(&mut self, node: &NodeRef) {
 -        if filter(node) == FilterResult::Include {
 +        if effective_filter(node) == FilterResult::Include {
-@@ -285,0 +293,7 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
+             self.add_node(node);
+         }
+     }
+
+     fn node_updated(&mut self, old_node: &NodeRef, new_node: &NodeRef) {
 +        if self.updated_nodes.contains(&new_node.id()) {
 +            return;
 +        }
@@ -23,17 +45,23 @@ index f37f7c3..140d233 100644
 +        if !self.updated_nodes.insert(new_node.id()) {
 +            return;
 +        }
-@@ -287,2 +301,2 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
+         self.emit_text_change_if_needed(old_node, new_node);
 -        let filter_old = filter(old_node);
 -        let filter_new = filter(new_node);
 +        let filter_old = effective_filter(old_node);
 +        let filter_new = effective_filter(new_node);
-@@ -344 +358 @@ impl TreeChangeHandler for AdapterChangeHandler<'_> {
+         if filter_new != filter_old {
+             if filter_new == FilterResult::Include {
+                 if filter_old == FilterResult::ExcludeSubtree {
+@@ -343,7 +357,7 @@
+     }
+
+     fn node_removed(&mut self, node: &NodeRef) {
 -        if filter(node) == FilterResult::Include {
 +        if effective_filter(node) == FilterResult::Include {
-diff --git a/vendor/accesskit_atspi_common/src/adapter/filter_updates.rs b/vendor/accesskit_atspi_common/src/adapter/filter_updates.rs
-new file mode 100644
-index 0000000..812d4ca
+             self.remove_node(node);
+         }
+     }
 --- /dev/null
 +++ b/vendor/accesskit_atspi_common/src/adapter/filter_updates.rs
 @@ -0,0 +1,72 @@
@@ -42,12 +70,12 @@ index 0000000..812d4ca
 +// the LICENSE-APACHE file) or the MIT license (found in
 +// the LICENSE-MIT file), at your option.
 +
-+use super::{AdapterChangeHandler, FilterResult, Node, TreeChangeHandler, filter};
++use super::{AdapterChangeHandler, FilterResult, NodeRef, TreeChangeHandler, filter};
 +
 +// A transparent generic container returns ExcludeNode before checking its
 +// ancestors. Its descendants can therefore pass common_filter individually
 +// while remaining unreachable through the exposed tree.
-+pub(super) fn effective_filter(node: &Node<'_>) -> FilterResult {
++pub(super) fn effective_filter(node: &NodeRef<'_>) -> FilterResult {
 +    let result = filter(node);
 +    if result == FilterResult::ExcludeSubtree {
 +        return result;
@@ -63,7 +91,7 @@ index 0000000..812d4ca
 +}
 +
 +impl AdapterChangeHandler<'_> {
-+    pub(super) fn refresh_filter_scopes(&mut self, old: &Node<'_>, new: &Node<'_>) {
++    pub(super) fn refresh_filter_scopes(&mut self, old: &NodeRef<'_>, new: &NodeRef<'_>) {
 +        if old.raw_bounds() == new.raw_bounds()
 +            && old.direct_transform() == new.direct_transform()
 +            && old.clips_children() == new.clips_children()
@@ -77,7 +105,7 @@ index 0000000..812d4ca
 +
 +        // Clipping also depends on the preceding/following visible sibling.
 +        // Start above the changed node even when that node itself clips.
-+        fn scope<'a>(node: &Node<'a>) -> Node<'a> {
++        fn scope<'a>(node: &NodeRef<'a>) -> NodeRef<'a> {
 +            let mut result = *node;
 +            while let Some(parent) = result.parent() {
 +                result = parent;

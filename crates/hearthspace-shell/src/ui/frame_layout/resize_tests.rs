@@ -26,7 +26,7 @@ fn inspector_content_shrinks_before_old_window_allocation_is_reconfigured() {
         assert_eq!(ui.harness.root_widget().ctx().border_box().height(), 452.0);
         let content = ids(&ui.harness)
             .into_iter()
-            .filter_map(|id| ui.harness.access_node(id))
+            .filter_map(|id| ui.harness.access_node_by_id(id))
             .find(|node| {
                 node.role() == Role::Group && node.label().as_deref() == Some("Change layout")
             })
@@ -108,7 +108,7 @@ fn inspector_long_window_title_keeps_header_actions_visible_and_keyboard_usable(
         for name in ["Remove from frame", "Done changing layout"] {
             let rect = ui
                 .harness
-                .access_node(ui.button(name))
+                .access_node_by_id(ui.button(name))
                 .unwrap()
                 .bounding_box()
                 .unwrap();
@@ -120,7 +120,7 @@ fn inspector_long_window_title_keeps_header_actions_visible_and_keyboard_usable(
         }
         let nodes: Vec<_> = ids(&ui.harness)
             .into_iter()
-            .filter_map(|id| ui.harness.access_node(id))
+            .filter_map(|id| ui.harness.access_node_by_id(id))
             .collect();
         assert!(
             nodes
@@ -136,7 +136,7 @@ fn inspector_long_window_title_keeps_header_actions_visible_and_keyboard_usable(
                 "an overflowing title must visibly end in an ellipsis"
             );
         }
-        ui.harness.focus_on(Some(done));
+        ui.harness.focus_on_id(Some(done));
         ui.harness
             .process_text_event(TextEvent::key_down(Key::Named(NamedKey::Enter)));
         ui.harness
@@ -165,11 +165,11 @@ fn inspector_titles_refit_after_title_and_width_changes_without_losing_focus() {
     let mut ui = Ui::new(state, inspector, (260, 103));
     assert!(ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.value().as_deref() == Some("Notes"))
     }));
     let done = ui.button("Done changing layout");
-    ui.harness.focus_on(Some(done));
+    ui.harness.focus_on_id(Some(done));
     ui.state.frame_layout.snapshot.selected_title = "W".repeat(200);
     ui.state.frame_layout.snapshot.editor_max_width = 160.0;
     ui.rebuild(&inspector);
@@ -177,7 +177,7 @@ fn inspector_titles_refit_after_title_and_width_changes_without_losing_focus() {
     assert_eq!(ui.harness.focused_widget_id(), Some(done));
     let rect = ui
         .harness
-        .access_node(done)
+        .access_node_by_id(done)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -187,7 +187,7 @@ fn inspector_titles_refit_after_title_and_width_changes_without_losing_focus() {
     );
     assert!(ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.value().is_some_and(|text| text.ends_with('…')))
     }));
     ui.state.frame_layout.snapshot.selected_title = "Notes".into();
@@ -197,7 +197,7 @@ fn inspector_titles_refit_after_title_and_width_changes_without_losing_focus() {
     assert_eq!(ui.harness.focused_widget_id(), Some(done));
     assert!(ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.value().as_deref() == Some("Notes"))
     }));
 }

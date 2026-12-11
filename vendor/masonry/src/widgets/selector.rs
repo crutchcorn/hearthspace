@@ -6,14 +6,14 @@ use tracing::{Span, trace_span};
 
 use crate::core::keyboard::{Key, NamedKey};
 use crate::core::{
-    AccessCtx, AccessEvent, ChildrenIds, EventCtx, LayerType, LayoutCtx, MeasureCtx, NewWidget,
-    PaintCtx, PointerButtonEvent, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx,
+    AccessCtx, AccessEvent, ChildrenIds, EventCtx, LayoutCtx, MeasureCtx, NewWidget, PaintCtx,
+    PointerButtonEvent, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, SubwindowType,
     TextEvent, Update, UpdateCtx, Widget, WidgetId, WidgetMut, WidgetPod,
 };
 use crate::imaging::Painter;
 use crate::kurbo::{Axis, Size, Vec2};
-use crate::layers::SelectorMenu;
 use crate::layout::{AsUnit, LayoutSize, LenReq, Length, SizeDef};
+use crate::subwindows::SelectorMenu;
 use crate::theme;
 use crate::util::debug_panic;
 use crate::widgets::{Label, SelectorItem};
@@ -25,9 +25,6 @@ pub struct Selector {
     pub(crate) options: Vec<String>,
     pub(crate) selected_option: usize,
     pub(crate) child: WidgetPod<Label>,
-    // TODO - Implement layer tracking in masonry_core instead.
-    // Each widget should have access to a list of the layers they created.
-    pub(crate) menu_layer_id: Option<WidgetId>,
 }
 
 // --- MARK: BUILDERS
@@ -42,13 +39,11 @@ impl Selector {
             debug_panic!("cannot create selector with no option");
             options = vec![String::new()];
         }
-        let first_option = options.first().unwrap().clone();
 
         Self {
             options,
             selected_option: 0,
-            child: WidgetPod::new(Label::new(first_option)),
-            menu_layer_id: None,
+            child: WidgetPod::new(Label::new("")),
         }
     }
 
@@ -116,17 +111,16 @@ pub struct SelectionChanged {
 // --- MARK: HELPERS
 
 impl Selector {
-    fn toggle_selector_layer(&mut self, ctx: &mut EventCtx<'_>) {
+    fn toggle_selector_subwindow(&mut self, ctx: &mut EventCtx<'_>) {
         // If there's a selector menu, remove it.
-        if let Some(id) = self.menu_layer_id {
-            ctx.remove_layer(id);
-            self.menu_layer_id = None;
+        if let Some(menu) = ctx.get_attached_subwindow::<SelectorMenu>() {
+            ctx.remove_subwindow(menu);
             return;
         }
 
         // Else create selector menu
 
-        let layer_type = LayerType::Selector {
+        let subwindow_type = SubwindowType::Selector {
             options: self.options.clone(),
             selected_option: self.selected_option,
         };
@@ -137,13 +131,13 @@ impl Selector {
             menu = menu.with(NewWidget::new(item));
         }
 
-        let layer_widget = NewWidget::new(menu);
+        let subwindow_widget = NewWidget::new(menu);
 
-        // TODO: We should ideally create a layer with the same transform as this widget.
+        // TODO: We should ideally create a subwindow with the same transform as this widget.
         let border_box = ctx.border_box();
-        ctx.create_layer(
-            layer_type,
-            layer_widget,
+        ctx.create_attached_subwindow(
+            subwindow_type,
+            subwindow_widget,
             ctx.to_window(border_box.origin()) + Vec2::new(0., border_box.size().height),
         );
     }
@@ -160,11 +154,11 @@ impl Widget for Selector {
         event: &PointerEvent,
     ) {
         match event {
-            PointerEvent::Down(..) if self.menu_layer_id.is_none() => {
+            PointerEvent::Down(..) if ctx.get_attached_subwindow::<SelectorMenu>().is_none() => {
                 ctx.capture_pointer();
             }
             PointerEvent::Up(PointerButtonEvent { .. }) if ctx.is_active() && ctx.is_hovered() => {
-                self.toggle_selector_layer(ctx);
+                self.toggle_selector_subwindow(ctx);
             }
             _ => (),
         }
@@ -182,7 +176,7 @@ impl Widget for Selector {
                     && (matches!(&event.key, Key::Character(c) if c == " ")
                         || event.key == Key::Named(NamedKey::Enter)) =>
             {
-                self.toggle_selector_layer(ctx);
+                self.toggle_selector_subwindow(ctx);
                 // TODO - On arrow key, change selected_item
             }
             // TODO - Handle text selection
@@ -200,7 +194,7 @@ impl Widget for Selector {
     ) {
         match event.action {
             accesskit::Action::Click => {
-                self.toggle_selector_layer(ctx);
+                self.toggle_selector_subwindow(ctx);
             }
             _ => {}
         }
@@ -208,6 +202,14 @@ impl Widget for Selector {
 
     fn update(&mut self, ctx: &mut UpdateCtx<'_>, _props: &mut PropertiesMut<'_>, event: &Update) {
         match event {
+            Update::WidgetAdded => {
+                let option = self.options[self.selected_option].clone();
+                ctx.mutate_self_later(move |mut selector| {
+                    let mut selector = selector.downcast::<Self>();
+                    let mut label = Self::child_mut(&mut selector);
+                    Label::set_text(&mut label, option);
+                });
+            }
             Update::HoveredChanged(_)
             | Update::ActiveChanged(_)
             | Update::FocusChanged(_)
@@ -302,4 +304,30 @@ impl Widget for Selector {
     fn make_trace_span(&self, id: WidgetId) -> Span {
         trace_span!("Selector", id = id.trace())
     }
+}
+
+// --- MARK: TESTS
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testing::TestHarness;
+    use crate::theme::test_property_set;
+
+    #[test]
+    fn with_selected_option() {
+        let options = vec!["Blue and black".into(), "White and gold".into()];
+        let selector = Selector::new(options).with_selected_option(1);
+        let mut harness = TestHarness::create_with_size(
+            test_property_set(),
+            NewWidget::new(selector),
+            (200_u32, 60_u32),
+        );
+
+        harness.edit_root_widget(|mut selector| {
+            let label = Selector::child_mut(&mut selector);
+            assert_eq!(&**label.widget.text(), "White and gold");
+        });
+    }
+
+    // TODO - Add holistic tests that exercise subwindow behavior.
 }

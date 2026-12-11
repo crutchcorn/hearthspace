@@ -8,14 +8,18 @@ use masonry::{
 use super::*;
 
 fn bounds(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, id: WidgetId) -> Rect {
-    ui.harness.access_node(id).unwrap().bounding_box().unwrap()
+    ui.harness
+        .access_node_by_id(id)
+        .unwrap()
+        .bounding_box()
+        .unwrap()
 }
 
 fn image(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>) -> WidgetId {
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Image
                     && node
                         .label()
@@ -29,13 +33,13 @@ fn image(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>) -> WidgetId {
 fn overview_header_map_and_footer_follow_the_panel_geometry() {
     let ui = Ui::new(state(0.85), panel_view, (352, 312));
     let title = named(&ui, "Overview");
-    let title_node = ui.harness.access_node(title).unwrap();
+    let title_node = ui.harness.access_node_by_id(title).unwrap();
     assert_eq!(title_node.role(), Role::Heading);
     assert_eq!(title_node.level(), Some(2));
     let title = bounds(&ui, title);
     assert_eq!((title.x0, title.y0, title.height()), (21.0, 21.0, 28.0));
     let status = named(&ui, "Current canvas zoom");
-    let status_node = ui.harness.access_node(status).unwrap();
+    let status_node = ui.harness.access_node_by_id(status).unwrap();
     assert_eq!(status_node.role(), Role::Status);
     assert_eq!(status_node.live(), Live::Polite);
     let percentage = bounds(&ui, status);
@@ -110,7 +114,7 @@ fn narrow_width_preserves_footer_targets_and_header_order() {
 fn live_dark_mode_and_accent_repaint_the_map_without_replacing_focused_control() {
     let mut ui = Ui::new(state(0.85), panel_view, (352, 312));
     let focused = ui.button("Zoom in");
-    ui.harness.focus_on(Some(focused));
+    ui.harness.focus_on_id(Some(focused));
     let target = bounds(&ui, focused);
     let map_id = image(&ui);
     let map = bounds(&ui, map_id);
@@ -145,7 +149,7 @@ fn live_dark_mode_and_accent_repaint_the_map_without_replacing_focused_control()
 fn map_keyboard_focus_ring_survives_the_composed_scroll_viewport() {
     let mut ui = Ui::new(state(1.0), panel_view, (352, 312));
     let map = image(&ui);
-    ui.harness.focus_on(Some(ui.button("Zoom out")));
+    ui.harness.focus_on_id(Some(ui.button("Zoom out")));
     let before = ui.harness.render();
     ui.harness.press_tab_key(true);
     ui.dispatch(&panel_view);

@@ -3,6 +3,8 @@ use crate::{
     state::{SettingsApp, SettingsCategory},
     test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{AriaCurrent, Role},
     core::{
@@ -31,7 +33,7 @@ where
 {
     ids(&ui.harness).into_iter().find(|id| {
         ui.harness
-            .access_node(*id)
+            .access_node_by_id(*id)
             .is_some_and(|node| node.role() == role)
     })
 }
@@ -75,7 +77,7 @@ where
         if let Some(id) = ui.harness.focused_widget_id()
             && ui
                 .harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .is_some_and(|node| node.role() == Role::Button)
         {
             return id;
@@ -92,11 +94,17 @@ fn exact_breakpoint_and_compact_overlay_geometry_keep_hidden_nodes_out_of_access
     let appearance = ui.button("Appearance");
     assert_eq!(bounds(&ui, appearance).x0, 12.0);
     assert_eq!(
-        ui.harness.access_node(appearance).unwrap().aria_current(),
+        ui.harness
+            .access_node_by_id(appearance)
+            .unwrap()
+            .aria_current(),
         Some(AriaCurrent::Page)
     );
     assert_eq!(
-        ui.harness.access_node(appearance).unwrap().is_selected(),
+        ui.harness
+            .access_node_by_id(appearance)
+            .unwrap()
+            .is_selected(),
         Some(true)
     );
     resize(&mut ui, (559, 490), &view);
@@ -104,16 +112,24 @@ fn exact_breakpoint_and_compact_overlay_geometry_keep_hidden_nodes_out_of_access
     assert_eq!(bounds(&ui, toggle).y0, 4.0);
     assert_eq!(bounds(&ui, toggle).height(), 40.0);
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().data().is_expanded(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .data()
+            .is_expanded(),
         Some(false)
     );
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().controls().count(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .controls()
+            .count(),
         0
     );
-    assert!(ui.harness.access_node(appearance).is_none());
+    assert!(ui.harness.access_node_by_id(appearance).is_none());
     assert!(role(&ui, Role::Navigation).is_none());
-    ui.harness.focus_on(Some(toggle));
+    ui.harness.focus_on_id(Some(toggle));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     let navigation = role(&ui, Role::Navigation).unwrap();
@@ -122,14 +138,14 @@ fn exact_breakpoint_and_compact_overlay_geometry_keep_hidden_nodes_out_of_access
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
     let controlled: Vec<_> = ui
         .harness
-        .access_node(toggle)
+        .access_node_by_id(toggle)
         .unwrap()
         .controls()
         .map(|node| node.id())
         .collect();
     assert_eq!(
         controlled,
-        vec![ui.harness.access_node(navigation).unwrap().id()]
+        vec![ui.harness.access_node_by_id(navigation).unwrap().id()]
     );
     resize(&mut ui, (400, 420), &view);
     assert_eq!(bounds(&ui, navigation), Rect::new(0.0, 49.0, 400.0, 376.0));
@@ -139,7 +155,11 @@ fn exact_breakpoint_and_compact_overlay_geometry_keep_hidden_nodes_out_of_access
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
     assert!(role(&ui, Role::Navigation).is_none());
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().controls().count(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .controls()
+            .count(),
         0
     );
 }
@@ -149,7 +169,7 @@ fn keyboard_category_order_and_boundaries_remain_native_without_a_focus_trap() {
     let (_dir, state) = state();
     let mut ui = Ui::new(state, view, (480, 490));
     let toggle = ui.button("Settings categories");
-    ui.harness.focus_on(Some(toggle));
+    ui.harness.focus_on_id(Some(toggle));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     for name in [
@@ -174,16 +194,16 @@ fn keyboard_category_order_and_boundaries_remain_native_without_a_focus_trap() {
         "Tab exits navigation into the page"
     );
     assert_eq!(next_button(&mut ui, true), ui.button("System"));
-    ui.harness.focus_on(Some(ui.button("Appearance")));
+    ui.harness.focus_on_id(Some(ui.button("Appearance")));
     assert_eq!(next_button(&mut ui, true), toggle);
     ui.harness
-        .focus_on(Some(button_starting_with(&ui, "Olive")));
+        .focus_on_id(Some(button_starting_with(&ui, "Olive")));
     assert_eq!(
         next_button(&mut ui, false),
         toggle,
         "last page control cycles to opener"
     );
-    ui.harness.focus_on(Some(ui.button("Background")));
+    ui.harness.focus_on_id(Some(ui.button("Background")));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     assert_eq!(ui.state.selected_category, SettingsCategory::Background);
@@ -198,7 +218,7 @@ fn compact_padding_and_row_gaps_shield_the_page_but_outside_clicks_do_not_dismis
     let mut ui = Ui::new(state, view, (480, 490));
     let dark = bounds(&ui, button_starting_with(&ui, "Dark"));
     ui.harness
-        .mouse_click_on(ui.button("Settings categories"), None);
+        .mouse_click_on_id(ui.button("Settings categories"), None);
     ui.dispatch(&view);
     let original = ui.state.settings.appearance;
     let status = ui.state.status.clone();
@@ -225,7 +245,7 @@ fn compact_padding_and_row_gaps_shield_the_page_but_outside_clicks_do_not_dismis
         "Escape still closes after a blank gap click"
     );
     ui.harness
-        .mouse_click_on(ui.button("Settings categories"), None);
+        .mouse_click_on_id(ui.button("Settings categories"), None);
     ui.dispatch(&view);
     click(&mut ui, 4.0, 70.0);
     ui.dispatch(&view);
@@ -254,7 +274,7 @@ fn resizing_preserves_gesture_draft_widget_ids_and_focused_page_control() {
     let mut ui = Ui::new(state, view, (680, 490));
     let editor = role(&ui, Role::EditableComboBox).unwrap();
     let pad = role(&ui, Role::Canvas).unwrap();
-    ui.harness.focus_on(Some(editor));
+    ui.harness.focus_on_id(Some(editor));
     for size in [(400, 420), (680, 490), (559, 490), (560, 490)] {
         resize(&mut ui, size, &view);
         assert_eq!(role(&ui, Role::EditableComboBox), Some(editor));
@@ -272,7 +292,7 @@ fn resizing_restores_hidden_navigation_focus_and_retains_open_state() {
     let (_dir, mut state) = state();
     state.selected_category = SettingsCategory::System;
     let mut ui = Ui::new(state, view, (680, 490));
-    ui.harness.focus_on(Some(ui.button("System")));
+    ui.harness.focus_on_id(Some(ui.button("System")));
     resize(&mut ui, (400, 420), &view);
     let toggle = ui.button("Settings categories");
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
@@ -282,7 +302,7 @@ fn resizing_restores_hidden_navigation_focus_and_retains_open_state() {
     resize(&mut ui, (680, 490), &view);
     let focused = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(focused).unwrap().role(),
+        ui.harness.access_node_by_id(focused).unwrap().role(),
         Role::Button
     );
     assert_eq!(
@@ -359,7 +379,7 @@ fn short_overlay_scrolls_without_selecting_a_category_during_touch_drag() {
         "touch must scroll the retained navigation list"
     );
     assert!(after.y1 <= 220.0, "the last category must remain reachable");
-    ui.harness.mouse_click_on(ui.button("System"), None);
+    ui.harness.mouse_click_on_id(ui.button("System"), None);
     ui.dispatch(&view);
     assert_eq!(ui.state.selected_category, SettingsCategory::System);
     assert_eq!(

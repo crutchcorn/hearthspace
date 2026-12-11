@@ -22,7 +22,7 @@ pub(super) async fn resolve_numeric_roles(
         let event = match event {
             Event::Start(start) => {
                 let start = resolve_start(connection, start).await?;
-                tags.push(String::from_utf8_lossy(start.name().as_ref()).into_owned());
+                tags.push(start.name().as_ref().to_owned());
                 Event::Start(start)
             }
             Event::Empty(start) => Event::Empty(resolve_start(connection, start).await?),
@@ -46,7 +46,7 @@ async fn resolve_start(
     start: BytesStart<'_>,
 ) -> Result<BytesStart<'static>> {
     let start = deduplicate_attributes(start)?;
-    if start.name().as_ref() != b"Unknown" {
+    if start.name().as_ref() != "Unknown" {
         return Ok(start.into_owned());
     }
     let reference = start
@@ -90,9 +90,9 @@ fn deduplicate_attributes(start: BytesStart<'_>) -> Result<BytesStart<'static>> 
     for attribute in start.attributes().with_checks(false) {
         let attribute =
             attribute.map_err(|error| Error::atspi_with("accessibility attributes", error))?;
-        if attribute.key.as_ref() == b"_ref" {
+        if attribute.key.as_ref() == "_ref" {
             reference = Some(attribute);
-        } else if seen.insert(attribute.key.as_ref().to_vec()) {
+        } else if seen.insert(attribute.key.as_ref().to_owned()) {
             result.push_attribute(attribute);
         }
     }
@@ -108,7 +108,7 @@ fn rename_role(start: BytesStart<'_>, role: &str) -> Result<BytesStart<'static>>
     for attribute in start.attributes() {
         let attribute =
             attribute.map_err(|error| Error::atspi_with("accessibility attributes", error))?;
-        if attribute.key.as_ref() != b"role" {
+        if attribute.key.as_ref() != "role" {
             result.push_attribute(attribute);
         }
     }

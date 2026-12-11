@@ -1,6 +1,8 @@
 use super::*;
 use crate::ui::test_support::{Ui, ids};
 use hearthspace_ui_components as components;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     core::{
         TextEvent,
@@ -37,10 +39,12 @@ fn state() -> ShellState {
 #[test]
 fn notification_and_canvas_controls_open_their_own_panels() {
     let mut ui = Ui::new(state(), notifications, (110, 54));
-    ui.harness.mouse_click_on(ui.button("Notifications"), None);
+    ui.harness
+        .mouse_click_on_id(ui.button("Notifications"), None);
     ui.dispatch(&notifications);
     assert!(ui.state.outputs[0].show_notifications);
-    ui.harness.mouse_click_on(ui.button("Notifications"), None);
+    ui.harness
+        .mouse_click_on_id(ui.button("Notifications"), None);
     ui.dispatch(&notifications);
     assert!(!ui.state.outputs[0].show_notifications);
 
@@ -53,7 +57,7 @@ fn notification_and_canvas_controls_open_their_own_panels() {
     ] {
         let bounds = ui
             .harness
-            .access_node(ui.button(name))
+            .access_node_by_id(ui.button(name))
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -62,7 +66,7 @@ fn notification_and_canvas_controls_open_their_own_panels() {
             "{name}: {bounds:?}"
         );
     }
-    ui.harness.mouse_click_on(ui.button("Canvas map"), None);
+    ui.harness.mouse_click_on_id(ui.button("Canvas map"), None);
     ui.dispatch(&canvas);
     assert!(ui.state.outputs[0].show_map);
 }
@@ -72,8 +76,8 @@ fn apps_list_has_visible_keyboard_focus_and_opens_with_enter() {
     let mut ui = Ui::new(state(), apps, (54, 54));
     let button = ui.button("Apps List");
     let unfocused = ui.harness.render();
-    let before = ui.harness.access_node(button).unwrap().bounding_box();
-    ui.harness.focus_on(Some(button));
+    let before = ui.harness.access_node_by_id(button).unwrap().bounding_box();
+    ui.harness.focus_on_id(Some(button));
     assert_ne!(
         unfocused,
         ui.harness.render(),
@@ -88,7 +92,7 @@ fn apps_list_has_visible_keyboard_focus_and_opens_with_enter() {
     );
     assert_eq!(
         before,
-        ui.harness.access_node(button).unwrap().bounding_box(),
+        ui.harness.access_node_by_id(button).unwrap().bounding_box(),
         "focus must not move controls"
     );
     ui.harness
@@ -139,7 +143,7 @@ fn translucent_corners_keep_idle_buttons_clear_and_focus_contrasting() {
         }));
         for name in names {
             let button = ui.button(name);
-            let before = ui.harness.access_node(button).unwrap().bounding_box();
+            let before = ui.harness.access_node_by_id(button).unwrap().bounding_box();
             assert_eq!(
                 *ui.harness
                     .get_widget_with_id(button)
@@ -151,7 +155,7 @@ fn translucent_corners_keep_idle_buttons_clear_and_focus_contrasting() {
                 }),
                 "{name} must preserve its idle or selected translucent surface"
             );
-            ui.harness.focus_on(Some(button));
+            ui.harness.focus_on_id(Some(button));
             assert_eq!(
                 ui.harness
                     .get_widget_with_id(button)
@@ -162,7 +166,7 @@ fn translucent_corners_keep_idle_buttons_clear_and_focus_contrasting() {
             );
             assert_eq!(
                 before,
-                ui.harness.access_node(button).unwrap().bounding_box(),
+                ui.harness.access_node_by_id(button).unwrap().bounding_box(),
                 "{name} must not move on focus"
             );
             ui.harness
@@ -220,7 +224,7 @@ fn translucent_corners_keep_idle_buttons_clear_and_focus_contrasting() {
         (300, 200),
     );
     let close = popup.button("Close notifications");
-    popup.harness.focus_on(Some(close));
+    popup.harness.focus_on_id(Some(close));
     assert_eq!(
         popup
             .harness
@@ -257,7 +261,7 @@ fn narrow_system_corner_keeps_tray_battery_and_controls_reachable() {
         let button = ui.button(name);
         let bounds = ui
             .harness
-            .access_node(button)
+            .access_node_by_id(button)
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -265,7 +269,7 @@ fn narrow_system_corner_keeps_tray_battery_and_controls_reachable() {
             bounds.x0 >= 0.0 && bounds.x1 <= 236.0 && bounds.y1 <= 54.0,
             "{name}: {bounds:?}"
         );
-        ui.harness.mouse_click_on(
+        ui.harness.mouse_click_on_id(
             button,
             if name == "App 1" {
                 Some(masonry::core::PointerButton::Secondary)
@@ -290,7 +294,7 @@ fn corner_controls_remain_centered_when_the_surface_has_extra_width() {
     let ui = Ui::new(state(), notifications, (128, 54));
     let bounds = ui
         .harness
-        .access_node(ui.button("Notifications"))
+        .access_node_by_id(ui.button("Notifications"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -299,13 +303,13 @@ fn corner_controls_remain_centered_when_the_surface_has_extra_width() {
     let ui = Ui::new(state(), canvas, (204, 54));
     let left = ui
         .harness
-        .access_node(ui.button("Select desktop items"))
+        .access_node_by_id(ui.button("Select desktop items"))
         .unwrap()
         .bounding_box()
         .unwrap();
     let right = ui
         .harness
-        .access_node(ui.button("Canvas map"))
+        .access_node_by_id(ui.button("Canvas map"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -351,7 +355,7 @@ fn hover_feedback_preserves_system_width_and_tray_button_identity() {
         ));
     ui.dispatch(&system);
     let button = ui.button("App 1");
-    let bounds = ui.harness.access_node(button).unwrap().bounding_box();
+    let bounds = ui.harness.access_node_by_id(button).unwrap().bounding_box();
     ui.state.tray.hovered = Some((
         ui.state.tray.snapshot.items[0].key.clone(),
         "Synchronization status with a very long application description\nA second detail line"
@@ -366,7 +370,7 @@ fn hover_feedback_preserves_system_width_and_tray_button_identity() {
     );
     assert_eq!(ui.button("App 1"), button);
     assert_eq!(
-        ui.harness.access_node(button).unwrap().bounding_box(),
+        ui.harness.access_node_by_id(button).unwrap().bounding_box(),
         bounds
     );
     ui.state.clock = "A permanently longer clock presentation after a preference change".into();
@@ -401,14 +405,14 @@ fn multiline_tray_tooltip_does_not_move_or_remove_a_pointer_activation_target() 
     let button = ui.button("App 1");
     let bounds = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
-    ui.harness.mouse_move_to(button);
+    ui.harness.mouse_move_to_id(button);
     ui.dispatch(&system);
     assert_eq!(ui.button("App 1"), button);
-    let node = ui.harness.access_node(button).unwrap();
+    let node = ui.harness.access_node_by_id(button).unwrap();
     assert_eq!(node.bounding_box(), Some(bounds));
     assert_eq!(node.description().as_deref(), Some(description.as_str()));
     assert_eq!(system_width(&ui.state, &ui.state.outputs[0]), width);

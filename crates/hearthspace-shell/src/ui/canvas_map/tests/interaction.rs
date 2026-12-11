@@ -72,9 +72,9 @@ fn reset_sends_only_output_zoom_to_and_live_status_disables_it_at_100_percent() 
         let reset = ui.button(RESET);
         let zoom = named(&ui, "Current canvas zoom");
         assert!(has_text(&ui, "85%"));
-        assert!(!ui.harness.access_node(reset).unwrap().is_disabled());
+        assert!(!ui.harness.access_node_by_id(reset).unwrap().is_disabled());
         let before = ui.state.canvas.as_ref().unwrap().clone();
-        ui.harness.mouse_click_on(reset, None);
+        ui.harness.mouse_click_on_id(reset, None);
         ui.dispatch(&panel_view);
         assert!(ui.state.canvas_error.is_none());
         assert!(ui.state.outputs[0].show_map);
@@ -87,8 +87,8 @@ fn reset_sends_only_output_zoom_to_and_live_status_disables_it_at_100_percent() 
         assert_eq!(named(&ui, "Current canvas zoom"), zoom);
         assert!(has_text(&ui, "100%"));
         assert!(!has_text(&ui, "85%"));
-        assert!(ui.harness.access_node(reset).unwrap().is_disabled());
-        ui.harness.mouse_click_on(reset, None);
+        assert!(ui.harness.access_node_by_id(reset).unwrap().is_disabled());
+        ui.harness.mouse_click_on_id(reset, None);
         ui.activate(reset);
         ui.dispatch(&panel_view);
         assert!(ui.state.canvas_error.is_none());
@@ -108,8 +108,8 @@ fn reset_at_100_percent_or_without_snapshot_cannot_send_a_command() {
             ui.state.canvas = snapshot;
             ui.rebuild(&panel_view);
             ui.dispatch(&panel_view);
-            assert!(ui.harness.access_node(reset).unwrap().is_disabled());
-            ui.harness.mouse_click_on(reset, None);
+            assert!(ui.harness.access_node_by_id(reset).unwrap().is_disabled());
+            ui.harness.mouse_click_on_id(reset, None);
             ui.activate(reset);
             ui.dispatch(&panel_view);
             assert!(ui.state.canvas_error.is_none());
@@ -119,7 +119,7 @@ fn reset_at_100_percent_or_without_snapshot_cannot_send_a_command() {
         for name in ["Zoom out", "Zoom in"] {
             assert!(
                 !ui.harness
-                    .access_node(ui.button(name))
+                    .access_node_by_id(ui.button(name))
                     .unwrap()
                     .is_disabled()
             );
@@ -134,7 +134,7 @@ fn keyboard_visits_reset_out_in_and_each_complete_key_sequence_sends_once() {
         let mut state = state(0.75);
         state.command_socket = socket;
         let mut ui = Ui::new(state, panel_view, (352, 312));
-        ui.harness.focus_on(Some(ui.button(RESET)));
+        ui.harness.focus_on_id(Some(ui.button(RESET)));
         key(&mut ui, Key::Named(NamedKey::Enter), &panel_view);
         ui.harness.press_tab_key(false);
         assert_eq!(ui.harness.focused_widget_id(), Some(ui.button("Zoom out")));
@@ -147,7 +147,7 @@ fn keyboard_visits_reset_out_in_and_each_complete_key_sequence_sends_once() {
         ui.state.canvas = Some(snapshot(1.0));
         ui.rebuild(&panel_view);
         ui.dispatch(&panel_view);
-        ui.harness.focus_on(Some(ui.button("Zoom in")));
+        ui.harness.focus_on_id(Some(ui.button("Zoom in")));
         ui.harness.press_tab_key(true);
         assert_eq!(ui.harness.focused_widget_id(), Some(ui.button("Zoom out")));
         ui.harness.press_tab_key(true);
@@ -177,7 +177,7 @@ fn absent_snapshot_retains_working_zoom_directions_and_no_close_button() {
             assert!(ui.state.outputs[0].show_map);
         }
         assert!(!ids(&ui.harness).into_iter().any(|id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.role() == Role::Button && node.label().as_deref() == Some("Close canvas map")
             })
         }));
@@ -244,7 +244,7 @@ fn map_without_an_output_cannot_issue_global_zoom_commands() {
         let mut ui = Ui::new(state, panel_view, (352, 312));
         for name in [RESET, "Zoom out", "Zoom in"] {
             let button = ui.button(name);
-            assert!(ui.harness.access_node(button).unwrap().is_disabled());
+            assert!(ui.harness.access_node_by_id(button).unwrap().is_disabled());
             ui.activate(button);
             ui.dispatch(&panel_view);
         }

@@ -12,7 +12,10 @@ fn menu_enabled_changes_update_text_color_and_disabled_accessibility() {
         ui.rebuild(&panel);
         ui.dispatch(&panel);
         let row = name(&ui, "First");
-        assert_eq!(ui.harness.access_node(row).unwrap().is_disabled(), !enabled);
+        assert_eq!(
+            ui.harness.access_node_by_id(row).unwrap().is_disabled(),
+            !enabled
+        );
         let text = ui.harness.get_widget_with_id(row).children()[0].id();
         let color = ui
             .harness

@@ -1,4 +1,6 @@
 use super::widget::TouchScroll;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use masonry::{
     core::{Widget, WindowEvent},
     imaging::{
@@ -40,7 +42,7 @@ fn fitting_content_reveal_then_resize_keeps_scrollbar_paint_finite() {
 
     // Tray selection requests a reveal even when its popup content fits exactly.
     // Keep the real accessibility-to-Portal path, including RequestPanToChild.
-    harness.scroll_into_view(content_id);
+    harness.scroll_into_view_by_id(content_id);
     assert_eq!(validate_frame(&mut harness), Ok(()));
 
     // A smaller configured popup exposes the same scrollbar after that reveal.

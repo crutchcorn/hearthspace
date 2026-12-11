@@ -4,6 +4,8 @@ use crate::{
     ui::test_support::{Ui, ids},
 };
 use hearthspace_ui_components as components;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Action as AccessAction, ActionData, ActionRequest, Role, TreeId},
     core::{
@@ -22,7 +24,7 @@ fn slider(ui: &Ui<impl WidgetView<ShellState, Widget = masonry::widgets::SizedBo
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Slider && node.label().as_deref() == Some("Brightness")
             })
         })
@@ -34,7 +36,7 @@ fn text(ui: &Ui<impl WidgetView<ShellState, Widget = masonry::widgets::SizedBox>
         .into_iter()
         .filter_map(|id| {
             ui.harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .and_then(|node| node.label().or_else(|| node.value()))
         })
         .collect()
@@ -54,14 +56,14 @@ fn brightness_dropdown_routes_keyboard_and_accessibility_to_the_existing_backlig
     let brightness = slider(&ui);
     assert_eq!(
         ui.harness
-            .access_node(brightness)
+            .access_node_by_id(brightness)
             .unwrap()
             .min_numeric_value(),
         Some(1.0)
     );
     assert_eq!(
         ui.harness
-            .access_node(brightness)
+            .access_node_by_id(brightness)
             .unwrap()
             .max_numeric_value(),
         Some(100.0)
@@ -73,7 +75,7 @@ fn brightness_dropdown_routes_keyboard_and_accessibility_to_the_existing_backlig
             .any(|text| text.contains("Adjust the display")
                 || text.contains("Brightness and sound controls"))
     );
-    ui.harness.focus_on(Some(brightness));
+    ui.harness.focus_on_id(Some(brightness));
     assert_eq!(
         ui.harness
             .get_widget_with_id(brightness)
@@ -121,7 +123,12 @@ fn missing_backlight_and_native_capability_errors_are_visible_and_cannot_queue_c
     state.controls.sender = Some(sender);
     let mut ui = Ui::new(state, view, (280, 240));
     let brightness = slider(&ui);
-    assert!(ui.harness.access_node(brightness).unwrap().is_disabled());
+    assert!(
+        ui.harness
+            .access_node_by_id(brightness)
+            .unwrap()
+            .is_disabled()
+    );
     assert!(text(&ui).contains(&"This display has no adjustable backlight.".into()));
     assert!(!text(&ui).contains(&"0%".into()));
     ui.harness.process_access_event(ActionRequest {
@@ -137,14 +144,24 @@ fn missing_backlight_and_native_capability_errors_are_visible_and_cannot_queue_c
     ui.rebuild(&view);
     ui.dispatch(&view);
     assert!(text(&ui).contains(&reason.into()));
-    assert!(ui.harness.access_node(slider(&ui)).unwrap().is_disabled());
+    assert!(
+        ui.harness
+            .access_node_by_id(slider(&ui))
+            .unwrap()
+            .is_disabled()
+    );
     ui.state.controls.snapshot.brightness = Ok(Some(BrightnessStatus {
         percentage: 37,
         device: "panel".into(),
     }));
     ui.rebuild(&view);
     ui.dispatch(&view);
-    assert!(!ui.harness.access_node(slider(&ui)).unwrap().is_disabled());
+    assert!(
+        !ui.harness
+            .access_node_by_id(slider(&ui))
+            .unwrap()
+            .is_disabled()
+    );
     assert!(text(&ui).contains(&"37%".into()));
     assert!(!text(&ui).contains(&reason.into()));
 }

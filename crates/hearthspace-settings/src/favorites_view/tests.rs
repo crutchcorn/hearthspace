@@ -3,6 +3,8 @@ use crate::{
     state::{SettingsApp, SettingsCategory},
 };
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{WidgetId, pointer::PointerButton},
@@ -53,7 +55,7 @@ where
     support::ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.label().or_else(|| node.value()).as_deref() == Some(name)
                     && node.role() == role
             })
@@ -98,7 +100,7 @@ fn accessible_add_gesture_draw_and_save_updates_the_real_store_only_after_save()
     let path = dir.path().join("favorites.json");
     assert!(!path.exists());
     let save = ui.button("Save shortcut");
-    assert!(ui.harness.access_node(save).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(save).unwrap().is_disabled());
     let initial_pad = bounds(&ui, named(&ui, "Gesture drawing area", Role::Canvas));
     draw(&mut ui, &[[30.0, 40.0], [90.0, 130.0], [150.0, 40.0]]);
     ui.dispatch(&view);
@@ -108,7 +110,7 @@ fn accessible_add_gesture_draw_and_save_updates_the_real_store_only_after_save()
         initial_pad
     );
     let save = ui.button("Save shortcut");
-    assert!(!ui.harness.access_node(save).unwrap().is_disabled());
+    assert!(!ui.harness.access_node_by_id(save).unwrap().is_disabled());
     ui.activate(save);
     ui.dispatch(&view);
     assert!(ui.state.favorites.recording.is_none());
@@ -223,7 +225,7 @@ fn long_app_names_keep_list_actions_and_editor_controls_inside_narrow_content() 
     assert!(ui.state.favorites.recording.as_ref().unwrap().valid);
     assert!(
         !ui.harness
-            .access_node(ui.button("Save shortcut"))
+            .access_node_by_id(ui.button("Save shortcut"))
             .unwrap()
             .is_disabled()
     );
@@ -262,7 +264,7 @@ fn recording_preview_can_be_redrawn_retried_and_cancelled() {
     );
     assert!(
         ui.harness
-            .access_node(ui.button("Save shortcut"))
+            .access_node_by_id(ui.button("Save shortcut"))
             .unwrap()
             .is_disabled()
     );
@@ -302,7 +304,7 @@ fn gestures_category_has_only_gesture_controls_and_hides_legacy_empty_entries() 
     ui.button("Add gesture");
     let mut labels = Vec::new();
     for id in support::ids(&ui.harness) {
-        if let Some(node) = ui.harness.access_node(id) {
+        if let Some(node) = ui.harness.access_node_by_id(id) {
             labels.extend(node.label());
             labels.extend(node.value());
         }

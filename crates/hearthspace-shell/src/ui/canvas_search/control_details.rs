@@ -3,6 +3,8 @@ use crate::ui::{desktop, dock, state::ShellState};
 use hearthspace_desktop::app_catalog::DesktopApp;
 use hearthspace_ipc::command::CanvasTool;
 use hearthspace_ui_components::icons::{Icon, icon};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{
     AnyWidgetView, WidgetView,
     masonry::{layout::AsUnit, properties::LineBreaking},
@@ -159,10 +161,10 @@ mod tests {
             },
             (240, 72),
         );
-        assert!(ui.harness.access_node(ui.button("Apps")).is_some());
+        assert!(ui.harness.access_node_by_id(ui.button("Apps")).is_some());
         let mut icons: Vec<_> = crate::ui::test_support::ids(&ui.harness)
             .into_iter()
-            .filter_map(|id| ui.harness.access_node(id))
+            .filter_map(|id| ui.harness.access_node_by_id(id))
             .filter(|node| node.role() == masonry::accesskit::Role::Image)
             .filter_map(|node| node.bounding_box())
             .filter(|bounds| bounds.width() == 18.0)

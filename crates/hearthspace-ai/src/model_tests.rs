@@ -48,7 +48,10 @@ fn install_imports_exact_download_and_warms_native_decision_model() {
     manager.install(DevicePreference::Cpu, |_| {}).unwrap();
     server.join().unwrap();
     let requests = requests.lock().unwrap();
-    assert!(requests[1].0.starts_with("POST /api/blobs/sha256:"));
+    assert_eq!(
+        requests[1].0,
+        "POST /api/blobs/sha256:b5dac09b8987a933ea5ce1012484937c4f12ecfa91ed62c8b89177cac8f1e1a6 HTTP/1.1"
+    );
     assert_eq!(requests[1].1, b"test gguf contents");
     let create: Value = serde_json::from_slice(&requests[2].1).unwrap();
     assert!(create["files"].get(MODEL_FILE).is_some());

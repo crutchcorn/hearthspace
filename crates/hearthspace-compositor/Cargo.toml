@@ -2,13 +2,13 @@
 name = "hearthspace-compositor"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.99.0"
+rust-version = "1.100.0"
 license = "Apache-2.0"
 default-run = "hearthspace-compositor"
 
 [features]
 default = ["winit", "xwayland"]
-e2e = ["dep:waydriver", "dep:waydriver-hearthspace"]
+e2e = ["dep:waydriver"]
 test-apps = ["dep:gtk"]
 udev = [
     "smithay/backend_drm",
@@ -39,7 +39,8 @@ path = "src/bin/hearthspace-window-test.rs"
 required-features = ["test-apps"]
 
 [dependencies]
-sha2 = "0.10"
+hex = "0.4.3"
+sha2 = "0.11.3"
 drm-ffi = { version = "0.9.1", optional = true }
 hearthspace-desktop = { path = "../hearthspace-desktop" }
 async-io = "2.6.0"
@@ -52,25 +53,19 @@ hearthspace-common = { path = "../hearthspace-common" }
 hearthspace-ipc = { path = "../hearthspace-ipc" }
 hearthspace-shell = { path = "../hearthspace-shell" }
 hearthspace-ui-components = { path = "../ui-components" }
-# Xilem (app shell) and Masonry (compositor-side imaging) are pulled from
-# upstream git because the latest published crates are still behind the APIs we
-# use, including `WindowOptionsExtLinux::with_name`.
-masonry = { git = "https://github.com/linebender/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88", features = ["testing"] }
-xilem = { git = "https://github.com/linebender/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88" }
-# naga 28 (pulled in transitively via wgpu/vello) only compiles its WGSL
-# error-emit path when the `termcolor` feature is enabled, but the crates that
-# depend on it (wgpu-core, vello_shaders) enable `wgsl-in` without it. We add a
-# direct dependency purely to union `termcolor` into the shared naga build.
-naga = { version = "28.0.0", default-features = false, features = ["termcolor"] }
+# Keep the app UI and compositor imaging on the same Xilem/Masonry 0.5.0 tag.
+# Local repairs and upstream provenance are recorded in patches/README.md.
+masonry = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774", features = ["testing"] }
+xilem = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774" }
 # Parley's fontique discovers system fonts via fontconfig. Enabling its
 # `fontconfig-dlopen` code path makes it load libfontconfig at runtime instead
 # of link-time, which avoids needing fontconfig dev headers at build time.
-fontique = { version = "0.8.0", features = ["fontconfig-dlopen"] }
+fontique = { version = "0.12.0", features = ["fontconfig-dlopen"] }
 # Decode JPEG wallpapers and name the pixel type used by Masonry's CPU harness.
 image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
 png = "0.18.1"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 rustix = { version = "1.1.6", features = ["process", "fs"] }
 smithay = { git = "https://github.com/Smithay/smithay", rev = "5c2ba4132556a08abc70ae1771d275ec2cfc031f", default-features = false, features = ["desktop", "renderer_gl", "wayland_frontend"] }
 tiny-skia = "0.12.0"
@@ -80,23 +75,26 @@ wayland-protocols = { version = "0.32.13", features = ["server"] }
 wayland-scanner = "0.31.11"
 wayland-server = "0.31.14"
 waydriver = { version = "0.3.10", optional = true }
-waydriver-hearthspace = { path = "../waydriver-hearthspace", optional = true }
-xcursor = "0.3.11"
+xcursor = "0.3.12"
 
 [dev-dependencies]
+waydriver-hearthspace = { path = "../waydriver-hearthspace" }
+# Match Xilem 0.5's renderer in the real window-lifecycle fixture.
+imaging_vello = "=0.0.3"
+hearthspace-ui-components = { path = "../ui-components", features = ["test-support"] }
 # X protocol fixtures use Smithay's re-export; no direct XWM is compiled.
 smithay = { git = "https://github.com/Smithay/smithay", rev = "5c2ba4132556a08abc70ae1771d275ec2cfc031f", default-features = false, features = ["x11rb_event_source"] }
 x11rb = "=0.13.2"
 # Exercise the shell runtime's real window lifecycle against the headless server.
-masonry_winit = { git = "https://github.com/linebender/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88" }
+masonry_winit = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774" }
 wayland-client = "0.31.15"
 wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
 wayland-protocols = { version = "0.32.13", features = ["client"] }
 proptest = "1.12.0"
-rstest = "0.27.0"
+rstest = "0.29.1"
 tempfile = "3.27.0"
-tokio = { version = "1.53.3", features = ["macros", "process", "rt-multi-thread", "time"] }
+tokio = { version = "1.54.1", features = ["macros", "process", "rt-multi-thread", "time"] }
 tokio-util = "0.7.20"
 
 [[test]]
@@ -109,16 +107,10 @@ name = "waydriver_hearthspace"
 path = "tests/waydriver_hearthspace.rs"
 required-features = ["e2e"]
 
-# Workaround for an upstream incompatibility pulled in via Xilem/Masonry:
-# `vello_shaders` 0.8's build script depends on `naga` 28 with the `wgsl-in`
-# feature but without `termcolor`, yet naga 28's WGSL error-emit path only
-# compiles when `termcolor` is enabled. Declaring naga in our own build graph
-# with `termcolor` makes Cargo unify that feature in, so the vello shader build
-# script compiles. `build.rs` also prepares the native libxcvt bindings.
+# Native libxcvt bindings.
 [build-dependencies]
-bindgen = { version = "=0.69.5", default-features = false, features = ["runtime"] }
-pkg-config = "0.3"
-naga = { version = "28.0.0", default-features = false, features = ["wgsl-in", "termcolor"] }
+bindgen = { version = "=0.73.2", default-features = false, features = ["runtime"] }
+pkg-config = "0.3.34"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

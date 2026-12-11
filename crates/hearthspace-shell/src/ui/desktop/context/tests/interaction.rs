@@ -12,7 +12,7 @@ fn loading_child_has_keyboard_back_and_cancellation_survives_reenabled_hover() {
     let (state, mut requests) = state(true, 600);
     let mut ui = Ui::new(state, panel, (340, 320));
     let trigger = named(&ui, "Open With…", Role::MenuItem);
-    ui.harness.mouse_move_to(trigger);
+    ui.harness.mouse_move_to_id(trigger);
     ui.dispatch(&panel);
     assert!(ui.state.desktop.menu.busy);
     assert!(ui.state.desktop.menu.submenu.is_some());
@@ -35,7 +35,7 @@ fn loading_child_has_keyboard_back_and_cancellation_survives_reenabled_hover() {
     ui.state = submenu.state;
     ui.rebuild(&panel);
     ui.dispatch(&panel);
-    ui.harness.mouse_move_to(trigger);
+    ui.harness.mouse_move_to_id(trigger);
     ui.dispatch(&panel);
     finished(&mut ui.state, 8, Ok(apps()));
     ui.rebuild(&panel);
@@ -63,7 +63,7 @@ fn returning_from_child_after_leaving_trigger_allows_the_next_hover() {
     let (state, mut requests) = state(true, 600);
     let mut ui = Ui::new(state, panel, (340, 320));
     let trigger = named(&ui, "Open With…", Role::MenuItem);
-    ui.harness.mouse_move_to(trigger);
+    ui.harness.mouse_move_to_id(trigger);
     ui.dispatch(&panel);
     requests.try_recv().unwrap();
     finished(&mut ui.state, 8, Ok(apps()));
@@ -76,7 +76,7 @@ fn returning_from_child_after_leaving_trigger_allows_the_next_hover() {
     ui.dispatch(&panel);
     assert!(ui.state.desktop.menu.submenu.is_none());
     requests.try_recv().unwrap();
-    ui.harness.mouse_move_to(trigger);
+    ui.harness.mouse_move_to_id(trigger);
     ui.dispatch(&panel);
     assert!(ui.state.desktop.menu.submenu.is_some());
     assert!(matches!(

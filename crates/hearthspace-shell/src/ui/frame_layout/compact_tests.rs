@@ -41,7 +41,7 @@ fn compact_running_apps_page_inside_remaining_bar_width_and_keep_launcher_reacha
     });
     let mut ui = Ui::new(state, apps, (140, 44));
     for id in ids(&ui.harness) {
-        if let Some(node) = ui.harness.access_node(id)
+        if let Some(node) = ui.harness.access_node_by_id(id)
             && node.role() == Role::Button
         {
             let bounds = node.bounding_box().unwrap();

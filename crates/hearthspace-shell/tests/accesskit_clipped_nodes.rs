@@ -5,12 +5,12 @@ use std::{
 };
 
 use accesskit_atspi_common::{
-    Adapter, AdapterCallback, AppContext, Event, InterfaceSet, NodeId, NodeIdOrRoot, ObjectEvent,
-    WindowBounds,
+    Adapter, AdapterCallback, AppContext, Event, FullNodeId as NodeId, InterfaceSet, NodeIdOrRoot,
+    ObjectEvent, WindowBounds,
 };
 use masonry::accesskit::{
-    Action, ActionHandler, ActionRequest, Affine, Node, NodeId as LocalId, Rect, Role, Tree,
-    TreeId, TreeUpdate,
+    Action, ActionHandler, ActionRequest, Affine, Node, NodeId as LocalId, Rect, Role, TreeId,
+    TreeInfo, TreeUpdate,
 };
 
 #[derive(Default)]
@@ -151,7 +151,7 @@ fn initial_tree() -> TreeUpdate {
     }
     TreeUpdate {
         tree_id: TreeId::ROOT,
-        tree: Some(Tree::new(LocalId(0))),
+        tree: Some(TreeInfo::new(LocalId(0))),
         nodes,
         focus: LocalId(0),
     }

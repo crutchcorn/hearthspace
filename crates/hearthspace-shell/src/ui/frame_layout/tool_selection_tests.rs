@@ -4,6 +4,8 @@ use crate::ui::{
     quick_panel::Kind,
     test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::accesskit::{Live, Role, Toggled};
 use std::{
     io::{BufRead, BufReader, Write},
@@ -44,7 +46,7 @@ fn feedback<V: WidgetView<ShellState, Widget: Sized>>(ui: &Ui<V>) {
         .into_iter()
         .find_map(|id| {
             ui.harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .filter(|node| node.role() == Role::Status)
         })
         .expect("the chooser must expose its failure as status feedback");
@@ -58,7 +60,7 @@ fn feedback<V: WidgetView<ShellState, Widget: Sized>>(ui: &Ui<V>) {
     assert!(ui.state.outputs[0].show_controls);
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Pan canvas"))
+            .access_node_by_id(ui.button("Pan canvas"))
             .unwrap()
             .toggled(),
         Some(Toggled::False)
@@ -154,7 +156,7 @@ fn rejected_selection_renders_feedback_then_an_explicit_retry_waits_for_confirma
     ui.dispatch(&menu);
     assert!(!ui.state.outputs[0].show_controls);
     assert_eq!(
-        ui.harness.access_node(pan).unwrap().toggled(),
+        ui.harness.access_node_by_id(pan).unwrap().toggled(),
         Some(Toggled::True)
     );
     assert_eq!(
@@ -184,7 +186,7 @@ fn unavailable_closed_and_full_queues_leave_visible_retry_feedback() {
         );
         assert_eq!(
             ui.harness
-                .access_node(ui.button("Select desktop items"))
+                .access_node_by_id(ui.button("Select desktop items"))
                 .unwrap()
                 .toggled(),
             Some(Toggled::True)

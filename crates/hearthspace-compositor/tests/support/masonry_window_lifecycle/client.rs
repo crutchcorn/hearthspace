@@ -97,7 +97,7 @@ impl AppDriver for Driver {
         // Actual RenderRoot channel and Masonry callback dispatch, with a
         // deterministic ordering equivalent to widget redraw followed by action.
         let root = ctx.render_root(source);
-        let widget_id = root.get_layer_root(0).id();
+        let widget_id = root.get_subwindow_root(0).id();
         root.emit_signal(RenderRootSignal::Action(Box::new(Retire), widget_id));
     }
 
@@ -177,7 +177,12 @@ pub(super) fn run(case: String) {
     }
     let proxy = event_loop.create_proxy();
     let mut app = Application {
-        state: MasonryState::new(proxy.clone(), windows, default_property_set()),
+        state: MasonryState::new::<imaging_vello::VelloRenderer>(
+            proxy.clone(),
+            event_loop.owned_display_handle(),
+            windows,
+            default_property_set(),
+        ),
         driver: Driver {
             survivor,
             victim,
