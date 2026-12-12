@@ -1,6 +1,8 @@
 //! A passive reminder of a favorite's saved shape.
 
 use crate as components;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::{
     Pod, ViewCtx, WidgetView,
     core::{MessageCtx, MessageResult, Mut, View, ViewMarker},
@@ -230,7 +232,7 @@ mod tests {
                 .pixels()
                 .any(|pixel| u16::from(pixel[0]) > u16::from(pixel[2]) + 30)
         );
-        let node = harness.access_node(harness.root_id()).unwrap();
+        let node = harness.access_node_by_id(harness.root_id()).unwrap();
         assert_eq!(node.label().as_deref(), Some("Assigned gesture"));
         assert_eq!(node.role(), Role::Image);
         harness.mouse_move((32.0, 20.0));

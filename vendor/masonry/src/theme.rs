@@ -221,8 +221,12 @@ pub fn default_property_set() -> DefaultProperties {
     {
         let mut stack = PropertyStack::new();
         stack.push_layer(
-            Selector::new().with_active(true),
+            Selector::new().with_hovered(true),
             Background::Color(ZYNC_800),
+        );
+        stack.push_layer(
+            Selector::new().with_active(true),
+            Background::Color(ZYNC_700),
         );
         stack.push_layer(
             Selector::new().with_disabled(true),
@@ -295,6 +299,23 @@ pub fn default_property_set() -> DefaultProperties {
             ContentColor::new(DISABLED_TEXT_COLOR),
         );
         properties.insert_stack::<TextArea<true>>(stack);
+    }
+
+    // Prose
+    properties.insert::<Prose, _>(CaretColor { color: TEXT_COLOR });
+    properties.insert::<Prose, _>(ContentColor::new(TEXT_COLOR));
+    properties.insert::<Prose, _>(SelectionColor {
+        color: ACCENT_COLOR,
+    });
+    {
+        let mut stack = PropertyStack::new();
+        stack.push_layer(
+            Selector::classes(&["#unfocused"]),
+            SelectionColor {
+                color: DISABLED_TEXT_COLOR,
+            },
+        );
+        properties.insert_stack::<Prose>(stack);
     }
 
     // Label

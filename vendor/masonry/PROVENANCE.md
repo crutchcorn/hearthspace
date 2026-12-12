@@ -1,29 +1,22 @@
-# Vendored Masonry
+# Vendored masonry
 
-Source: [linebender/xilem at `271a27a6d4a930f7878d404f9014e3c50a3a9b88`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88/masonry), version 0.4.0, Apache-2.0.
+Source: [Xilem/Masonry 0.5.0 at `07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774/masonry), Apache-2.0.
 
-This directory preserves upstream `src/`, README, license, authors, and the
-original manifest. The runtime changes are:
+The upstream runtime `src/`, README and license are retained. `Cargo.toml.orig`
+is the unmodified upstream manifest; `Cargo.toml` resolves package, dependency
+and lint inheritance from the same release workspace. Example/benchmark targets
+and their resources are omitted. Other Linebender packages use the same exact
+Git revision. Rust 1.100 or newer is required by this release.
 
-- [Portal progress repair](../../patches/masonry-portal-finite-progress.patch),
-  described in [the patch ledger](../../patches/README.md#masonry-finite-scrollbar-geometry).
-- [Button keyboard press ownership](../../patches/masonry-button-key-ownership.patch),
-  described in [the patch ledger](../../patches/README.md#masonry-button-keyboard-press-ownership).
+Local functional changes: Finite Portal scrollbar geometry and matching Button keyboard-press ownership.
+The latter preserves the new upstream tooltip implementation.
 
-The standalone manifest resolves workspace package, dependency, and lint values
-against that same revision. Example and benchmark targets and their assets are
-omitted. Feature definitions and dependency kinds are preserved, including
-`masonry_winit` as a development dependency referenced by renderer features.
-This directory is excluded from the Hearthspace workspace.
+Only blank-line trailing whitespace in `src/doc/implementing_container_widget.md`
+and `src/doc/vertical_stack.rs` is normalized in addition to the source repairs.
 
-To refresh, copy these files from a compatible upstream revision, regenerate
-the standalone manifest from its workspace values, and reapply only the source
-patches still needed. Check the source diff against the original revision;
-only `src/widgets/portal.rs` and `src/widgets/button.rs` have functional changes.
-Four upstream trailing whitespace lines in `doc/implementing_container_widget.md`,
-`doc/vertical_stack.rs`, and `widgets/variable_label.rs` are normalized. Both source patches use zero context; apply them from the repository root
-with `git apply --unidiff-zero`. Remove each patch when compatible unmodified upstream
-passes its ledger's regressions. Remove this vendor directory and its Git-source
-Cargo patch only after both repairs are available upstream. Refresh `Cargo.lock`
-and retain the regressions until upstream coverage replaces them. The separate
-Xilem and Masonry Winit patches have independent removal conditions.
+See the [patch ledger](../../patches/README.md) for the independent patches,
+contracts, upstream basis, regressions and removal conditions. Refresh from a
+compatible upstream source, resolve its workspace manifest values, and reapply
+only repairs still required. Remove each patch only when unmodified upstream
+passes its behavioral and real-window acceptance. Preserve the remaining repairs
+and notices until their separate removal conditions are met.

@@ -1,5 +1,7 @@
 //! Regression for the actual gallery container, not just isolated widgets.
 use crate::{shared, state::AppState};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::sync::Arc;
 use xilem::{
     ViewCtx,
@@ -90,7 +92,7 @@ fn gallery_keeps_reference_control_bounds_inside_the_fixed_preview_panel() {
         let node = ids
             .into_iter()
             .find_map(|id| {
-                h.access_node(id)
+                h.access_node_by_id(id)
                     .filter(|n| n.role() == role && n.label().as_deref() == Some(name))
             })
             .unwrap_or_else(|| panic!("missing {story}"));
@@ -158,7 +160,7 @@ fn adding_a_button_icon_keeps_content_width_when_the_preview_has_spare_room() {
         let bounds = ids
             .into_iter()
             .find_map(|id| {
-                h.access_node(id)
+                h.access_node_by_id(id)
                     .filter(|n| n.role() == Role::Button && n.label().as_deref() == Some("Connect"))
                     .and_then(|n| n.bounding_box())
             })

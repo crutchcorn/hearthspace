@@ -7,6 +7,8 @@ use crate::{
     wayland_outputs::{Snapshot, apply_snapshot},
 };
 use hearthspace_ipc::{AccentColor, ColorMode, Settings};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, view::sized_box};
 
 fn state() -> (tempfile::TempDir, SettingsApp) {
@@ -86,7 +88,7 @@ fn external_commit_refreshes_rendered_appearance_and_saved_preferences_while_dra
     ui.dispatch(&view);
     assert_eq!(ui.button("Dark"), dark);
     assert_eq!(
-        ui.harness.access_node(dark).unwrap().toggled(),
+        ui.harness.access_node_by_id(dark).unwrap().toggled(),
         Some(xilem::masonry::accesskit::Toggled::True)
     );
     assert_eq!(ui.state.settings.monitors, preview);

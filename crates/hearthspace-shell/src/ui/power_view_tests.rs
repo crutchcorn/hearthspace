@@ -4,6 +4,8 @@ use super::{
     *,
 };
 use crate::ui::test_support::{Ui, ids};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use hearthspace_ui_components::{self as components, Palette};
 use masonry::{
     accesskit::Role,
@@ -50,7 +52,7 @@ fn measured_menu_keeps_every_action_visible_after_output_scaling() {
         for name in ["Lock screen", "Suspend", "Log off", "Reboot", "Turn off"] {
             let bounds = ui
                 .harness
-                .access_node(ui.button(name))
+                .access_node_by_id(ui.button(name))
                 .unwrap()
                 .bounding_box()
                 .unwrap();
@@ -74,7 +76,7 @@ fn capability_removal_keeps_other_action_identity_and_shrinks_the_menu() {
     state.power.status.power_off_available = true;
     let mut ui = Ui::new(state, view, (224, 245));
     let turn_off = ui.button("Turn off");
-    ui.harness.focus_on(Some(turn_off));
+    ui.harness.focus_on_id(Some(turn_off));
     let full_height = power_size(&ui.state, &ui.state.outputs[0]).height;
     ui.state.power.status.available = false;
     ui.state.power.status.reboot_available = false;
@@ -91,10 +93,13 @@ fn capability_removal_keeps_other_action_identity_and_shrinks_the_menu() {
     assert!(
         !ids(&ui.harness)
             .into_iter()
-            .any(|id| ui.harness.access_node(id).is_some_and(|node| matches!(
-                node.value().as_deref(),
-                Some("Suspend is not permitted for this session" | "Reboot is unavailable")
-            )))
+            .any(|id| ui
+                .harness
+                .access_node_by_id(id)
+                .is_some_and(|node| matches!(
+                    node.value().as_deref(),
+                    Some("Suspend is not permitted for this session" | "Reboot is unavailable")
+                )))
     );
 }
 
@@ -109,7 +114,7 @@ fn compact_rows_keep_touch_targets_and_arrows_skip_unavailable_suspend() {
     for name in ["Lock screen", "Log off"] {
         let bounds = ui
             .harness
-            .access_node(ui.button(name))
+            .access_node_by_id(ui.button(name))
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -118,7 +123,7 @@ fn compact_rows_keep_touch_targets_and_arrows_skip_unavailable_suspend() {
     }
     assert!(!ids(&ui.harness).iter().any(|id| {
         ui.harness
-            .access_node(*id)
+            .access_node_by_id(*id)
             .is_some_and(|node| node.label().as_deref() == Some("Suspend"))
     }));
     key(&mut ui, NamedKey::ArrowDown, &view);
@@ -220,7 +225,7 @@ fn held_activation_release_does_not_transfer_to_lock(activation: Key) {
     );
     assert!(!ids(&ui.harness).iter().any(|id| {
         ui.harness
-            .access_node(*id)
+            .access_node_by_id(*id)
             .is_some_and(|node| node.label().as_deref() == Some("Reboot"))
     }));
     ui.harness
@@ -281,7 +286,7 @@ fn pointer_opens_a_named_dialog_and_enter_on_initial_cancel_keeps_session_open()
     let cancel = ui.button("Cancel");
     assert_eq!(ui.harness.focused_widget_id(), Some(cancel));
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::Dialog && node.label().as_deref() == Some("Log off?")
         })
     }));
@@ -338,7 +343,7 @@ fn affirmative_logout_preserves_real_command_and_keeps_rejection_visible() {
     assert!(ui.state.outputs[0].show_power);
     assert!(ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.value().as_deref() == Some("session unavailable"))
     }));
     ui.button("Cancel");
@@ -351,7 +356,7 @@ fn affirmative_logout_preserves_real_command_and_keeps_rejection_visible() {
 fn changing_to_dark_mode_keeps_focus_and_uses_dark_menu_and_dialog_ink() {
     let mut ui = Ui::new(state(), view, (420, 230));
     let logout = ui.button("Log off");
-    ui.harness.focus_on(Some(logout));
+    ui.harness.focus_on_id(Some(logout));
     let palette = Palette::new(hearthspace_common::Appearance {
         color_mode: hearthspace_common::ColorMode::Dark,
         ..Default::default()
@@ -371,7 +376,7 @@ fn changing_to_dark_mode_keeps_focus_and_uses_dark_menu_and_dialog_ink() {
         .into_iter()
         .find(|id| {
             ui.harness
-                .access_node(*id)
+                .access_node_by_id(*id)
                 .is_some_and(|node| node.value().as_deref() == Some("Lock screen"))
         })
         .unwrap();
@@ -394,7 +399,7 @@ fn touch_scroll_does_not_activate_lock_and_touch_confirmation_can_be_cancelled()
     state.outputs[0].launch_error = Some("A detailed session service error. ".repeat(12));
     let mut ui = Ui::new(state, view, (224, 180));
     let lock = ui.button("Lock screen");
-    ui.harness.scroll_into_view(lock);
+    ui.harness.scroll_into_view_by_id(lock);
     touch(&mut ui, lock, 50.0, &view);
     assert!(
         ui.state.outputs[0]
@@ -405,14 +410,14 @@ fn touch_scroll_does_not_activate_lock_and_touch_confirmation_can_be_cancelled()
     );
     assert!(ui.state.outputs[0].power_confirmation.is_none());
     let logout = ui.button("Log off");
-    ui.harness.scroll_into_view(logout);
+    ui.harness.scroll_into_view_by_id(logout);
     touch(&mut ui, logout, 0.0, &view);
     assert_eq!(
         ui.state.outputs[0].power_confirmation,
         Some(Confirmation::LogOff)
     );
     let cancel = ui.button("Cancel");
-    ui.harness.scroll_into_view(cancel);
+    ui.harness.scroll_into_view_by_id(cancel);
     touch(&mut ui, cancel, 0.0, &view);
     assert!(!ui.state.outputs[0].show_power);
     assert!(ui.state.outputs[0].power_confirmation.is_none());

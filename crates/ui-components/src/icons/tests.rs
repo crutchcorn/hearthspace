@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use masonry::{
     core::Widget,
     kurbo::Shape,
@@ -52,10 +54,10 @@ fn named_icons_name_native_buttons_without_changing_activation() {
     );
     let root = harness.root_id();
     assert_eq!(
-        harness.access_node(root).unwrap().label().as_deref(),
+        harness.access_node_by_id(root).unwrap().label().as_deref(),
         Some("Open Settings")
     );
-    harness.mouse_click_on(root, None);
+    harness.mouse_click_on_id(root, None);
     assert!(harness.pop_action::<ButtonPress>().is_some());
 }
 
@@ -66,5 +68,10 @@ fn decorative_icons_are_hidden_from_assistive_technology() {
         widget(icon(Icon::Appearance, 20.0)).prepare(),
         (20, 20),
     );
-    assert!(harness.access_node(harness.root_id()).unwrap().is_hidden());
+    assert!(
+        harness
+            .access_node_by_id(harness.root_id())
+            .unwrap()
+            .is_hidden()
+    );
 }

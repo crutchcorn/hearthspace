@@ -2,6 +2,8 @@ use super::*;
 use crate::ui::frame_layout::fixture;
 use crate::ui::test_support::{Ui, ids};
 use hearthspace_common::frame_layout::{FrameEdge, ObjectPlacement, TargetKind};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, masonry::accesskit::Role, view::sized_box};
 
 #[path = "compact_tests.rs"]
@@ -168,21 +170,21 @@ fn placement_inspector_sends_session_guarded_actions_and_real_date_choices() {
     assert_eq!(payload["placement"]["surface"], "canvas");
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Frame"))
+            .access_node_by_id(ui.button("Frame"))
             .unwrap()
             .toggled(),
         Some(masonry::accesskit::Toggled::True)
     );
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Canvas"))
+            .access_node_by_id(ui.button("Canvas"))
             .unwrap()
             .toggled(),
         Some(masonry::accesskit::Toggled::False)
     );
     let choices = ids(&ui.harness)
         .into_iter()
-        .filter_map(|id| ui.harness.access_node(id))
+        .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter(|node| node.role() == Role::RadioButton)
         .count();
     assert_eq!(choices, 5);
@@ -204,7 +206,7 @@ fn placement_inspector_sends_session_guarded_actions_and_real_date_choices() {
     for name in ["Remove", "Done changing layout"] {
         let bounds = ui
             .harness
-            .access_node(ui.button(name))
+            .access_node_by_id(ui.button(name))
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -217,7 +219,7 @@ fn placement_inspector_sends_session_guarded_actions_and_real_date_choices() {
     for name in ["Shrink to icon", "Remove from group"] {
         assert_eq!(
             ui.harness
-                .access_node(ui.button(name))
+                .access_node_by_id(ui.button(name))
                 .unwrap()
                 .bounding_box()
                 .unwrap()
@@ -239,7 +241,7 @@ fn confirmation_focuses_cancel_and_does_not_enable_hiding_tools_implicitly() {
     assert!(
         ids(&ui.harness)
             .into_iter()
-            .filter_map(|id| ui.harness.access_node(id))
+            .filter_map(|id| ui.harness.access_node_by_id(id))
             .any(|node| node.role() == Role::Dialog && node.is_modal())
     );
     ui.activate(ui.button("Open settings"));
@@ -319,7 +321,7 @@ fn compact_frame_items_are_named_single_actions_at_reference_dimensions() {
     let ui = Ui::new(state, build, (54, 54));
     let bounds = ui
         .harness
-        .access_node(ui.button("Settings"))
+        .access_node_by_id(ui.button("Settings"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -336,14 +338,14 @@ fn editor_hints_follow_native_hover_focus_and_activation_without_stealing_focus(
     };
     let mut ui = Ui::new(state(), build, (180, 44));
     let button = ui.button("Native action");
-    ui.harness.mouse_move_to(button);
+    ui.harness.mouse_move_to_id(button);
     ui.dispatch(&build);
     assert_eq!(ui.state.frame_layout.tooltip.label, Some("Place on canvas"));
     assert!(ui.harness.focused_widget_id().is_none());
     ui.harness.mouse_move((-20.0, -20.0));
     ui.dispatch(&build);
     assert!(ui.state.frame_layout.tooltip.label.is_none());
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     ui.dispatch(&build);
     assert_eq!(ui.state.frame_layout.tooltip.label, Some("Place on canvas"));
     assert_eq!(ui.harness.focused_widget_id(), Some(button));
@@ -351,9 +353,9 @@ fn editor_hints_follow_native_hover_focus_and_activation_without_stealing_focus(
     ui.dispatch(&build);
     assert!(ui.state.frame_layout.tooltip.label.is_none());
     assert_eq!(ui.harness.focused_widget_id(), Some(button));
-    ui.harness.focus_on(None);
+    ui.harness.focus_on_id(None);
     ui.dispatch(&build);
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     ui.dispatch(&build);
     assert!(ui.state.frame_layout.tooltip.label.is_some());
     apply(

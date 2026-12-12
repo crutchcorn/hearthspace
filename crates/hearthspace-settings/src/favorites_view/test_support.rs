@@ -1,4 +1,6 @@
 use crate::state::SettingsApp;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Action, ActionRequest, Role, TreeId},
     core::{Widget, WidgetId},
@@ -136,7 +138,7 @@ where
         ids(&self.harness)
             .into_iter()
             .find(|id| {
-                self.harness.access_node(*id).is_some_and(|node| {
+                self.harness.access_node_by_id(*id).is_some_and(|node| {
                     node.role() == Role::Button && node.label().as_deref() == Some(name)
                 })
             })

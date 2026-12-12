@@ -51,7 +51,10 @@ fn key<V: WidgetView<ShellState, Widget: Sized>>(
 }
 
 fn toggled<V: WidgetView<ShellState, Widget: Sized>>(ui: &Ui<V>, name: &str) -> Option<Toggled> {
-    ui.harness.access_node(ui.button(name)).unwrap().toggled()
+    ui.harness
+        .access_node_by_id(ui.button(name))
+        .unwrap()
+        .toggled()
 }
 
 fn observe(state: &mut ShellState, tool: Option<CanvasTool>) {
@@ -78,7 +81,7 @@ fn primary_choices_have_names_hints_native_keyboard_and_confirmed_pressed_state(
     assert_eq!(toggled(&ui, "Pan canvas"), Some(Toggled::False));
     let names: Vec<_> = ids(&ui.harness)
         .into_iter()
-        .filter_map(|id| ui.harness.access_node(id))
+        .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter_map(|node| node.label().or_else(|| node.value()))
         .collect();
     for hint in ["❖ + V", "❖ + H", "❖ + K"] {
@@ -86,7 +89,7 @@ fn primary_choices_have_names_hints_native_keyboard_and_confirmed_pressed_state(
     }
     let buttons = ids(&ui.harness)
         .into_iter()
-        .filter_map(|id| ui.harness.access_node(id))
+        .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter(|node| node.role() == Role::Button)
         .count();
     assert_eq!(buttons, 3);
@@ -165,7 +168,7 @@ fn trigger_enter_opens_without_selecting_and_has_visible_keyboard_focus() {
     let (state, mut requests) = fixture(CanvasTool::Select);
     let mut ui = Ui::new(state, tools, (188, 44));
     let trigger = ui.button(SELECT_TRIGGER);
-    ui.harness.focus_on(Some(trigger));
+    ui.harness.focus_on_id(Some(trigger));
     ui.dispatch(&tools);
     while requests.try_recv().is_ok() {}
     assert_eq!(
@@ -175,7 +178,11 @@ fn trigger_enter_opens_without_selecting_and_has_visible_keyboard_focus() {
             .color,
         hearthspace_ui_components::FOCUS_RING_ON_GLASS
     );
-    let before = ui.harness.access_node(trigger).unwrap().bounding_box();
+    let before = ui
+        .harness
+        .access_node_by_id(trigger)
+        .unwrap()
+        .bounding_box();
     key(&mut ui, Key::Named(NamedKey::Enter), &tools);
     assert!(
         requests
@@ -187,7 +194,10 @@ fn trigger_enter_opens_without_selecting_and_has_visible_keyboard_focus() {
     assert!(requests.try_recv().is_err());
     assert_eq!(
         before,
-        ui.harness.access_node(trigger).unwrap().bounding_box()
+        ui.harness
+            .access_node_by_id(trigger)
+            .unwrap()
+            .bounding_box()
     );
 }
 
@@ -232,7 +242,7 @@ fn compact_menu_keeps_all_six_rows_reachable_when_height_is_constrained() {
         assert!(
             ids(&ui.harness)
                 .into_iter()
-                .filter_map(|id| ui.harness.access_node(id))
+                .filter_map(|id| ui.harness.access_node_by_id(id))
                 .any(|node| node.label().or_else(|| node.value()).as_deref() == Some(hint)),
             "missing compact hint {hint}"
         );
@@ -254,7 +264,12 @@ fn compact_menu_keeps_all_six_rows_reachable_when_height_is_constrained() {
     key(&mut ui, Key::Named(NamedKey::End), &menu);
     let map = ui.button("Canvas map");
     assert_eq!(ui.harness.focused_widget_id(), Some(map));
-    let bounds = ui.harness.access_node(map).unwrap().bounding_box().unwrap();
+    let bounds = ui
+        .harness
+        .access_node_by_id(map)
+        .unwrap()
+        .bounding_box()
+        .unwrap();
     assert!(
         bounds.y0 >= 6.0 && bounds.y1 <= 130.0 && bounds.x1 <= 216.0,
         "focused offscreen row must scroll into the viewport: {bounds:?}"
@@ -332,7 +347,7 @@ fn side_toolbar_keeps_upright_controls_and_reveals_each_keyboard_focus() {
         assert_eq!(ui.harness.focused_widget_id(), Some(button));
         let bounds = ui
             .harness
-            .access_node(button)
+            .access_node_by_id(button)
             .unwrap()
             .bounding_box()
             .unwrap();

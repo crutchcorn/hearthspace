@@ -49,7 +49,7 @@ fn checkbox_requires_owned_release_and_held_enter_or_space_enqueues_one_save() {
         let (state, mut requests) = app_state(directory.path(), false);
         let mut ui = Ui::new(state, panel, (340, 360));
         let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
-        ui.harness.focus_on(Some(checkbox));
+        ui.harness.focus_on_id(Some(checkbox));
         ui.dispatch(&panel);
         event(&mut ui, TextEvent::key_up(key.clone()), &panel);
         assert!(requests.try_recv().is_err());
@@ -75,7 +75,7 @@ fn checkbox_requires_owned_release_and_held_enter_or_space_enqueues_one_save() {
         assert!(requests.try_recv().is_err());
         assert!(ui.state.desktop.menu.current.is_some());
         assert_eq!(
-            ui.harness.access_node(checkbox).unwrap().toggled(),
+            ui.harness.access_node_by_id(checkbox).unwrap().toggled(),
             Some(Toggled::True)
         );
         // Only another complete sequence may change the committed value again.
@@ -94,7 +94,7 @@ fn pending_close_key_cannot_transfer_to_checkbox_after_save_or_failure() {
             let mut ui = Ui::new(state, panel, (340, 360));
             let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
             ui.harness
-                .mouse_click_on(checkbox, Some(PointerButton::Primary));
+                .mouse_click_on_id(checkbox, Some(PointerButton::Primary));
             ui.dispatch(&panel);
             assert_write(&mut requests, true);
             let close = named(&ui, "Close", Role::MenuItem);
@@ -129,12 +129,12 @@ fn pointer_save_cancels_keyboard_press_across_disabled_and_reenabled_checkbox() 
         let (state, mut requests) = app_state(directory.path(), false);
         let mut ui = Ui::new(state, panel, (340, 360));
         let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
-        ui.harness.focus_on(Some(checkbox));
+        ui.harness.focus_on_id(Some(checkbox));
         ui.dispatch(&panel);
         let key = Key::Named(NamedKey::Enter);
         event(&mut ui, TextEvent::key_down(key.clone()), &panel);
         ui.harness
-            .mouse_click_on(checkbox, Some(PointerButton::Primary));
+            .mouse_click_on_id(checkbox, Some(PointerButton::Primary));
         ui.dispatch(&panel);
         assert_write(&mut requests, true);
         event(&mut ui, repeat(&key), &panel);
@@ -149,7 +149,7 @@ fn pointer_save_cancels_keyboard_press_across_disabled_and_reenabled_checkbox() 
         assert!(!ui.state.desktop.menu.busy);
         assert!(ui.state.desktop.menu.current.is_some());
         assert_eq!(
-            ui.harness.access_node(checkbox).unwrap().toggled(),
+            ui.harness.access_node_by_id(checkbox).unwrap().toggled(),
             Some(if success {
                 Toggled::True
             } else {
@@ -165,15 +165,15 @@ fn leaving_and_returning_focus_does_not_rearm_a_held_checkbox_key() {
     let (state, mut requests) = app_state(directory.path(), false);
     let mut ui = Ui::new(state, panel, (340, 360));
     let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
-    ui.harness.focus_on(Some(checkbox));
+    ui.harness.focus_on_id(Some(checkbox));
     ui.dispatch(&panel);
     let key = Key::Named(NamedKey::Enter);
     event(&mut ui, TextEvent::key_down(key.clone()), &panel);
     let properties = named(&ui, "Properties", Role::MenuItem);
-    ui.harness.focus_on(Some(properties));
+    ui.harness.focus_on_id(Some(properties));
     ui.dispatch(&panel);
     event(&mut ui, repeat(&key), &panel);
-    ui.harness.focus_on(Some(checkbox));
+    ui.harness.focus_on_id(Some(checkbox));
     ui.dispatch(&panel);
     event(&mut ui, repeat(&key), &panel);
     event(&mut ui, TextEvent::key_up(key), &panel);
@@ -189,7 +189,7 @@ fn pending_close_accepts_its_own_complete_key_sequence_once() {
     let mut ui = Ui::new(state, panel, (340, 360));
     let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
     ui.harness
-        .mouse_click_on(checkbox, Some(PointerButton::Primary));
+        .mouse_click_on_id(checkbox, Some(PointerButton::Primary));
     ui.dispatch(&panel);
     assert_write(&mut requests, true);
     let key = Key::Named(NamedKey::Enter);

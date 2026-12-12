@@ -7,6 +7,8 @@ use crate::{
     state::SettingsCategory,
     test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Role, Toggled},
     core::{
@@ -32,8 +34,8 @@ fn system_actions_are_named_keyboard_controls_and_keep_settings_open() {
         state.selected_category = SettingsCategory::System;
         let mut ui = Ui::new(state, view, (680, 490));
         let action = ui.button(name);
-        assert!(!ui.harness.access_node(action).unwrap().is_disabled());
-        ui.harness.focus_on(Some(action));
+        assert!(!ui.harness.access_node_by_id(action).unwrap().is_disabled());
+        ui.harness.focus_on_id(Some(action));
         key(&mut ui, NamedKey::Enter);
         ui.dispatch(&view);
         assert_eq!(requests.try_recv().unwrap(), expected);
@@ -60,11 +62,11 @@ fn hide_tools_switch_waits_for_confirmation_and_live_refresh_preserves_focus() {
         .into_iter()
         .find(|id| {
             ui.harness
-                .access_node(*id)
+                .access_node_by_id(*id)
                 .is_some_and(|node| node.role() == Role::Switch)
         })
         .unwrap();
-    let node = ui.harness.access_node(switch).unwrap();
+    let node = ui.harness.access_node_by_id(switch).unwrap();
     assert_eq!(node.label().as_deref(), Some("Make canvas tools hide-able"));
     assert_eq!(
         node.description().as_deref(),
@@ -72,7 +74,7 @@ fn hide_tools_switch_waits_for_confirmation_and_live_refresh_preserves_focus() {
             "Removing canvas tools hides their buttons. Press ❖ + K to find and restore them with search."
         )
     );
-    ui.harness.focus_on(Some(switch));
+    ui.harness.focus_on_id(Some(switch));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&view);
@@ -81,7 +83,7 @@ fn hide_tools_switch_waits_for_confirmation_and_live_refresh_preserves_focus() {
         Operation::AllowHideTools(true)
     );
     assert_eq!(
-        ui.harness.access_node(switch).unwrap().toggled(),
+        ui.harness.access_node_by_id(switch).unwrap().toggled(),
         Some(Toggled::False)
     );
     ui.state.frame_settings.snapshot = Some(Snapshot {
@@ -91,7 +93,7 @@ fn hide_tools_switch_waits_for_confirmation_and_live_refresh_preserves_focus() {
     ui.dispatch(&view);
     assert_eq!(ui.harness.focused_widget_id(), Some(switch));
     assert_eq!(
-        ui.harness.access_node(switch).unwrap().toggled(),
+        ui.harness.access_node_by_id(switch).unwrap().toggled(),
         Some(Toggled::True)
     );
 }
@@ -103,7 +105,7 @@ fn system_controls_do_not_claim_availability_before_the_compositor_responds() {
     let mut ui = Ui::new(state, view, (680, 490));
     for name in ["Change layout", "Restore canvas tools"] {
         let button = ui.button(name);
-        assert!(ui.harness.access_node(button).unwrap().is_disabled());
+        assert!(ui.harness.access_node_by_id(button).unwrap().is_disabled());
         ui.activate(button);
     }
     ui.dispatch(&view);

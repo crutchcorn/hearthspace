@@ -79,7 +79,7 @@ fn graphics_preference_wraps_and_remains_keyboard_operable_in_both_themes() {
             ui.dispatch(&panel);
             assert_eq!(ui.harness.focused_widget_id(), Some(checkbox));
             assert_eq!(
-                ui.harness.access_node(checkbox).unwrap().toggled(),
+                ui.harness.access_node_by_id(checkbox).unwrap().toggled(),
                 Some(Toggled::False)
             );
             named(&ui, "Desktop action", Role::Status);

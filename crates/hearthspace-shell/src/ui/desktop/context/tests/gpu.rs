@@ -46,7 +46,7 @@ fn saved_gpu_preference_stays_checked_while_saving_and_failed_saves_can_retry() 
     let (state, mut requests) = app_state(directory.path(), true);
     let mut ui = Ui::new(state, panel, (340, 360));
     let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
-    let node = ui.harness.access_node(checkbox).unwrap();
+    let node = ui.harness.access_node_by_id(checkbox).unwrap();
     assert_eq!(node.data().toggled(), Some(Toggled::True));
     assert_eq!(node.data().description(), Some(rows::GPU_HELP));
     ui.activate(checkbox);
@@ -58,12 +58,16 @@ fn saved_gpu_preference_stays_checked_while_saving_and_failed_saves_can_retry() 
     assert!(ui.state.desktop.menu.busy);
     assert!(ui.state.desktop.menu.saving_gpu);
     assert_eq!(
-        ui.harness.access_node(checkbox).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(checkbox)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::True)
     );
     assert!(
         ui.harness
-            .access_node(checkbox)
+            .access_node_by_id(checkbox)
             .unwrap()
             .data()
             .is_disabled()
@@ -99,7 +103,11 @@ fn saved_gpu_preference_stays_checked_while_saving_and_failed_saves_can_retry() 
     assert!(ui.state.desktop.menu.saved_gpu);
     assert!(ui.state.desktop.menu.error.is_none());
     assert_eq!(
-        ui.harness.access_node(checkbox).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(checkbox)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::False)
     );
     assert!(ui.state.desktop.menu.current.is_some());
@@ -146,7 +154,11 @@ fn unavailable_worker_keeps_saved_gpu_value_and_a_retryable_menu() {
     assert!(!ui.state.desktop.menu.busy);
     assert!(ui.state.desktop.menu.current.is_some());
     assert_eq!(
-        ui.harness.access_node(checkbox).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(checkbox)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::True)
     );
     named(&ui, "Desktop action", Role::Status);
@@ -181,11 +193,11 @@ fn catalog_app_menu_keeps_all_app_actions_when_file_tiles_fill_the_desktop() {
     }
     let checkbox = named(&ui, LABEL, Role::MenuItemCheckBox);
     assert_eq!(
-        ui.harness.access_node(checkbox).unwrap().toggled(),
+        ui.harness.access_node_by_id(checkbox).unwrap().toggled(),
         Some(Toggled::True)
     );
     assert!(!ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             matches!(
                 node.label().as_deref(),
                 Some("Rename…" | "Move to Trash" | "New Folder…" | "Paste")

@@ -20,7 +20,7 @@ impl Fixture {
         fs::write(&dependency.binary, script.as_bytes()).unwrap();
         fs::set_permissions(&dependency.binary, fs::Permissions::from_mode(0o700)).unwrap();
         let mut receipt: Value = serde_json::from_str(REQUIREMENTS).unwrap();
-        receipt["sha256"] = format!("{:x}", Sha256::digest(script.as_bytes())).into();
+        receipt["sha256"] = hex::encode(Sha256::digest(script.as_bytes())).into();
         let result = Self {
             _root: root,
             dependency,

@@ -114,7 +114,7 @@ time.sleep(30)
     let mut receipt: serde_json::Value =
         serde_json::from_str(include_str!("../../../data/xwayland-requirements.json")).unwrap();
     use sha2::{Digest, Sha256};
-    receipt["sha256"] = format!("{:x}", Sha256::digest(fs::read(&executable).unwrap())).into();
+    receipt["sha256"] = hex::encode(Sha256::digest(fs::read(&executable).unwrap())).into();
     fs::write(
         runtime.path().join("hearthspace-Xwayland.json"),
         serde_json::to_vec(&receipt).unwrap(),

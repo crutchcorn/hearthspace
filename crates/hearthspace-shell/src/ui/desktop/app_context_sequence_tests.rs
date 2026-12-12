@@ -30,13 +30,13 @@ fn same_label_window_replacement_cancels_activation_and_context_sequences() {
         let first = ui.button("Window: Notes");
         match &gesture {
             Gesture::Key(key) => {
-                ui.harness.focus_on(Some(first));
+                ui.harness.focus_on_id(Some(first));
                 ui.dispatch(&apps);
                 ui.harness
                     .process_text_event(TextEvent::key_down(key.clone()));
             }
             Gesture::Pointer(button) => {
-                ui.harness.mouse_move_to(first);
+                ui.harness.mouse_move_to_id(first);
                 ui.harness.mouse_button_press(Some(*button));
             }
         }
@@ -77,7 +77,7 @@ fn same_label_window_replacement_cancels_activation_and_context_sequences() {
         assert!(ui.state.outputs[0].show_search);
         assert!(ui.state.outputs[0].launch_pending.is_none());
         // Cancellation does not disable the replacement's next fresh gesture.
-        ui.harness.focus_on(Some(replacement));
+        ui.harness.focus_on_id(Some(replacement));
         ui.dispatch(&apps);
         ui.harness
             .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ContextMenu)));

@@ -1,6 +1,8 @@
 use super::*;
 use hearthspace_common::{AccentColor, Appearance, ColorMode};
 use hearthspace_ui_components::Palette;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::testing::TestHarnessParams;
 use std::sync::Arc;
 
@@ -15,7 +17,7 @@ fn map_border_geometry_and_keyboard_focus_ring_keep_accessible_identity() {
     );
     let idle = harness.render();
     let id = harness.root_id();
-    let node = harness.access_node(id).unwrap();
+    let node = harness.access_node_by_id(id).unwrap();
     assert_eq!(node.role(), Role::Image);
     let bounds = node.bounding_box().unwrap();
     assert_eq!(bounds.width(), 310.0);
@@ -35,7 +37,7 @@ fn map_border_geometry_and_keyboard_focus_ring_keep_accessible_identity() {
         "keyboard focus paints a two-pixel ring three pixels outside the border"
     );
     assert_eq!(
-        harness.access_node(id).unwrap().bounding_box(),
+        harness.access_node_by_id(id).unwrap().bounding_box(),
         Some(bounds)
     );
     assert!(
@@ -71,7 +73,7 @@ fn focused_window_metadata_changes_without_a_second_accent_selection() {
     );
     assert!(
         harness
-            .access_node(harness.root_id())
+            .access_node_by_id(harness.root_id())
             .unwrap()
             .label()
             .unwrap()
@@ -87,7 +89,7 @@ fn live_palette_repaints_map_without_replacing_drag_focus_or_projection() {
     harness.mouse_button_press(Some(PointerButton::Primary));
     assert_eq!(drain(&mut harness), [MapAction::Begin]);
     let id = harness.focused_widget_id().unwrap();
-    let bounds = harness.access_node(id).unwrap().bounding_box();
+    let bounds = harness.access_node_by_id(id).unwrap().bounding_box();
     let projection = harness
         .root_widget()
         .drag
@@ -104,7 +106,10 @@ fn live_palette_repaints_map_without_replacing_drag_focus_or_projection() {
     harness.set_default_properties(Arc::new(crate::ui::appearance::properties(palette)));
     assert_ne!(light, harness.render());
     assert_eq!(harness.focused_widget_id(), Some(id));
-    assert_eq!(harness.access_node(id).unwrap().bounding_box(), bounds);
+    assert_eq!(
+        harness.access_node_by_id(id).unwrap().bounding_box(),
+        bounds
+    );
     assert_eq!(harness.root_widget().snapshot, original);
     assert_eq!(
         harness

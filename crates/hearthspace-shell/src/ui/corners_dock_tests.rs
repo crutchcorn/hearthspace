@@ -1,5 +1,7 @@
 use super::*;
 use crate::ui::{test_support::Ui, window_catalog::RunningWindow};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::core::{TextEvent, WindowEvent};
 
 fn apps(
@@ -31,11 +33,11 @@ fn closing_an_app_keeps_apps_list_under_a_stationary_pointer_before_surface_resi
     let button = ui.button("Apps List");
     let before = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
-    ui.harness.mouse_move_to(button);
+    ui.harness.mouse_move_to_id(button);
 
     // The catalog changes before the compositor's smaller configure arrives.
     // A click still targets the same screen position in the old 150px surface.
@@ -45,7 +47,7 @@ fn closing_an_app_keeps_apps_list_under_a_stationary_pointer_before_surface_resi
     assert_eq!(apps_width(&ui.state), 102.0);
     assert_eq!(ui.button("Apps List"), button);
     assert_eq!(
-        ui.harness.access_node(button).unwrap().bounding_box(),
+        ui.harness.access_node_by_id(button).unwrap().bounding_box(),
         Some(before),
         "removing a running app must preserve the rightmost pointer target until resize"
     );
@@ -72,7 +74,7 @@ fn closing_an_app_keeps_apps_list_under_a_stationary_pointer_before_surface_resi
     ui.dispatch(&apps);
     let after = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -88,7 +90,7 @@ fn closing_an_app_keeps_apps_list_under_a_stationary_pointer_before_surface_resi
         "empty dock must not reserve a gap"
     );
     assert_eq!(
-        ui.harness.access_node(button).unwrap().bounding_box(),
+        ui.harness.access_node_by_id(button).unwrap().bounding_box(),
         Some(after)
     );
     ui.harness
@@ -96,7 +98,7 @@ fn closing_an_app_keeps_apps_list_under_a_stationary_pointer_before_surface_resi
     ui.dispatch(&apps);
     let empty = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();

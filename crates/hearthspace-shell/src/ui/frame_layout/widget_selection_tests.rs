@@ -86,7 +86,7 @@ fn all_buttons(
     let mut buttons: Vec<_> = ids(&ui.harness)
         .into_iter()
         .filter(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Button && node.label().as_deref() == Some(label)
             })
         })
@@ -95,7 +95,7 @@ fn all_buttons(
     buttons.sort_by(|a, b| {
         let x = |id| {
             ui.harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .unwrap()
                 .bounding_box()
                 .unwrap()
@@ -120,7 +120,7 @@ fn selected(
 ) -> Vec<Option<Toggled>> {
     buttons(ui, label)
         .into_iter()
-        .map(|id| ui.harness.access_node(id).unwrap().toggled())
+        .map(|id| ui.harness.access_node_by_id(id).unwrap().toggled())
         .collect()
 }
 
@@ -204,7 +204,7 @@ fn active(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, label: &str) -> V
     buttons(ui, label)
         .into_iter()
         .map(|id| {
-            let node = ui.harness.access_node(id).unwrap();
+            let node = ui.harness.access_node_by_id(id).unwrap();
             node.toggled()
                 .map(|v| v == Toggled::True)
                 .or(node.is_selected())
@@ -324,7 +324,7 @@ fn search_shortcut_uses_launcher_anchor_without_highlighting_dock_copies() {
     ui.dispatch(&view);
     let selected: Vec<_> = all_buttons(&ui, "Apps List")
         .into_iter()
-        .map(|id| ui.harness.access_node(id).unwrap().toggled())
+        .map(|id| ui.harness.access_node_by_id(id).unwrap().toggled())
         .collect();
     assert_eq!(
         selected,

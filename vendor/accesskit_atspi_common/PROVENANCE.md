@@ -1,49 +1,24 @@
 # Vendored AccessKit AT-SPI core
 
-This directory contains the source of `accesskit_atspi_common` **0.18.1** from
-[crates.io](https://crates.io/crates/accesskit_atspi_common/0.18.1). Its package
-metadata identifies upstream revision
-[`f40dfc01a0c0e76de535969f82fb35e19513737d`](https://github.com/AccessKit/accesskit/tree/f40dfc01a0c0e76de535969f82fb35e19513737d/platforms/atspi-common).
+Source: published `accesskit_atspi_common` **0.21.2**, from
+[revision `6d0a5fef`](https://github.com/AccessKit/accesskit/tree/6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8/adapters/atspi-common).
 
-Imported files are the published `src/` directory, normalized `Cargo.toml`,
-`Cargo.toml.orig`, `.cargo_vcs_info.json`, README, and changelog. The upstream root
-`LICENSE-APACHE` and `LICENSE-MIT` files were copied from that exact revision;
-source copyright notices are preserved. Cargo registry bookkeeping and the
-package's standalone lockfile are omitted. The Hearthspace workspace lockfile
-controls dependency resolution, and this directory is excluded from workspace
-membership.
+The published runtime source, manifests, VCS metadata, README and changelog are
+retained with Apache-2.0/MIT notices. Registry bookkeeping and the package lockfile
+are omitted; the workspace lockfile owns resolution.
 
-Local source changes are:
+Adapter ordering is now fixed upstream; `src/context.rs` has no local changes.
+The old adapter-order patch is retired, and its regression remains.
 
-- Sorted adapter insertion in `src/context.rs`, backported from upstream
-  [`fb7efa8cdbe6ebb48106f30c1c66163ebc781b49`](https://github.com/AccessKit/accesskit/commit/fb7efa8cdbe6ebb48106f30c1c66163ebc781b49).
-- Clipped-node registration updates in `src/adapter.rs` and the local
-  `src/adapter/filter_updates.rs` module. When an ancestor's geometry changes,
-  unchanged descendants can enter or leave the exposed accessibility tree.
-  Revisit the affected clipping scopes, including neighboring nodes, so their
-  platform interfaces and child-list events stay consistent. Transparent
-  containers must not bypass an excluded ancestor.
-- Context-menu action exposure in `src/node.rs`. Enumerate supported `Click`
-  and `ShowContextMenu` actions in that order, expose the Action interface for
-  context-menu-only nodes, and dispatch the action at the current index with
-  its original tree and node IDs. Reject unsupported indices without dispatch.
-  `src/adapter.rs` and `src/adapter/filter_updates.rs` also refresh the affected
-  filtered children when a parent changes its advertised Click or
-  ShowContextMenu child actions. This keeps registration and removal aligned
-  with the action API while retaining transparent-container and clipping
-  behavior. Apply this repair after the clipped-node repair above.
-  This is a local repair; upstream main at
-  [`f3026222559c7f5f46d8f25cb7404de68eb149f0`](https://github.com/AccessKit/accesskit/blob/f3026222559c7f5f46d8f25cb7404de68eb149f0/adapters/atspi-common/src/node.rs)
-  still exposes only click (checked 2026-10-30).
+Remaining local changes are clipping-dependent interface registration in
+`src/adapter.rs` and `src/adapter/filter_updates.rs`, followed by context-menu
+action enumeration/dispatch in `src/node.rs` and inherited child-action refresh
+in the adapter/helper. They use the current consumer's `NodeRef` and `FullNodeId`
+and retain upstream cache events and multi-tree handling. Neither adds public API.
 
-Exact deltas, upstream investigation, regressions, and removal conditions are
-tracked in the [patch ledger](../../patches/README.md).
-
-To refresh, first check for a compatible upstream release containing the fix.
-Prefer removing the override when that release can pass the regression. If the
-override is still required, replace the imported files with the chosen published
-package, preserve the license files from its recorded upstream revision, reapply
-only the documented patches still needed, update this provenance and the ledger,
-and refresh `Cargo.lock`. Run the adapter-order, clipped-node, and context-menu
-action regressions and the real shell acceptance with AT-SPI enabled. Do not
-reformat or refactor upstream files as part of the refresh.
+See the [patch ledger](../../patches/README.md) for each contract, upstream basis,
+regression and removal condition. Refresh from the chosen published package;
+apply clipping before context-menu changes and preserve notices. Run adapter-order,
+clipping and action regressions plus real private AT-SPI bus acceptance before
+removing any remaining override. A source inspection alone is not passing runtime
+validation.

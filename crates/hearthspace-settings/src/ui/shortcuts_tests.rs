@@ -8,6 +8,8 @@ use crate::{
     test_support::{Ui, ids},
 };
 use hearthspace_ipc::{AccentColor, ColorMode, shortcuts::CANVAS_SHORTCUTS};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Action, AriaCurrent, Role},
     core::{WidgetId, keyboard::NamedKey},
@@ -42,7 +44,7 @@ where
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Label
                     && node.label().or_else(|| node.value()).as_deref() == Some(value)
             })
@@ -59,7 +61,7 @@ where
         let Some(id) = ui.harness.focused_widget_id() else {
             continue;
         };
-        let node = ui.harness.access_node(id).unwrap();
+        let node = ui.harness.access_node_by_id(id).unwrap();
         assert_ne!(node.role(), Role::Label, "read-only rows are not Tab stops");
         if node.role() == Role::ScrollView && bounds(ui, id).width() > 200.0 {
             return;
@@ -76,11 +78,12 @@ fn keyboard_navigation_opens_read_only_shortcuts_and_scrolls_to_pointer_shortcut
             state.settings.appearance.color_mode = mode;
             let mut ui = Ui::new(state, view, (width, 420));
             if width < 560 {
-                ui.harness.focus_on(Some(ui.button("Settings categories")));
+                ui.harness
+                    .focus_on_id(Some(ui.button("Settings categories")));
                 key(&mut ui, NamedKey::Enter);
                 ui.dispatch(&view);
             }
-            ui.harness.focus_on(Some(ui.button("Gestures")));
+            ui.harness.focus_on_id(Some(ui.button("Gestures")));
             assert_eq!(next_button(&mut ui, false), ui.button("Keyboard shortcuts"));
             key(&mut ui, NamedKey::Enter);
             ui.dispatch(&view);
@@ -97,13 +100,16 @@ fn keyboard_navigation_opens_read_only_shortcuts_and_scrolls_to_pointer_shortcut
                 let category = ui.button("Keyboard shortcuts");
                 assert_eq!(ui.harness.focused_widget_id(), Some(category));
                 assert_eq!(
-                    ui.harness.access_node(category).unwrap().aria_current(),
+                    ui.harness
+                        .access_node_by_id(category)
+                        .unwrap()
+                        .aria_current(),
                     Some(AriaCurrent::Page)
                 );
             }
             for (name, chord, description) in shortcut_text() {
                 for value in [name, chord, description] {
-                    let node = ui.harness.access_node(text(&ui, value)).unwrap();
+                    let node = ui.harness.access_node_by_id(text(&ui, value)).unwrap();
                     assert!(!node.data().supports_action(Action::Click));
                     assert!(!node.data().supports_action(Action::Focus));
                     assert!(!node.is_disabled(), "shortcut text remains readable");
@@ -172,7 +178,7 @@ fn shortcut_text_and_chords_fit_compact_and_sidebar_widths_in_both_color_modes()
             if width >= 560 {
                 let category = bounds(&ui, ui.button("Keyboard shortcuts"));
                 for id in ids(&ui.harness) {
-                    let Some(node) = ui.harness.access_node(id) else {
+                    let Some(node) = ui.harness.access_node_by_id(id) else {
                         continue;
                     };
                     if node.role() == Role::Label
@@ -201,14 +207,14 @@ fn live_appearance_changes_repaint_shortcuts_without_replacing_content_or_focus(
     state.selected_category = SettingsCategory::KeyboardShortcuts;
     let mut ui = Ui::new(state, view, (400, 420));
     let opener = ui.button("Settings categories");
-    ui.harness.focus_on(Some(opener));
+    ui.harness.focus_on_id(Some(opener));
     let content: Vec<_> = shortcut_text()
         .map(|(name, chord, _)| (text(&ui, name), text(&ui, chord)))
         .collect();
     tab_to_page_scroll(&mut ui);
     key(&mut ui, NamedKey::End);
     ui.dispatch(&view);
-    ui.harness.focus_on(Some(opener));
+    ui.harness.focus_on_id(Some(opener));
     let mut previous = ui.harness.render();
     for mode in [ColorMode::Dark, ColorMode::Light] {
         ui.state.settings.appearance.color_mode = mode;

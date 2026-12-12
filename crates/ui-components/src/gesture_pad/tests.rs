@@ -1,4 +1,6 @@
 use super::{widget::*, *};
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use masonry::{
     core::{
         PointerButtonEvent, PointerEvent, PointerInfo, PointerState, PointerType, PointerUpdate,
@@ -48,7 +50,7 @@ fn pointer_stroke_paints_and_emits_only_once_on_clean_release() {
     harness.mouse_move((140.0, 80.0));
     assert!(actions(&mut harness).is_empty());
     assert_ne!(blank, harness.render());
-    let node = harness.access_node(harness.root_id()).unwrap();
+    let node = harness.access_node_by_id(harness.root_id()).unwrap();
     assert_eq!(node.label().as_deref(), Some("Gesture drawing area"));
     assert!(node.value().unwrap().contains("2 points"));
     harness.mouse_button_release(Some(PointerButton::Primary));
@@ -187,7 +189,7 @@ fn escape_window_blur_and_focus_loss_cancel_without_completing() {
             "window_blur" => {
                 harness.process_text_event(TextEvent::WindowFocusChange(false));
             }
-            "focus_loss" => harness.focus_on(None),
+            "focus_loss" => harness.focus_on_id(None),
             "disabled" => harness.edit_root_widget(|mut widget| widget.ctx.set_disabled(true)),
             _ => unreachable!(),
         }

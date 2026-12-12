@@ -1,6 +1,8 @@
 use super::*;
 use crate::ui::test_support::{Ui, ids};
 use hearthspace_ui_components as components;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{accesskit::Role, kurbo::Rect, properties::Background};
 
 fn assert_dates_centered(today: NaiveDate, width: u32) {
@@ -33,7 +35,7 @@ fn assert_dates_centered(today: NaiveDate, width: u32) {
         let label = ids(&ui.harness)
             .into_iter()
             .find_map(|id| {
-                ui.harness.access_node(id).filter(|node| {
+                ui.harness.access_node_by_id(id).filter(|node| {
                     node.role() == Role::Label && node.value().as_deref() == Some(day_text.as_str())
                 })
             })

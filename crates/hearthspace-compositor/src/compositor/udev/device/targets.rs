@@ -82,7 +82,7 @@ impl KmsOutputTarget {
         mode.hash(&mut digest);
         let timing = smithay::output::Mode::from(mode);
         hearthspace_ipc::display_modes::Mode {
-            id: format!("{:x}", digest.0.finalize()),
+            id: hex::encode(digest.0.finalize()),
             width: timing.size.w,
             height: timing.size.h,
             refresh_millihertz: timing.refresh,

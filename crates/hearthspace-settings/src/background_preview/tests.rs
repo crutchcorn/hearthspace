@@ -4,6 +4,8 @@ use crate::{
     test_support::Ui,
 };
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{
     WidgetView,
     masonry::peniko::{ImageAlphaType, ImageBrush, ImageData, ImageFormat},
@@ -153,7 +155,7 @@ fn category_navigation_works_while_loading_and_reentry_keeps_the_cached_preview(
     );
     assert!(
         !ui.harness
-            .access_node(ui.button("Use default background"))
+            .access_node_by_id(ui.button("Use default background"))
             .unwrap()
             .is_disabled()
     );

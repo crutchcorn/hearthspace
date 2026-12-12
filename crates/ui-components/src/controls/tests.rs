@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::masonry::{
     accesskit::{Role, Toggled},
     core::{
@@ -16,8 +18,11 @@ fn choice(kind: ControlKind, role: Role) {
         (40, 24),
     );
     let id = h.root_id();
-    assert_eq!(h.access_node(id).unwrap().role(), role);
-    assert_eq!(h.access_node(id).unwrap().toggled(), Some(Toggled::True));
+    assert_eq!(h.access_node_by_id(id).unwrap().role(), role);
+    assert_eq!(
+        h.access_node_by_id(id).unwrap().toggled(),
+        Some(Toggled::True)
+    );
     h.press_tab_key(false);
     let before = h.render();
     h.process_text_event(TextEvent::key_down(Key::Character(" ".into())));
@@ -52,7 +57,7 @@ fn meter_clamps_values_and_progress_is_not_interactive() {
         (256, 8),
     );
     assert_eq!(
-        h.access_node(h.root_id()).unwrap().numeric_value(),
+        h.access_node_by_id(h.root_id()).unwrap().numeric_value(),
         Some(100.)
     );
     let mut h = TestHarness::create_with_size(
@@ -65,11 +70,11 @@ fn meter_clamps_values_and_progress_is_not_interactive() {
         (256, 8),
     );
     assert_eq!(
-        h.access_node(h.root_id()).unwrap().role(),
+        h.access_node_by_id(h.root_id()).unwrap().role(),
         Role::ProgressIndicator
     );
     assert_eq!(
-        h.access_node(h.root_id()).unwrap().numeric_value(),
+        h.access_node_by_id(h.root_id()).unwrap().numeric_value(),
         Some(0.)
     );
     h.press_tab_key(false);
@@ -155,7 +160,7 @@ mod ranged_slider {
             w.ctx.request_accessibility_update();
         });
         h.redraw();
-        let n = h.access_node(id).unwrap();
+        let n = h.access_node_by_id(id).unwrap();
         assert_eq!(n.label().as_deref(), Some("Brightness"));
         assert_eq!(n.min_numeric_value(), Some(5.));
         assert_eq!(n.numeric_value(), Some(70.));
@@ -187,7 +192,7 @@ fn labelled_checkbox_caption_click_has_one_native_action_and_one_focus_stop() {
     assert!(h.pop_action_erased().is_none());
     h.press_tab_key(false);
     assert_eq!(h.focused_widget_id(), Some(id));
-    assert_eq!(h.access_node(id).unwrap().role(), Role::CheckBox);
+    assert_eq!(h.access_node_by_id(id).unwrap().role(), Role::CheckBox);
     h.edit_root_widget(|mut w| w.ctx.set_disabled(true));
     h.mouse_move((100., 16.));
     h.mouse_button_press(Some(xilem::masonry::core::PointerButton::Primary));

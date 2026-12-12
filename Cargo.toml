@@ -35,7 +35,7 @@ exclude = [
 # Avoid implicit hardware probes for disconnected DRM connectors.
 # Provenance and removal conditions: patches/README.md.
 drm-ffi = { path = "vendor/drm-ffi" }
-# Backport the upstream fix for out-of-order AT-SPI window activation.
+# Preserve clipping-dependent registrations and AT-SPI context-menu actions.
 # Provenance and removal conditions: patches/README.md.
 accesskit_atspi_common = { path = "vendor/accesskit_atspi_common" }
 # Backport queued Wayland update cleanup when transient windows are destroyed.
@@ -47,7 +47,7 @@ winit = { path = "vendor/winit" }
 # Provenance and removal conditions: patches/README.md.
 xilem = { path = "vendor/xilem" }
 masonry_winit = { path = "vendor/masonry_winit" }
-# Keep scrollbar geometry finite across focus reveal and viewport resize.
+# Preserve finite scrollbar geometry and matching keyboard-press ownership.
 # Provenance and removal conditions: patches/README.md.
 masonry = { path = "vendor/masonry" }
 

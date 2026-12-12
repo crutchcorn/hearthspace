@@ -7,6 +7,8 @@ use crate::ui::{
     power_task::{self, Action},
     test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{accesskit::Role, core::keyboard::NamedKey};
 use xilem::view::sized_box;
 
@@ -38,12 +40,12 @@ fn reboot_opens_its_confirmation_and_initial_enter_cancels_without_queueing() {
     );
     assert_eq!(ui.harness.focused_widget_id(), Some(ui.button("Cancel")));
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::Dialog && node.label().as_deref() == Some("Reboot?")
         })
     }));
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("Save your work before restarting your computer.")
         })
     }));
@@ -74,7 +76,7 @@ fn turn_off_confirmation_queues_exact_action_once_and_disables_pending_affirmati
     );
     assert_eq!(ui.state.power.pending_action, Some(Action::PowerOff));
     let pending = ui.button("Turning off…");
-    assert!(ui.harness.access_node(pending).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(pending).unwrap().is_disabled());
     ui.activate(pending);
     ui.dispatch(&view);
     power_confirmation::confirm(&mut ui.state, "eDP-1", Confirmation::PowerOff);
@@ -92,13 +94,13 @@ fn reboot_rechecks_capability_and_rejection_keeps_cancel_available() {
     ui.rebuild(&view);
     ui.dispatch(&view);
     let reboot = ui.button("Reboot");
-    assert!(ui.harness.access_node(reboot).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(reboot).unwrap().is_disabled());
     ui.activate(reboot);
     ui.dispatch(&view);
     power_confirmation::confirm(&mut ui.state, "eDP-1", Confirmation::Reboot);
     assert!(commands.try_recv().is_err());
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("Another application is blocking reboot.")
         })
     }));
@@ -152,7 +154,7 @@ fn reboot_affirmative_routes_only_the_selected_output_and_action() {
     assert_eq!(ui.button("Cancel"), cancel);
     assert_eq!(ui.harness.focused_widget_id(), Some(cancel));
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("Reboot was denied by the session service.")
         })
     }));
@@ -200,7 +202,7 @@ fn unavailable_reboot_and_power_off_are_absent_and_cannot_arm_confirmation() {
     ] {
         assert!(!ids(&ui.harness).into_iter().any(|id| {
             ui.harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .is_some_and(|node| node.label().as_deref() == Some(name))
         }));
         power_confirmation::open(&mut ui.state, "eDP-1", action);

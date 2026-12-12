@@ -47,7 +47,7 @@ fn combo<V: WidgetView<SettingsApp, Widget: Sized>>(ui: &Ui<V>, name: &str) -> W
         .into_iter()
         .find(|id| {
             ui.harness
-                .access_node(*id)
+                .access_node_by_id(*id)
                 .is_some_and(|n| n.role() == Role::ComboBox && n.label().as_deref() == Some(name))
         })
         .unwrap()
@@ -69,7 +69,7 @@ fn native_resolution_selector_submits_supported_timing_for_the_selected_output()
     let (_dir, state, mut rx) = setup();
     let mut ui = Ui::new(state, view, (680, 800));
     let id = combo(&ui, "Resolution");
-    ui.harness.mouse_click_on(id, None);
+    ui.harness.mouse_click_on_id(id, None);
     ui.dispatch(&view);
     key(&mut ui, NamedKey::ArrowDown, view);
     key(&mut ui, NamedKey::Enter, view);
@@ -88,10 +88,10 @@ fn refresh_selector_distinguishes_fractional_rate_and_keep_waits_for_presentatio
     let mut ui = Ui::new(state, view, (680, 800));
     let id = combo(&ui, "Refresh rate");
     assert_eq!(
-        ui.harness.access_node(id).unwrap().value().as_deref(),
+        ui.harness.access_node_by_id(id).unwrap().value().as_deref(),
         Some("59.940 Hz")
     );
-    ui.harness.mouse_click_on(id, None);
+    ui.harness.mouse_click_on_id(id, None);
     ui.dispatch(&view);
     key(&mut ui, NamedKey::ArrowUp, view);
     key(&mut ui, NamedKey::Enter, view);
@@ -108,11 +108,11 @@ fn refresh_selector_distinguishes_fractional_rate_and_keep_waits_for_presentatio
     assert_eq!(ui.harness.focused_widget_id(), Some(ui.button("Revert")));
     assert!(ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|n| n.role() == Role::Dialog && n.is_modal())
     }));
     let keep = ui.button("Keep changes");
-    assert!(ui.harness.access_node(keep).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(keep).unwrap().is_disabled());
     ui.activate(keep);
     ui.dispatch(&view);
     assert!(rx.try_recv().is_err());
@@ -126,7 +126,7 @@ fn refresh_selector_distinguishes_fractional_rate_and_keep_waits_for_presentatio
         .ready = true;
     ui.rebuild(&view);
     ui.dispatch(&view);
-    assert!(!ui.harness.access_node(keep).unwrap().is_disabled());
+    assert!(!ui.harness.access_node_by_id(keep).unwrap().is_disabled());
     ui.activate(keep);
     ui.dispatch(&view);
     assert!(matches!(

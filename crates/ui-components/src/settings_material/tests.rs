@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use std::sync::Arc;
 use xilem::{
     ViewCtx,
@@ -58,7 +60,7 @@ fn material_keeps_native_button_identity_geometry_and_pointer_keyboard_actions()
     let idle = harness.render();
     harness.press_tab_key(false);
     let native_button = harness.focused_widget_id().unwrap();
-    let node = harness.access_node(native_button).unwrap();
+    let node = harness.access_node_by_id(native_button).unwrap();
     assert_eq!(node.role(), Role::Button);
     let bounds = node.bounding_box().unwrap();
     let focused = harness.render();
@@ -79,7 +81,7 @@ fn material_keeps_native_button_identity_geometry_and_pointer_keyboard_actions()
         harness.pop_action::<ButtonPress>().unwrap().1,
         native_button
     );
-    harness.mouse_click_on(native_button, None);
+    harness.mouse_click_on_id(native_button, None);
     assert_eq!(
         harness.pop_action::<ButtonPress>().unwrap().1,
         native_button
@@ -102,7 +104,10 @@ fn material_keeps_native_button_identity_geometry_and_pointer_keyboard_actions()
     harness.redraw();
     assert_eq!(harness.focused_widget_id(), Some(native_button));
     assert_eq!(
-        harness.access_node(native_button).unwrap().bounding_box(),
+        harness
+            .access_node_by_id(native_button)
+            .unwrap()
+            .bounding_box(),
         Some(bounds)
     );
 
@@ -111,8 +116,13 @@ fn material_keeps_native_button_identity_geometry_and_pointer_keyboard_actions()
         disabled.rebuild(&selected, &mut view_state, &mut ctx, root, &mut state);
     });
     harness.redraw();
-    assert!(harness.access_node(native_button).unwrap().is_disabled());
-    harness.mouse_click_on(native_button, None);
+    assert!(
+        harness
+            .access_node_by_id(native_button)
+            .unwrap()
+            .is_disabled()
+    );
+    harness.mouse_click_on_id(native_button, None);
     assert!(harness.pop_action::<ButtonPress>().is_none());
 }
 
@@ -153,7 +163,7 @@ fn live_palette_repaints_material_and_keeps_native_focus_and_identity() {
     );
     harness.press_tab_key(false);
     let button = harness.focused_widget_id().unwrap();
-    let bounds = harness.access_node(button).unwrap().bounding_box();
+    let bounds = harness.access_node_by_id(button).unwrap().bounding_box();
     let before = harness.render();
     let next = Palette::new(Appearance {
         color_mode: ColorMode::Dark,
@@ -165,7 +175,10 @@ fn live_palette_repaints_material_and_keeps_native_focus_and_identity() {
     )));
     assert_ne!(before, harness.render());
     assert_eq!(harness.focused_widget_id(), Some(button));
-    assert_eq!(harness.access_node(button).unwrap().bounding_box(), bounds);
+    assert_eq!(
+        harness.access_node_by_id(button).unwrap().bounding_box(),
+        bounds
+    );
     harness.process_text_event(TextEvent::key_down(Key::Named(NamedKey::Enter)));
     harness.process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     assert_eq!(harness.pop_action::<ButtonPress>().unwrap().1, button);
@@ -206,8 +219,8 @@ fn enabling_a_form_button_repaints_like_a_fresh_enabled_button() {
     let button = retained
         .focused_widget_id()
         .expect("enabled button is focusable");
-    assert!(!retained.access_node(button).unwrap().is_disabled());
-    retained.focus_on(None);
+    assert!(!retained.access_node_by_id(button).unwrap().is_disabled());
+    retained.focus_on_id(None);
     let actual = retained.render();
     let (root, _) = save(false).build(&mut ctx, &mut state);
     let mut fresh = TestHarness::create_with_size(
@@ -223,6 +236,6 @@ fn enabling_a_form_button_repaints_like_a_fresh_enabled_button() {
         actual == fresh.render(),
         "enabled appearance must not depend on initial state"
     );
-    retained.mouse_click_on(button, None);
+    retained.mouse_click_on_id(button, None);
     assert_eq!(retained.pop_action::<ButtonPress>().unwrap().1, button);
 }

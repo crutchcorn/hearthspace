@@ -1,5 +1,7 @@
 //! Keyboard activation belongs to the button that received the original press.
 use super::SemanticButton;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::masonry::{
     core::{
         TextEvent, Widget,
@@ -31,9 +33,9 @@ fn focus_transfer_cancels_press(first: impl Widget, second: impl Widget) {
         Flex::row().with_fixed(first).with_fixed(second).prepare(),
     );
     let enter = Key::Named(NamedKey::Enter);
-    harness.focus_on(Some(first_id));
+    harness.focus_on_id(Some(first_id));
     harness.process_text_event(TextEvent::key_down(enter.clone()));
-    harness.focus_on(Some(second_id));
+    harness.focus_on_id(Some(second_id));
     harness.process_text_event(repeat_down(enter.clone()));
     harness.process_text_event(TextEvent::key_up(enter.clone()));
     assert!(
@@ -41,7 +43,7 @@ fn focus_transfer_cancels_press(first: impl Widget, second: impl Widget) {
         "Focus and repeats cannot transfer a press"
     );
 
-    harness.focus_on(Some(first_id));
+    harness.focus_on_id(Some(first_id));
     harness.process_text_event(TextEvent::key_up(enter.clone()));
     assert!(
         harness.pop_action_erased().is_none(),
@@ -75,12 +77,12 @@ fn disabling_cancels_press(widget: impl Widget) {
     let mut harness = TestHarness::create(crate::hearthspace_light_properties(), widget.prepare());
     let id = harness.root_id();
     let space = Key::Character(" ".into());
-    harness.focus_on(Some(id));
+    harness.focus_on_id(Some(id));
     harness.process_text_event(TextEvent::key_down(space.clone()));
     harness.edit_root_widget(|mut button| button.ctx.set_disabled(true));
     assert_eq!(harness.focused_widget_id(), None);
     harness.edit_root_widget(|mut button| button.ctx.set_disabled(false));
-    harness.focus_on(Some(id));
+    harness.focus_on_id(Some(id));
     harness.process_text_event(TextEvent::key_up(space.clone()));
     assert!(harness.pop_action_erased().is_none());
     harness.process_text_event(TextEvent::key_down(space.clone()));
@@ -105,7 +107,7 @@ fn window_blur_cancels_press(widget: impl Widget) {
     let mut harness = TestHarness::create(crate::hearthspace_light_properties(), widget.prepare());
     let id = harness.root_id();
     let enter = Key::Named(NamedKey::Enter);
-    harness.focus_on(Some(id));
+    harness.focus_on_id(Some(id));
     harness.process_text_event(TextEvent::key_down(enter.clone()));
     harness.process_text_event(TextEvent::WindowFocusChange(false));
     harness.process_text_event(TextEvent::WindowFocusChange(true));
@@ -136,7 +138,7 @@ fn native_button_requires_matching_logical_and_physical_activation_keys() {
         Button::with_text("Activate").prepare(),
     );
     let id = harness.root_id();
-    harness.focus_on(Some(id));
+    harness.focus_on_id(Some(id));
     let enter = Key::Named(NamedKey::Enter);
     harness.process_text_event(TextEvent::key_up(enter.clone()));
     assert!(harness.pop_action_erased().is_none());

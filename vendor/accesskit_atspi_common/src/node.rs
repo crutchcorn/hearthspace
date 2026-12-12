@@ -9,10 +9,10 @@
 // found in the LICENSE.chromium file.
 
 use accesskit::{
-    Action, ActionData, ActionRequest, Affine, Live, NodeId as LocalNodeId, Orientation, Point,
-    Rect, Role, Toggled, TreeId,
+    Action, ActionData, ActionRequest, Affine, Live, NodeId, Orientation, Point, Rect, Role,
+    Toggled, TreeId,
 };
-use accesskit_consumer::{FilterResult, Node, NodeId, Tree, TreeState};
+use accesskit_consumer::{FilterResult, FullNodeId, NodeRef, Tree, TreeState};
 use atspi_common::{
     CoordType, Granularity, Interface, InterfaceSet, Layer, Politeness, RelationType,
     Role as AtspiRole, ScrollType, State, StateSet,
@@ -20,12 +20,11 @@ use atspi_common::{
 use std::{
     collections::HashMap,
     hash::{Hash, Hasher},
-    iter::FusedIterator,
     sync::{Arc, RwLock, RwLockReadGuard, Weak},
 };
 
 use crate::{
-    Action as AtspiAction, Error, ObjectEvent, Property, Rect as AtspiRect, Result,
+    Action as AtspiAction, DocumentEvent, Error, ObjectEvent, Property, Rect as AtspiRect, Result,
     adapter::Adapter,
     context::{AppContext, Context},
     filters::filter,
@@ -33,7 +32,7 @@ use crate::{
     util::*,
 };
 
-pub(crate) struct NodeWrapper<'a>(pub(crate) &'a Node<'a>);
+pub(crate) struct NodeWrapper<'a>(pub(crate) &'a NodeRef<'a>);
 
 impl NodeWrapper<'_> {
     pub(crate) fn name(&self) -> Option<String> {
@@ -48,17 +47,40 @@ impl NodeWrapper<'_> {
         self.0.description()
     }
 
-    pub(crate) fn parent_id(&self) -> Option<NodeId> {
+    pub(crate) fn parent_id(&self) -> Option<FullNodeId> {
         self.0.parent_id()
     }
 
-    pub(crate) fn id(&self) -> NodeId {
+    pub(crate) fn id(&self) -> FullNodeId {
         self.0.id()
     }
 
-    fn filtered_child_ids(
+    pub(crate) fn cache_node(
         &self,
-    ) -> impl DoubleEndedIterator<Item = NodeId> + FusedIterator<Item = NodeId> + '_ {
+        adapter_id: usize,
+        index_in_parent: i32,
+        child_count: i32,
+        window_focused: bool,
+    ) -> CacheNode {
+        let parent = self
+            .0
+            .filtered_parent(&filter)
+            .map_or(NodeIdOrRoot::Root, |node| NodeIdOrRoot::Node(node.id()));
+        CacheNode {
+            adapter_id,
+            id: self.id(),
+            parent,
+            index_in_parent,
+            child_count,
+            interfaces: self.interfaces(),
+            name: self.name().unwrap_or_default(),
+            description: self.description().unwrap_or_default(),
+            role: self.role(),
+            states: self.state(window_focused),
+        }
+    }
+
+    fn filtered_child_ids(&self) -> impl DoubleEndedIterator<Item = FullNodeId> {
         self.0.filtered_children(&filter).map(|child| child.id())
     }
 
@@ -314,6 +336,9 @@ impl NodeWrapper<'_> {
         if atspi_role != AtspiRole::ToggleButton && state.toggled().is_some() {
             atspi_state.insert(State::Checkable);
         }
+        if state.is_busy() {
+            atspi_state.insert(State::Busy);
+        }
         if state.is_modal() {
             atspi_state.insert(State::Modal);
         }
@@ -348,10 +373,12 @@ impl NodeWrapper<'_> {
             _ => {}
         }
 
-        if state.is_read_only_supported() && state.is_read_only_or_disabled() {
-            atspi_state.insert(State::ReadOnly);
-        } else {
-            atspi_state.insert(State::Enabled | State::Sensitive);
+        if !state.is_disabled() {
+            if state.is_read_only_supported() && state.is_read_only() {
+                atspi_state.insert(State::ReadOnly);
+            } else {
+                atspi_state.insert(State::Enabled | State::Sensitive);
+            }
         }
 
         if self.is_focused() {
@@ -375,6 +402,10 @@ impl NodeWrapper<'_> {
             .map(|s| s.to_string())
     }
 
+    fn html_id(&self) -> Option<&str> {
+        self.0.html_id()
+    }
+
     fn braille_label(&self) -> Option<&str> {
         self.0.braille_label()
     }
@@ -393,6 +424,9 @@ impl NodeWrapper<'_> {
         }
         if let Some(size_of_set) = self.size_of_set() {
             attributes.insert("setsize", size_of_set);
+        }
+        if let Some(html_id) = self.html_id() {
+            attributes.insert("id", html_id.to_string());
         }
         if let Some(label) = self.braille_label() {
             attributes.insert("braillelabel", label.to_string());
@@ -416,8 +450,23 @@ impl NodeWrapper<'_> {
         self.0.raw_bounds().is_some() || self.is_root()
     }
 
+    fn supports_document(&self) -> bool {
+        matches!(self.0.role(), Role::RootWebArea | Role::PdfRoot)
+    }
+
+    fn supports_editable_text(&self) -> bool {
+        self.0.is_text_input() && self.0.supports_text_ranges()
+    }
+
     fn supports_hyperlink(&self) -> bool {
         self.0.supports_url()
+    }
+
+    fn supports_image(&self) -> bool {
+        matches!(
+            self.0.role(),
+            Role::Canvas | Role::DocCover | Role::GraphicsSymbol | Role::Image | Role::SvgRoot
+        )
     }
 
     fn supports_selection(&self) -> bool {
@@ -440,8 +489,17 @@ impl NodeWrapper<'_> {
         if self.supports_component() {
             interfaces.insert(Interface::Component);
         }
+        if self.supports_document() {
+            interfaces.insert(Interface::Document);
+        }
+        if self.supports_editable_text() {
+            interfaces.insert(Interface::EditableText);
+        }
         if self.supports_hyperlink() {
             interfaces.insert(Interface::Hyperlink);
+        }
+        if self.supports_image() {
+            interfaces.insert(Interface::Image);
         }
         if self.supports_selection() {
             interfaces.insert(Interface::Selection);
@@ -516,6 +574,25 @@ impl NodeWrapper<'_> {
         })
     }
 
+    fn document_attributes(&self) -> HashMap<&'static str, String> {
+        let mut attributes = HashMap::new();
+        if let Some(title) = self.0.label() {
+            attributes.insert("Title", title);
+        }
+        if let Some(uri) = self.0.url() {
+            attributes.insert("URI", uri.to_string());
+        }
+
+        attributes
+    }
+
+    fn document_attribute_value(&self, name: &str) -> Option<String> {
+        self.document_attributes()
+            .into_iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value)
+    }
+
     fn current_value(&self) -> Option<f64> {
         self.0.numeric_value()
     }
@@ -530,6 +607,7 @@ impl NodeWrapper<'_> {
         self.notify_property_changes(adapter, old);
         self.notify_bounds_changes(window_bounds, adapter, old);
         self.notify_children_changes(adapter, old);
+        self.notify_document_changes(adapter, old);
     }
 
     fn notify_state_changes(&self, adapter: &Adapter, old: &NodeWrapper<'_>) {
@@ -612,9 +690,15 @@ impl NodeWrapper<'_> {
         }
     }
 
+    fn notify_document_changes(&self, adapter: &Adapter, old: &NodeWrapper<'_>) {
+        if self.supports_document() && old.0.is_busy() && !self.0.is_busy() {
+            adapter.emit_document_event(self.id(), DocumentEvent::LoadComplete);
+        }
+    }
+
     fn notify_children_changes(&self, adapter: &Adapter, old: &NodeWrapper<'_>) {
-        let old_filtered_children = old.filtered_child_ids().collect::<Vec<NodeId>>();
-        let new_filtered_children = self.filtered_child_ids().collect::<Vec<NodeId>>();
+        let old_filtered_children = old.filtered_child_ids().collect::<Vec<FullNodeId>>();
+        let new_filtered_children = self.filtered_child_ids().collect::<Vec<FullNodeId>>();
         for (index, child) in new_filtered_children.iter().enumerate() {
             if !old_filtered_children.contains(child) {
                 adapter.emit_object_event(self.id(), ObjectEvent::ChildAdded(index, *child));
@@ -632,11 +716,11 @@ impl NodeWrapper<'_> {
 pub struct PlatformNode {
     context: Weak<Context>,
     adapter_id: usize,
-    id: NodeId,
+    id: FullNodeId,
 }
 
 impl PlatformNode {
-    pub(crate) fn new(context: &Arc<Context>, adapter_id: usize, id: NodeId) -> Self {
+    pub(crate) fn new(context: &Arc<Context>, adapter_id: usize, id: FullNodeId) -> Self {
         Self {
             context: Arc::downgrade(context),
             adapter_id,
@@ -677,7 +761,7 @@ impl PlatformNode {
 
     fn resolve_with_context<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>, &'a Tree, &Context) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>, &'a Tree, &Context) -> Result<T>,
     {
         self.with_tree_and_context(|tree, context| {
             if let Some(node) = tree.state().node_by_id(self.id) {
@@ -690,7 +774,7 @@ impl PlatformNode {
 
     fn resolve_for_selection_with_context<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>, &'a Tree, &Context) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>, &'a Tree, &Context) -> Result<T>,
     {
         self.resolve_with_context(|node, tree, context| {
             let wrapper = NodeWrapper(&node);
@@ -704,7 +788,7 @@ impl PlatformNode {
 
     fn resolve_for_text_with_context<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>, &'a Tree, &Context) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>, &'a Tree, &Context) -> Result<T>,
     {
         self.resolve_with_context(|node, tree, context| {
             let wrapper = NodeWrapper(&node);
@@ -718,14 +802,14 @@ impl PlatformNode {
 
     fn resolve<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>) -> Result<T>,
     {
         self.resolve_with_context(|node, _, _| f(node))
     }
 
     fn resolve_for_selection<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>) -> Result<T>,
     {
         self.resolve(|node| {
             let wrapper = NodeWrapper(&node);
@@ -739,14 +823,14 @@ impl PlatformNode {
 
     fn resolve_for_text<F, T>(&self, f: F) -> Result<T>
     where
-        for<'a> F: FnOnce(Node<'a>) -> Result<T>,
+        for<'a> F: FnOnce(NodeRef<'a>) -> Result<T>,
     {
         self.resolve_for_text_with_context(|node, _, _| f(node))
     }
 
-    fn do_action_internal<F>(&self, target: NodeId, f: F) -> Result<()>
+    fn do_action_internal<F>(&self, target: FullNodeId, f: F) -> Result<()>
     where
-        F: FnOnce(&TreeState, &Context, LocalNodeId, TreeId) -> ActionRequest,
+        F: FnOnce(&TreeState, &Context, NodeId, TreeId) -> ActionRequest,
     {
         let context = self.upgrade_context()?;
         let tree = context.read_tree();
@@ -774,7 +858,7 @@ impl PlatformNode {
         })
     }
 
-    pub fn relative(&self, id: NodeId) -> Self {
+    pub fn relative(&self, id: FullNodeId) -> Self {
         Self {
             context: self.context.clone(),
             adapter_id: self.adapter_id,
@@ -788,7 +872,7 @@ impl PlatformNode {
     }
 
     pub fn toolkit_name(&self) -> Result<String> {
-        self.with_tree_state(|state| Ok(state.toolkit_name().unwrap_or_default().to_string()))
+        self.with_tree_state(|state| Ok(state.toolkit_name().to_string()))
     }
 
     pub fn toolkit_version(&self) -> Result<String> {
@@ -815,7 +899,7 @@ impl PlatformNode {
         self.adapter_id
     }
 
-    pub fn id(&self) -> NodeId {
+    pub fn id(&self) -> FullNodeId {
         self.id
     }
 
@@ -829,7 +913,7 @@ impl PlatformNode {
         })
     }
 
-    pub fn child_at_index(&self, index: usize) -> Result<Option<NodeId>> {
+    pub fn child_at_index(&self, index: usize) -> Result<Option<FullNodeId>> {
         self.resolve(|node| {
             let child = node
                 .filtered_children(&filter)
@@ -839,7 +923,7 @@ impl PlatformNode {
         })
     }
 
-    pub fn map_children<T, I>(&self, f: impl Fn(NodeId) -> I) -> Result<T>
+    pub fn map_children<T, I>(&self, f: impl Fn(FullNodeId) -> I) -> Result<T>
     where
         T: FromIterator<I>,
     {
@@ -854,15 +938,47 @@ impl PlatformNode {
     }
 
     pub fn index_in_parent(&self) -> Result<i32> {
-        self.resolve(|node| {
-            i32::try_from(node.preceding_filtered_siblings(&filter).count())
-                .map_err(|_| Error::IndexOutOfRange)
+        self.resolve_with_context(|node, _tree, context| {
+            if node.filtered_parent(&filter).is_some() {
+                i32::try_from(node.preceding_filtered_siblings(&filter).count())
+                    .map_err(|_| Error::IndexOutOfRange)
+            } else {
+                let index = context
+                    .read_app_context()
+                    .adapter_index(self.adapter_id)
+                    .map_err(|_| Error::Defunct)?;
+                i32::try_from(index).map_err(|_| Error::IndexOutOfRange)
+            }
+        })
+    }
+
+    pub fn cache_node(&self) -> Result<CacheNode> {
+        self.resolve_with_context(|node, tree, context| {
+            let index_in_parent = if node.filtered_parent(&filter).is_some() {
+                i32::try_from(node.preceding_filtered_siblings(&filter).count())
+                    .map_err(|_| Error::IndexOutOfRange)?
+            } else {
+                let index = context
+                    .read_app_context()
+                    .adapter_index(self.adapter_id)
+                    .map_err(|_| Error::Defunct)?;
+                i32::try_from(index).map_err(|_| Error::IndexOutOfRange)?
+            };
+            let child_count = i32::try_from(node.filtered_children(&filter).count())
+                .map_err(|_| Error::TooManyChildren)?;
+            let wrapper = NodeWrapper(&node);
+            Ok(wrapper.cache_node(
+                self.adapter_id,
+                index_in_parent,
+                child_count,
+                tree.state().focus_id().is_some(),
+            ))
         })
     }
 
     pub fn relation_set<T>(
         &self,
-        f: impl Fn(NodeId) -> T,
+        f: impl Fn(FullNodeId) -> T,
     ) -> Result<HashMap<RelationType, Vec<T>>> {
         self.resolve(|node| {
             let mut relations = HashMap::new();
@@ -919,11 +1035,35 @@ impl PlatformNode {
         })
     }
 
+    pub fn supports_document(&self) -> Result<bool> {
+        self.resolve(|node| Ok(NodeWrapper(&node).supports_document()))
+    }
+
+    pub fn document_attributes(&self) -> Result<HashMap<&'static str, String>> {
+        self.resolve(|node| Ok(NodeWrapper(&node).document_attributes()))
+    }
+
+    pub fn document_attribute_value(&self, name: &str) -> Result<String> {
+        self.resolve(|node| {
+            Ok(NodeWrapper(&node)
+                .document_attribute_value(name)
+                .unwrap_or_default())
+        })
+    }
+
+    pub fn supports_editable_text(&self) -> Result<bool> {
+        self.resolve(|node| Ok(NodeWrapper(&node).supports_editable_text()))
+    }
+
     pub fn supports_hyperlink(&self) -> Result<bool> {
         self.resolve(|node| {
             let wrapper = NodeWrapper(&node);
             Ok(wrapper.supports_hyperlink())
         })
+    }
+
+    pub fn supports_image(&self) -> Result<bool> {
+        self.resolve(|node| Ok(NodeWrapper(&node).supports_image()))
     }
 
     pub fn supports_selection(&self) -> Result<bool> {
@@ -1023,7 +1163,7 @@ impl PlatformNode {
         x: i32,
         y: i32,
         coord_type: CoordType,
-    ) -> Result<Option<NodeId>> {
+    ) -> Result<Option<FullNodeId>> {
         self.resolve_with_context(|node, _, context| {
             let window_bounds = context.read_root_window_bounds();
             let point = window_bounds.atspi_point_to_accesskit_point(
@@ -1098,6 +1238,23 @@ impl PlatformNode {
         Ok(true)
     }
 
+    pub fn set_text_contents(&self, value: &str) -> Result<bool> {
+        self.resolve_with_context(|node, tree, context| {
+            if node.is_read_only() {
+                return Ok(false);
+            }
+            let (target_node, target_tree) =
+                tree.state().locate_node(self.id).ok_or(Error::Defunct)?;
+            context.do_action(ActionRequest {
+                action: Action::SetValue,
+                target_tree,
+                target_node,
+                data: Some(ActionData::Value(value.into())),
+            });
+            Ok(true)
+        })
+    }
+
     pub fn n_anchors(&self) -> Result<i32> {
         self.resolve(|node| if node.url().is_some() { Ok(1) } else { Ok(0) })
     }
@@ -1116,7 +1273,7 @@ impl PlatformNode {
         })
     }
 
-    pub fn hyperlink_object(&self, index: i32) -> Result<Option<NodeId>> {
+    pub fn hyperlink_object(&self, index: i32) -> Result<Option<FullNodeId>> {
         self.resolve(|_| {
             if index == 0 {
                 Ok(Some(self.id))
@@ -1140,6 +1297,24 @@ impl PlatformNode {
         self.resolve(|node| Ok(node.url().is_some()))
     }
 
+    pub fn image_description(&self) -> Result<String> {
+        self.description()
+    }
+
+    pub fn image_extents(&self, coord_type: CoordType) -> Result<AtspiRect> {
+        self.extents(coord_type)
+    }
+
+    pub fn image_position(&self, coord_type: CoordType) -> Result<(i32, i32)> {
+        let extents = self.image_extents(coord_type)?;
+        Ok((extents.x, extents.y))
+    }
+
+    pub fn image_size(&self) -> Result<(i32, i32)> {
+        let extents = self.image_extents(CoordType::Window)?;
+        Ok((extents.width, extents.height))
+    }
+
     pub fn n_selected_children(&self) -> Result<i32> {
         self.resolve_for_selection(|node| {
             node.items(filter)
@@ -1150,7 +1325,7 @@ impl PlatformNode {
         })
     }
 
-    pub fn selected_child(&self, selected_child_index: usize) -> Result<Option<NodeId>> {
+    pub fn selected_child(&self, selected_child_index: usize) -> Result<Option<FullNodeId>> {
         self.resolve_for_selection(|node| {
             Ok(node
                 .items(filter)
@@ -1670,10 +1845,30 @@ impl PlatformRoot {
         self.resolve_app_context(|context| Ok(context.name.clone().unwrap_or_default()))
     }
 
+    pub fn description(&self) -> Result<String> {
+        Ok(String::new())
+    }
+
     pub fn child_count(&self) -> Result<i32> {
         self.resolve_app_context(|context| {
             i32::try_from(context.adapters.len()).map_err(|_| Error::TooManyChildren)
         })
+    }
+
+    pub fn interfaces(&self) -> InterfaceSet {
+        InterfaceSet::new(Interface::Accessible | Interface::Application)
+    }
+
+    pub fn role(&self) -> AtspiRole {
+        AtspiRole::Application
+    }
+
+    pub fn index_in_parent(&self) -> i32 {
+        -1
+    }
+
+    pub fn state(&self) -> StateSet {
+        StateSet::empty()
     }
 
     pub fn child_at_index(&self, index: usize) -> Result<Option<PlatformNode>> {
@@ -1686,7 +1881,7 @@ impl PlatformRoot {
         })
     }
 
-    pub fn child_id_at_index(&self, index: usize) -> Result<Option<(usize, NodeId)>> {
+    pub fn child_id_at_index(&self, index: usize) -> Result<Option<(usize, FullNodeId)>> {
         self.resolve_app_context(|context| {
             let child = context
                 .adapters
@@ -1711,7 +1906,7 @@ impl PlatformRoot {
         })
     }
 
-    pub fn map_child_ids<T, I>(&self, f: impl Fn((usize, NodeId)) -> I) -> Result<T>
+    pub fn map_child_ids<T, I>(&self, f: impl Fn((usize, FullNodeId)) -> I) -> Result<T>
     where
         T: FromIterator<I>,
     {
@@ -1747,6 +1942,111 @@ impl PlatformRoot {
         app_context.id = Some(id);
         Ok(())
     }
+
+    pub fn map_descendants<T, I>(&self, f: impl Fn(PlatformNode, usize, usize) -> I) -> Result<T>
+    where
+        T: FromIterator<I>,
+    {
+        fn collect_descendants<I>(
+            node: NodeRef<'_>,
+            index_in_parent: usize,
+            adapter_id: usize,
+            context: &Arc<Context>,
+            f: &impl Fn(PlatformNode, usize, usize) -> I,
+            results: &mut Vec<I>,
+        ) {
+            let children: Vec<_> = node.filtered_children(&filter).collect();
+            let platform_node = PlatformNode::new(context, adapter_id, node.id());
+            results.push(f(platform_node, index_in_parent, children.len()));
+            for (child_index, child) in children.into_iter().enumerate() {
+                collect_descendants(child, child_index, adapter_id, context, f, results);
+            }
+        }
+
+        self.resolve_app_context(|context| {
+            let mut results = Vec::new();
+
+            for (adapter_slot, (adapter_id, adapter_context)) in context.adapters.iter().enumerate()
+            {
+                let tree = adapter_context.read_tree();
+                let state = tree.state();
+                let root = state.root();
+
+                collect_descendants(
+                    root,
+                    adapter_slot,
+                    *adapter_id,
+                    adapter_context,
+                    &f,
+                    &mut results,
+                );
+            }
+
+            Ok(results.into_iter().collect())
+        })
+    }
+
+    pub fn map_descendant_cache_nodes<T, I>(&self, f: impl Fn(CacheNode) -> I) -> Result<T>
+    where
+        T: FromIterator<I>,
+    {
+        fn collect_descendants<I>(
+            node: NodeRef<'_>,
+            index_in_parent: i32,
+            adapter_id: usize,
+            window_focused: bool,
+            f: &impl Fn(CacheNode) -> I,
+            results: &mut Vec<Result<I>>,
+        ) {
+            let children: Vec<_> = node.filtered_children(&filter).collect();
+            let child_count = match i32::try_from(children.len()) {
+                Ok(count) => count,
+                Err(_) => {
+                    results.push(Err(Error::TooManyChildren));
+                    return;
+                }
+            };
+            let wrapper = NodeWrapper(&node);
+            let cache_node =
+                wrapper.cache_node(adapter_id, index_in_parent, child_count, window_focused);
+            results.push(Ok(f(cache_node)));
+            for (child_index, child) in children.into_iter().enumerate() {
+                let child_index = match i32::try_from(child_index) {
+                    Ok(index) => index,
+                    Err(_) => {
+                        results.push(Err(Error::IndexOutOfRange));
+                        return;
+                    }
+                };
+                collect_descendants(child, child_index, adapter_id, window_focused, f, results);
+            }
+        }
+
+        self.resolve_app_context(|context| {
+            let mut results = Vec::new();
+
+            for (adapter_slot, (adapter_id, adapter_context)) in context.adapters.iter().enumerate()
+            {
+                let tree = adapter_context.read_tree();
+                let state = tree.state();
+                let root = state.root();
+                let index_in_parent =
+                    i32::try_from(adapter_slot).map_err(|_| Error::IndexOutOfRange)?;
+                let window_focused = state.focus_id().is_some();
+
+                collect_descendants(
+                    root,
+                    index_in_parent,
+                    *adapter_id,
+                    window_focused,
+                    &f,
+                    &mut results,
+                );
+            }
+
+            results.into_iter().collect()
+        })
+    }
 }
 
 impl PartialEq for PlatformRoot {
@@ -1763,6 +2063,19 @@ impl Hash for PlatformRoot {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NodeIdOrRoot {
-    Node(NodeId),
+    Node(FullNodeId),
     Root,
+}
+
+pub struct CacheNode {
+    pub adapter_id: usize,
+    pub id: FullNodeId,
+    pub parent: NodeIdOrRoot,
+    pub index_in_parent: i32,
+    pub child_count: i32,
+    pub interfaces: InterfaceSet,
+    pub name: String,
+    pub description: String,
+    pub role: AtspiRole,
+    pub states: StateSet,
 }

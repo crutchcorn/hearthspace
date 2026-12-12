@@ -90,7 +90,7 @@ impl Dependency {
             }
             digest.update(&bytes[..len]);
         }
-        if format!("{:x}", digest.finalize()) != receipt.sha256 {
+        if hex::encode(digest.finalize()) != receipt.sha256 {
             return Err(io::Error::other(
                 "Xwayland binary SHA-256 does not match its receipt",
             ));

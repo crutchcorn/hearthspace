@@ -1,5 +1,7 @@
 //! Dispatch every input phase as the native event loop does.
 use crate::ui::{state::ShellState, test_support::Ui};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::core::{
     PointerButton, PointerButtonEvent, PointerEvent, PointerInfo, PointerState, PointerType,
     PointerUpdate, TextEvent, WidgetId,
@@ -30,7 +32,7 @@ pub(super) fn click<V: WidgetView<ShellState>>(
 ) where
     V::Widget: Sized,
 {
-    ui.harness.mouse_move_to(id);
+    ui.harness.mouse_move_to_id(id);
     ui.dispatch(build);
     ui.harness.mouse_button_press(Some(PointerButton::Primary));
     ui.dispatch(build);
@@ -49,7 +51,12 @@ pub(super) fn touch<V: WidgetView<ShellState>>(
 {
     // ScrollIntoView updates layout before it updates the accessibility bounds.
     ui.dispatch(build);
-    let bounds = ui.harness.access_node(id).unwrap().bounding_box().unwrap();
+    let bounds = ui
+        .harness
+        .access_node_by_id(id)
+        .unwrap()
+        .bounding_box()
+        .unwrap();
     let pointer = PointerInfo {
         pointer_id: Some(PointerId::PRIMARY),
         persistent_device_id: None,

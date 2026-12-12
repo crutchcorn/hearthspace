@@ -49,35 +49,29 @@ basis, regression boundary, installation, and removal conditions.
 
 ## AccessKit AT-SPI adapter ordering
 
-- **Dependency:** `accesskit_atspi_common` 0.18.1, vendored in
-  [`vendor/accesskit_atspi_common`](../vendor/accesskit_atspi_common/).
-- **Patch:** [keep adapters sorted by ID](accesskit-atspi-adapter-order.patch),
-  backported from upstream commit
-  [`fb7efa8cdbe6ebb48106f30c1c66163ebc781b49`](https://github.com/AccessKit/accesskit/commit/fb7efa8cdbe6ebb48106f30c1c66163ebc781b49).
-- **Reason:** the four shell corners create separate Wayland windows. When AT-SPI
-  activates, their first redraws can arrive out of creation order. AccessKit
-  appended adapters to a vector but used binary search to find them, causing a
-  panic followed by an abort during cleanup. Sorted insertion preserves that
-  lookup invariant without changing shell window or accessibility behavior.
-- **Upstream:** [issue 820](https://github.com/AccessKit/accesskit/issues/820) and
-  [merged fix 821](https://github.com/AccessKit/accesskit/pull/821). As of
-  2026-10-17, the latest compatible release is 0.18.1, and the fix has not shipped
-  in a release. Only the `atspi-common` change is needed here: Winit creates
-  adapters on the same event-loop thread, while their deferred activation order
-  varies. The upstream Unix message-queue change addresses concurrent creation.
-- **Verification:**
-  `cargo test -p hearthspace-shell --test accesskit_adapter_order` registers
-  windows in order 2, 0, 1 and checks accessibility enumeration, updates, removal,
-  and reactivation. It fails against the original 0.18.1 implementation. Shell
-  acceptance additionally exercises the real private AT-SPI bus.
-- **Removal:** upgrade the AccessKit version used by Xilem/Masonry to a compatible
-  upstream release containing this fix. Remove the Cargo patch, vendored package,
-  and patch file, refresh `Cargo.lock`, and rerun the regression and shell
-  acceptance with accessibility enabled before removing this ledger entry.
+- **Dependency:** `accesskit_atspi_common` 0.21.2, from revision
+  [`6d0a5fef`](https://github.com/AccessKit/accesskit/tree/6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8/adapters/atspi-common).
+- **Status:** the sorted-adapter fix is upstream. The local
+  `accesskit-atspi-adapter-order.patch` has been retired during the Xilem/Masonry
+  0.5 migration. Upstream `src/context.rs` matches the repaired implementation.
+  The original repair backported
+  [`fb7efa8c`](https://github.com/AccessKit/accesskit/commit/fb7efa8cdbe6ebb48106f30c1c66163ebc781b49)
+  for [issue 820](https://github.com/AccessKit/accesskit/issues/820).
+- **Reason:** deferred activation of independent shell windows can arrive in a
+  different order from creation. Insertion must preserve the ordering required
+  by adapter lookup.
+- **Verification:** keep
+  `cargo test --locked -p hearthspace-shell --test accesskit_adapter_order`.
+  It registers windows in order 2, 0, 1 and checks enumeration, updates, removal,
+  and reactivation. This remains a regression even though the fix is upstream.
+  It passes on both unmodified 0.21.2 and the refreshed vendored adapter.
+- **Remaining vendoring:** clipping registration and context-menu actions below
+  still require local source changes. Do not remove that override merely because
+  adapter ordering is fixed.
 
 ## AccessKit clipped-node registration
 
-- **Dependency:** the same vendored `accesskit_atspi_common` 0.18.1.
+- **Dependency:** the same vendored `accesskit_atspi_common` 0.21.2.
 - **Patch:** [refresh clipping-dependent registrations](accesskit-atspi-clipped-nodes.patch),
   a local fix in `src/adapter.rs` and `src/adapter/filter_updates.rs`.
 - **Reason:** at 4× scale, Background settings initially places Photo fit and its
@@ -93,32 +87,30 @@ basis, regression boundary, installation, and removal conditions.
   containers. Ordinary value/text updates do not trigger a scope traversal; the
   extra work is limited to affected clipping scopes, with no persistent cache
   or public API change.
-- **Upstream:** checked on 2026-10-20. The
-  [package releases](https://crates.io/crates/accesskit_atspi_common/versions)
-  still have 0.18.1 as the latest 0.18.x release. Current
-  [adapter source at `a39329d`](https://github.com/AccessKit/accesskit/blob/a39329d281a9381510496c17e81e87763edbb8bb/adapters/atspi-common/src/adapter.rs)
-  retains the same callback-only registration logic. The clipping filter was
-  introduced in [PR 574](https://github.com/AccessKit/accesskit/pull/574).
-  No existing issue or fix for this specific registration gap was found; no
-  upstream report has been published.
+- **Upstream:** the released 0.21.2 adapter still processes registration from
+  node-update callbacks without revisiting unchanged descendants after clipping
+  changes. The local repair now uses the consumer's `NodeRef` and `FullNodeId`;
+  it preserves upstream cache events and the new multi-tree implementation.
+  The clipping policy originated in [PR 574](https://github.com/AccessKit/accesskit/pull/574).
 - **Verification:**
   `cargo test -p hearthspace-shell --test accesskit_clipped_nodes --test accesskit_adapter_order`
   checks entering/leaving view after ancestor scrolling, viewport resize,
   sibling movement/reordering, nested clips, and simultaneous updates. It also
   checks balanced interfaces and registration before `ChildAdded` events.
-  The initial three clipping regressions fail against unpatched 0.18.1.
+  The initial regressions exposed the original 0.18.1 defect; rerun the retained
+  cases against the refreshed release. Unmodified 0.21.2 still fails these
+  cases; the refreshed clipping repair passes them.
   Validate the real Settings Photo fit control through the private AT-SPI bus
   after scrolling at 4× scale.
 - **Removal:** remove this patch after a compatible upstream release passes
   these clipping regressions and the real 4× Settings workflow without it.
-  Preserve the separate adapter-order patch until its own removal condition is
-  met.
+  Adapter ordering is now upstream; preserve the separate context-menu repair.
 
 ## AccessKit AT-SPI context-menu actions
 
-- **Dependency:** the same vendored `accesskit_atspi_common` 0.18.1, published
+- **Dependency:** the same vendored `accesskit_atspi_common` 0.21.2, published
   from upstream revision
-  [`f40dfc01a0c0e76de535969f82fb35e19513737d`](https://github.com/AccessKit/accesskit/tree/f40dfc01a0c0e76de535969f82fb35e19513737d/platforms/atspi-common).
+  [`6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8`](https://github.com/AccessKit/accesskit/tree/6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8/adapters/atspi-common).
 - **Patch:** [expose and dispatch context-menu actions](accesskit-atspi-context-menu.patch),
   a local fix in `src/node.rs` with inherited-action registration refresh in
   `src/adapter.rs` and `src/adapter/filter_updates.rs`. Apply it after the
@@ -142,12 +134,10 @@ basis, regression boundary, installation, and removal conditions.
   trees, including children below transparent containers. Reuse the existing
   update deduplication and clipping rules; unrelated parent changes do not
   trigger this refresh, and clipped subtrees remain excluded.
-- **Upstream:** checked on 2026-10-30 against current main
-  [`f3026222559c7f5f46d8f25cb7404de68eb149f0`](https://github.com/AccessKit/accesskit/blob/f3026222559c7f5f46d8f25cb7404de68eb149f0/adapters/atspi-common/src/node.rs).
-  Its action enumeration, interface test, and dispatch retain the same
-  click-only limitation. Searches of upstream issues and pull requests for
-  `ShowContextMenu` and context menus found no matching AT-SPI fix; no upstream
-  report has been published for this repair.
+- **Upstream:** released 0.21.2 at
+  [`6d0a5fef`](https://github.com/AccessKit/accesskit/blob/6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8/adapters/atspi-common/src/node.rs)
+  still exposes only click actions. This remains a local repair, ported to the
+  current consumer identities while preserving upstream cache/document support.
 - **Verification:**
   `cargo test --locked -p hearthspace-shell --test accesskit_context_menu --test accesskit_adapter_order --test accesskit_clipped_nodes`
   exercises the real adapter action API and `ActionHandler`, including click
@@ -161,18 +151,17 @@ basis, regression boundary, installation, and removal conditions.
   index, and verify that its menu opens. Also verify default click behavior.
 - **Removal:** remove this patch after a compatible upstream release passes
   the action regressions and real private-bus context-menu acceptance without
-  it. Preserve the adapter-order and clipped-node repairs until their separate
-  removal conditions are met.
+  it. Preserve the clipped-node repair until its separate removal condition is met.
 
 See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PROVENANCE.md).
 
 ## Xilem initial window properties
 
-- **Dependencies:** `xilem` and `masonry_winit` 0.4.0, copied from the same pinned
-  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88)
+- **Dependencies:** `xilem` and `masonry_winit` 0.5.0, copied from the same pinned
+  [`07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774)
   Git revision into [`vendor/xilem`](../vendor/xilem/) and
   [`vendor/masonry_winit`](../vendor/masonry_winit/). Other Linebender packages
-  remain upstream dependencies; their versions and features are unchanged.
+  remain upstream dependencies pinned to the same release revision.
 - **Patch:** [initial window properties](xilem-initial-window-properties.patch).
   `WindowView::build` forwards its cached defaults to `NewWindow`, and Masonry
   uses those defaults when constructing the window's render root. Windows
@@ -182,12 +171,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   Arc changes. A window created with the same cached Arc on every frame never
   receives it. Persisted dark Settings and shell popups created after a live
   theme change therefore inherited the old application-wide colors.
-- **Upstream:** checked on 2026-10-20. The current
-  [WindowView creation path](https://github.com/linebender/xilem/blob/main/xilem/src/window_view.rs)
-  and [NewWindow](https://github.com/linebender/xilem/blob/main/masonry_winit/src/event_loop_runner.rs)
-  still omit the initial override. Runtime swaps came from
-  [issue 1819](https://github.com/linebender/xilem/issues/1819). No upstream issue
-  or PR has been published for this local repair.
+- **Upstream:** inspected the [0.5.0 release source](https://github.com/linebender/xilem/blob/07621435189ae95f8cb0513066d745ef700b1774/xilem/src/window_view.rs)
+  on 2026-12-11. It does not forward initial defaults; `NewWindow` now lives in `masonry_winit/src/window.rs` and also requires the initial override.
 - **Verification:** `cargo test -p hearthspace-ui-components window_theme_tests`
   builds real `WindowView`s and paints their initial widget trees, checking a
   persisted dark window and a new popup after an existing window changes theme.
@@ -202,8 +187,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 
 ## Masonry retired-window presentation
 
-- **Dependency:** the same vendored `masonry_winit` 0.4.0 at Xilem revision
-  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88).
+- **Dependency:** the same vendored `masonry_winit` 0.5.0 at Xilem revision
+  [`07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774).
 - **Patch:** [cancel retired-window presentation](masonry-retired-window-presentation.patch),
   a local lifecycle repair in `src/event_loop_runner.rs`.
 - **Reason:** a redraw or animation signal queues a native window handle. A
@@ -218,12 +203,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   Explicit invalid close calls and inconsistent live-window maps remain errors;
   surviving windows retain their redraws and input. This is independent of
   Winit's lower-level queued-configure cleanup patch.
-- **Upstream:** checked on 2026-10-23. The current upstream revision is still
-  the pinned revision, whose [runner](https://github.com/linebender/xilem/blob/271a27a6d4a930f7878d404f9014e3c50a3a9b88/masonry_winit/src/event_loop_runner.rs)
-  contains both lifecycle gaps. No matching fix was found and no upstream
-  report has been published. Callback-driven window removal is supported;
-  [issue 1778](https://github.com/linebender/xilem/issues/1778) describes removing
-  windows from the application's returned view list.
+- **Upstream:** inspected the [0.5.0 release source](https://github.com/linebender/xilem/blob/07621435189ae95f8cb0513066d745ef700b1774/masonry_winit/src/event_loop_runner.rs)
+  on 2026-12-11. It retains unguarded first-frame and redraw lookup after window retirement. The repair now uses `redraw_window` and the release's explicit renderer/display setup.
 - **Verification:**
   `cargo test --locked -p hearthspace-compositor --features e2e,test-apps --test headless_control masonry_window_lifecycle`
   uses a real Masonry event loop and owned headless Wayland server. It queues
@@ -242,8 +223,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 
 ## Masonry native Wayland clipboard
 
-- **Dependency:** vendored `masonry_winit` 0.4.0 at Xilem revision
-  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88).
+- **Dependency:** vendored `masonry_winit` 0.5.0 at Xilem revision
+  [`07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774).
 - **Patch:** [select the native clipboard transport](masonry-wayland-clipboard.patch).
   Initialize after Winit resumes, choosing copypasta's existing Wayland provider
   for a Wayland display. Retain Winit's `OwnedDisplayHandle` until the clipboard
@@ -253,10 +234,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   used a different client connection from the focused Wayland shell. Cutting text
   could delete it while Ctrl+V inserted nothing. Injecting `ClipboardPaste` into
   a widget bypasses this broken transport and cannot establish real paste support.
-- **Upstream basis:** the pinned runner creates `ClipboardContext::new()` without
-  consulting Winit's display. This is a local adapter using copypasta 0.10.2 and
-  Winit 0.30.13 public APIs, with no dependency or protocol changes. No upstream
-  report has been published for this repair.
+- **Upstream:** inspected the [0.5.0 release source](https://github.com/linebender/xilem/blob/07621435189ae95f8cb0513066d745ef700b1774/masonry_winit/src/event_loop_runner.rs)
+  on 2026-12-11. It still constructs the default ClipboardContext and falls back to a no-op provider on Linux. The local actual-display selection and connection-lifetime repair remain necessary.
 - **Verification:** with the E2E environment from [the test guide](../docs/E2E_TESTING.md),
   `python3 -m unittest discover -s scripts/tests -p test_canvas_search_clipboard_headless.py -v`
   starts real shell windows with `DISPLAY` removed. Real Ctrl+V must paste an
@@ -476,8 +455,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 
 ## Masonry finite scrollbar geometry
 
-- **Dependency:** Masonry 0.4.0 at Xilem revision
-  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88),
+- **Dependency:** Masonry 0.5.0 at Xilem revision
+  [`07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774),
   preserved in [`vendor/masonry`](../vendor/masonry/). Its
   [provenance](../vendor/masonry/PROVENANCE.md) records manifest normalization.
 - **Patch:** [normalize and refresh Portal scrollbar progress](masonry-portal-finite-progress.patch),
@@ -490,20 +469,16 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   produced GPU hangs; a CPU-preprocessing diagnostic captured NaN
   coordinates already in the input path. The deterministic regression reproduces
   non-finite rounded-rectangle paint without creating a renderer or GPU device.
-  Vello and its shader settings remain unchanged.
-- **Upstream:** checked on 2026-10-22. Current
-  [Portal source](https://github.com/linebender/xilem/blob/main/masonry/src/widgets/portal.rs)
-  still has the unguarded reveal/setter divisions and layout progress TODO.
-  Existing [PR 1596](https://github.com/linebender/xilem/pull/1596) supplies the
-  guarded calculation and [PR 1587](https://github.com/linebender/xilem/pull/1587)
-  invalidates resized scrollbar rendering; both are already in this pin.
-  No matching compatible fix was found, and no upstream report was published.
+  This focused repair does not alter renderer settings; the separate toolkit
+  refresh upgrades the rendering stack together.
+- **Upstream:** inspected the [0.5.0 release source](https://github.com/linebender/xilem/blob/07621435189ae95f8cb0513066d745ef700b1774/masonry/src/widgets/portal.rs)
+  on 2026-12-11. It retains unguarded reveal/setter divisions and the layout progress TODO. The guarded calculation from PR 1596 and invalidation from PR 1587 do not cover these paths.
 - **Verification:** `cargo test -p hearthspace-ui-components touch_scroll`
   exercises real Portal focus reveal at an exact 298×153 fit, then resizes to
   298×18 and validates actual paint with `ValidatingSink`. The unmodified
   dependency fails with `NonFinite { what: "Geometry::RoundedRect" }`; the patch
-  passes alongside the existing touch-scroll regressions. Native repeated menu
-  creation and the full ordinary tray workflow passed with native GPU rendering.
+  passes alongside the existing touch-scroll regressions. The original 0.4 repair passed native repeated-menu creation and the ordinary
+  tray workflow. Repeat that acceptance for the refreshed toolkit.
   The [tray lifecycle guidance](../docs/TRAY.md#repeated-popup-gpu-hang--2026-10-22)
   describes the regression boundary and repeatable native checks.
 - **Removal:** upgrade to a compatible unmodified upstream revision that passes
@@ -516,8 +491,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 
 ## Masonry Button keyboard press ownership
 
-- **Dependency:** the same vendored Masonry 0.4.0 at Xilem revision
-  [`271a27a6`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88).
+- **Dependency:** the same vendored Masonry 0.5.0 at Xilem revision
+  [`07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774).
 - **Patch:** [require a matching activation press](masonry-button-key-ownership.patch)
   in `src/widgets/button.rs`. A focused Button records a non-repeat Enter/Space
   press and activates once on its matching logical key and physical key-code
@@ -530,11 +505,8 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
   capability update disabled a focused Reboot row between down and up, focus
   recovered to Lock screen and the release sent `lock-session`. Button now owns
   its press across event phases; menu focus recovery and navigation remain active.
-- **Upstream:** checked current source, file history, issues, PRs, and the latest
-  release on 2026-10-23. The [latest Button source change, `ef3b6094`](https://github.com/linebender/xilem/blob/ef3b6094ede784d6df5dbdfa72d67e8280a9c619/masonry/src/widgets/button.rs)
-  still activates on an unmatched release. [Release 0.4.0](https://github.com/linebender/xilem/releases/tag/v0.4.0)
-  provides no newer fix. No compatible existing fix was found and no report was
-  published.
+- **Upstream:** inspected the [0.5.0 release source](https://github.com/linebender/xilem/blob/07621435189ae95f8cb0513066d745ef700b1774/masonry/src/widgets/button.rs)
+  on 2026-12-11. It still activates on an unmatched Enter/Space release. Reapply matching keyboard ownership while preserving the release's new tooltip field and update handler.
 - **Verification:** run
   `cargo test -p hearthspace-ui-components semantic_button` and
   `cargo test -p hearthspace-shell ui::session_controls::`.
@@ -1272,3 +1244,19 @@ See [vendored provenance and refresh steps](../vendor/accesskit_atspi_common/PRO
 - **Removal:** use a compatible published release containing the upstream fix;
   rerun the query regressions and native multi-display startup/mode-switch checks,
   then remove the Cargo patch, vendored package and patch file and refresh locks.
+
+## Xilem/Masonry 0.5 refresh
+
+All toolkit source patches above were regenerated against release tag `v0.5.0`
+(`07621435189ae95f8cb0513066d745ef700b1774`). Initial theme application, retired-window
+presentation, native Wayland clipboard transport, finite Portal geometry and
+keyboard press ownership remain local repairs in this release. The Button repair
+preserves the release's new tooltip behavior. Apply initial-properties, retirement
+and clipboard patches in that order from `vendor/`; the two Masonry widget patches
+use paths relative to the repository root. AccessKit clipping and context-menu
+patches also use repository-root paths, in that order.
+
+The original upstream investigations in each entry are historical context, not a
+claim that newer main branches were audited. Replay against the exact release and
+run the listed regressions, real private-bus acceptance and window-lifecycle tests
+before retiring any remaining repair. Record executed results separately.

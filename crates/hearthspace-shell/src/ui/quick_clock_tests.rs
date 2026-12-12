@@ -45,7 +45,7 @@ fn radio<V: WidgetView<ShellState, Widget: Sized>>(ui: &Ui<V>, name: &str) -> Wi
     ids(&ui.harness)
         .into_iter()
         .find(|&id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.role() == Role::RadioButton && node.label().as_deref() == Some(name)
             })
         })
@@ -57,7 +57,7 @@ fn text<V: WidgetView<ShellState, Widget: Sized>>(ui: &Ui<V>) -> Vec<String> {
         .into_iter()
         .filter_map(|id| {
             ui.harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .and_then(|node| node.label().or_else(|| node.value()))
         })
         .collect()
@@ -147,7 +147,7 @@ fn normal_clock_dropdown_selects_format_and_restores_calendar_focus() {
     assert_eq!(ui.harness.focused_widget_id(), Some(trigger));
     assert_eq!(
         ui.harness
-            .access_node(trigger)
+            .access_node_by_id(trigger)
             .unwrap()
             .data()
             .is_expanded(),
@@ -157,7 +157,7 @@ fn normal_clock_dropdown_selects_format_and_restores_calendar_focus() {
     ui.dispatch(&view);
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Date format"))
+            .access_node_by_id(ui.button("Date format"))
             .unwrap()
             .data()
             .is_expanded(),
@@ -167,7 +167,7 @@ fn normal_clock_dropdown_selects_format_and_restores_calendar_focus() {
     for (format, name) in clock_format::FORMATS {
         let id = radio(&ui, name);
         assert_eq!(
-            ui.harness.access_node(id).unwrap().toggled(),
+            ui.harness.access_node_by_id(id).unwrap().toggled(),
             Some(if format == ClockDateFormat::Weekday {
                 Toggled::True
             } else {
@@ -199,7 +199,7 @@ fn normal_clock_dropdown_selects_format_and_restores_calendar_focus() {
     assert_eq!(ui.harness.focused_widget_id(), Some(trigger));
     assert_eq!(
         ui.harness
-            .access_node(trigger)
+            .access_node_by_id(trigger)
             .unwrap()
             .data()
             .is_expanded(),
@@ -231,7 +231,7 @@ fn normal_clock_dropdown_selects_format_and_restores_calendar_focus() {
     );
     assert_eq!(
         ui.harness
-            .access_node(radio(&ui, "Long date"))
+            .access_node_by_id(radio(&ui, "Long date"))
             .unwrap()
             .toggled(),
         Some(Toggled::True)
@@ -327,7 +327,7 @@ fn clock_formats_are_scrollable_on_a_narrow_short_output_and_reset_on_dismissal(
     key(&mut ui, NamedKey::End, &view);
     let bounds = ui
         .harness
-        .access_node(radio(&ui, "Long date"))
+        .access_node_by_id(radio(&ui, "Long date"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -336,7 +336,7 @@ fn clock_formats_are_scrollable_on_a_narrow_short_output_and_reset_on_dismissal(
         "focused choice must be revealed: {bounds:?}"
     );
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::ScrollView
                 && node.scroll_y_max().is_some_and(|height| height > 0.0)
         })
