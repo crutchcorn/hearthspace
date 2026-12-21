@@ -18,7 +18,9 @@ mod tests;
 /// Captured controls such as text editors, sliders and drawing pads retain their
 /// direct manipulation. Mouse, wheel, keyboard and accessibility behavior comes
 /// from the underlying Masonry Portal.
-pub fn touch_portal<Child, State, Action>(child: Child) -> TouchPortal<Child, State, Action>
+pub fn touch_portal<Child, State, Action: 'static>(
+    child: Child,
+) -> TouchPortal<Child, State, Action>
 where
     State: 'static,
     Child: WidgetView<State, Action>,

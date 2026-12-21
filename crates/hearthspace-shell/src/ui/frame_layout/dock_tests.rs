@@ -12,6 +12,8 @@ use crate::{
 };
 use hearthspace_common::frame_layout::FrameEdge;
 use hearthspace_desktop::app_catalog::AppCatalog;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Action, ActionRequest, Role, TreeId},
     core::{
@@ -157,7 +159,7 @@ fn closed_pin_with_status_menu_launches_on_its_output() {
     };
     let mut worker = launch_worker::launch(&mut state);
     let mut ui = Ui::new(state, &build, (500, 54));
-    ui.harness.mouse_click_on(
+    ui.harness.mouse_click_on_id(
         ui.button("Open Steam, pinned"),
         Some(PointerButton::Primary),
     );
@@ -195,13 +197,13 @@ fn running_pinned_app_keeps_original_tray_menu_separate_from_dock_focus() {
     assert_eq!(tray_state::visible(&ui.state.tray.snapshot).count(), 1);
     assert!(
         ui.harness
-            .access_node(button)
+            .access_node_by_id(button)
             .unwrap()
             .data()
             .supports_action(Action::ShowContextMenu)
     );
     ui.harness
-        .mouse_click_on(button, Some(PointerButton::Secondary));
+        .mouse_click_on_id(button, Some(PointerButton::Secondary));
     ui.dispatch(&view);
     assert!(ui.state.outputs[0].tray.open);
     assert_eq!(
@@ -210,7 +212,7 @@ fn running_pinned_app_keeps_original_tray_menu_separate_from_dock_focus() {
     );
     tray_state::dismiss(&mut ui.state, "eDP-1");
     ui.rebuild(&view);
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ContextMenu)));
     ui.dispatch(&view);
@@ -228,7 +230,7 @@ fn running_pinned_app_keeps_original_tray_menu_separate_from_dock_focus() {
     tray_state::dismiss(&mut ui.state, "eDP-1");
     ui.rebuild(&view);
     ui.harness
-        .mouse_click_on(dock, Some(PointerButton::Primary));
+        .mouse_click_on_id(dock, Some(PointerButton::Primary));
     ui.dispatch(&view);
     assert!(ui.state.windows[0].focused);
     assert!(!ui.state.outputs[0].tray.open);

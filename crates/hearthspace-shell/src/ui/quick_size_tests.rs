@@ -4,6 +4,8 @@ use crate::{
     controls::{audio::AudioStatus, brightness::BrightnessStatus},
     ui::test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{accesskit::Role, core::WindowEvent};
 
 fn view(
@@ -54,7 +56,7 @@ fn direct_device_panels_fit_their_measured_window_and_scroll_real_overflow() {
             assert_eq!(resize_to_measured(&mut ui, scale, &view), 400.0);
             assert!(
                 ids(&ui.harness).into_iter().any(|id| {
-                    ui.harness.access_node(id).is_some_and(|node| {
+                    ui.harness.access_node_by_id(id).is_some_and(|node| {
                         node.role() == Role::ScrollView
                             && node.scroll_y_max().is_some_and(|max| max > 0.0)
                     })
@@ -102,7 +104,7 @@ where
     let viewport = ids
         .iter()
         .find_map(|&id| {
-            let node = ui.harness.access_node(id)?;
+            let node = ui.harness.access_node_by_id(id)?;
             if node.role() != Role::ScrollView {
                 return None;
             }
@@ -125,7 +127,7 @@ where
     let bounds = ids
         .iter()
         .find_map(|&id| {
-            let node = ui.harness.access_node(id)?;
+            let node = ui.harness.access_node_by_id(id)?;
             (node.value().as_deref() == Some(expected))
                 .then(|| node.bounding_box())
                 .flatten()

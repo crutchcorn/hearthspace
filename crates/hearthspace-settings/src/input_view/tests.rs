@@ -3,6 +3,7 @@ use crate::{
     input_preferences::receive,
     test_support::{Ui, ids},
 };
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Action, ActionRequest, Role, Toggled, TreeId},
     core::{
@@ -42,7 +43,7 @@ fn tab_reveals_the_entire_mouse_row_at_the_minimum_window_height() {
         row_bottom(&ui, mouse) > 420.0,
         "the case must require scrolling"
     );
-    ui.harness.focus_on(Some(touchpad));
+    ui.harness.focus_on_id(Some(touchpad));
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::Tab)));
     ui.harness
@@ -71,7 +72,7 @@ fn accessibility_focus_reveals_the_entire_mouse_row() {
     ui.harness.process_access_event(ActionRequest {
         action: Action::Focus,
         target_tree: TreeId::ROOT,
-        target_node: mouse.to_raw().into(),
+        target_node: mouse.into(),
         data: None,
     });
     ui.dispatch(&full_page);
@@ -83,7 +84,7 @@ fn switch(ui: &Ui<impl WidgetView<SettingsApp, Widget: Sized>>, name: &str) -> W
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Switch && node.label().as_deref() == Some(name)
             })
         })
@@ -98,10 +99,10 @@ fn keyboard_click_preference_waits_for_save_and_keeps_focus_after_completion() {
     let mut ui = Ui::new(state, page, (400, 490));
     let target = switch(&ui, "Two-finger right-click");
     assert_eq!(
-        ui.harness.access_node(target).unwrap().toggled(),
+        ui.harness.access_node_by_id(target).unwrap().toggled(),
         Some(Toggled::True)
     );
-    ui.harness.focus_on(Some(target));
+    ui.harness.focus_on_id(Some(target));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&page);
@@ -120,7 +121,7 @@ fn keyboard_click_preference_waits_for_save_and_keeps_focus_after_completion() {
     ui.dispatch(&page);
     assert_eq!(ui.harness.focused_widget_id(), Some(target));
     assert_eq!(
-        ui.harness.access_node(target).unwrap().toggled(),
+        ui.harness.access_node_by_id(target).unwrap().toggled(),
         Some(Toggled::False)
     );
 }

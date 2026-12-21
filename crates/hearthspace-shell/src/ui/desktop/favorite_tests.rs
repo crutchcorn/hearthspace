@@ -8,6 +8,7 @@ use crate::ui::{
     test_support::Ui,
 };
 use hearthspace_desktop::favorites::{Point, Recognition};
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, view::sized_box};
 
 const SHAPE: &[Point] = &[[30.0, 30.0], [30.0, 130.0], [130.0, 130.0]];
@@ -119,13 +120,13 @@ fn context_favorites_update_the_dock_without_reordering_the_launcher_or_losing_g
     let ordinary = ui.button("Open: Alpha");
     let favorite_bounds = ui
         .harness
-        .access_node(favorite)
+        .access_node_by_id(favorite)
         .unwrap()
         .bounding_box()
         .unwrap();
     let ordinary_bounds = ui
         .harness
-        .access_node(ordinary)
+        .access_node_by_id(ordinary)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -149,13 +150,13 @@ fn context_favorites_update_the_dock_without_reordering_the_launcher_or_losing_g
     let ordinary = ui.button("Open: Alpha");
     let favorite_bounds = ui
         .harness
-        .access_node(favorite)
+        .access_node_by_id(favorite)
         .unwrap()
         .bounding_box()
         .unwrap();
     let ordinary_bounds = ui
         .harness
-        .access_node(ordinary)
+        .access_node_by_id(ordinary)
         .unwrap()
         .bounding_box()
         .unwrap();

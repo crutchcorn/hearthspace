@@ -2,6 +2,8 @@
 //!
 //! Xilem's text input owns a separate Masonry TextArea. Record its real widget
 //! ID and focus it through the normal event API, without synthesizing a click.
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::sync::{Arc, Mutex};
 
 use xilem::{
@@ -389,7 +391,7 @@ mod tests {
         assert_eq!(harness.focused_widget_id(), Some(search_id));
 
         while harness.pop_action_erased().is_some() {}
-        harness.focus_on(Some(button_id));
+        harness.focus_on_id(Some(button_id));
         harness.process_text_event(TextEvent::key_down(Key::Named(NamedKey::Escape)));
         assert!(matches!(
             harness.pop_action::<TextAction>(),
@@ -407,7 +409,7 @@ mod tests {
             "foot"
         );
 
-        harness.focus_on(Some(button_id));
+        harness.focus_on_id(Some(button_id));
         harness.process_text_event(TextEvent::WindowFocusChange(false));
         harness.process_text_event(TextEvent::WindowFocusChange(true));
         assert_eq!(harness.focused_widget_id(), Some(search_id));

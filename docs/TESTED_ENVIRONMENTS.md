@@ -20,6 +20,51 @@ Keep detailed captures and logs with the issue or test artifact. Use this page
 as the single inventory of named test systems; feature guides describe how to
 repeat the checks.
 
+## Xilem/Masonry 0.5 on GPD, 2026-12-11
+
+The GPD above ran the debug runtime from the implementation recorded in
+`7e10850e`, built with Rust 1.100. The native source snapshot was taken before
+that commit; retained manifests identify the exact source and executable hashes.
+Kernel `7.0.0-44-generic`, amdgpu and Mesa `26.0.8-1ubuntu0.3` drove the Radeon
+890M and one eDP-1 panel at 2560×1600, scale 1. No NVIDIA device was attached.
+The compositor logged its actual AMD GLES renderer; this does not identify the
+UI client's chosen WGPU adapter.
+
+An owned, isolated VT session used synthetic pointer/keyboard input and the
+private accessibility bus. The workflow opened Settings in Dark mode, exposed
+the Photo fit dropdown for a private fixture wallpaper, selected Stretch with
+the keyboard and verified persistence, changed to Light, resized Settings to
+420×430 logical units, and checked the compact categories button and a visible
+keyboard focus outline. Native captures retained page-flip metadata. This adds
+no physical input-device, locking, hotplug, sleep or multi-GPU coverage.
+
+The follow-up `aba20cf7` centers the existing Apps List empty-state contents.
+Its real headless shell workflow passed unchanged selection-pixel, focus,
+activation and geometry assertions; the content bottom gap became 72 logical
+pixels. The one-CPU software-rendered full Python attempt failed while an IPC
+error banner changed search geometry. A two-CPU comparison passed both selection
+transitions, then exposed the previously documented empty-state sizing failure.
+The alignment repair preserved the existing card size, thresholds and deadlines.
+
+The final combined source at `aba20cf7` passed Rust formatting, Ruff lint and
+formatting, workspace Clippy with warnings denied, and the all-target build.
+All 2,866 workspace Rust tests passed, with 27 ignored; all 733 Python tests
+passed without skips. Final headless suites ran serially on CPUs 4 and 5, with the
+existing memory and task limits. Vendored DRM tests and dependency checks also
+passed on the unchanged dependency graph; dependency checks retained warnings.
+
+Debug builds still report unbalanced rounded-clip fragments during shell popup
+painting. Complete composed scenes validate and render, with rounded corners
+preserved; see the [development guidance](DEVELOPMENT.md#dependency-work).
+A private visual wrapper also exited 143 after its inner assertions passed;
+cleanup was verified manually. That outer phase is not counted as a clean pass.
+Both its evidence and all failed attempts remain available.
+
+Native cleanup restored tty2, stopped owned application/session scopes and
+removed the private runtime. Detailed manifests, captures, patch replay,
+upstream red/patched green adapter tests, check logs and recovery records remain
+under `~/.local/state/hearthspace-investigations/20261211-xilem-050/`.
+
 ## Canvas widgets in Parallels, 2026-11-28
 
 The debug runtime from `010bcf6` ran on aarch64 kernel `7.0.0-44-generic`,

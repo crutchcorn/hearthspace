@@ -5,6 +5,8 @@ use crate::{
     test_support::{Ui, ids},
 };
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{
@@ -55,7 +57,7 @@ where
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Button
                     && node.label().is_some_and(|label| label.contains(name))
             })
@@ -68,7 +70,7 @@ where
     V::Widget: Sized,
 {
     for id in ids(&ui.harness) {
-        let Some(node) = ui.harness.access_node(id) else {
+        let Some(node) = ui.harness.access_node_by_id(id) else {
             continue;
         };
         if matches!(
@@ -109,7 +111,7 @@ fn appearance_choices_expose_selection_and_live_updates_keep_keyboard_focus() {
     ] {
         let node = ui
             .harness
-            .access_node(button_starting_with(&ui, name))
+            .access_node_by_id(button_starting_with(&ui, name))
             .unwrap();
         assert!(!node.is_disabled(), "{name} must remain selectable");
         assert_eq!(node.role(), Role::Button);
@@ -122,7 +124,7 @@ fn appearance_choices_expose_selection_and_live_updates_keep_keyboard_focus() {
             })
         );
     }
-    ui.harness.focus_on(Some(blue));
+    ui.harness.focus_on_id(Some(blue));
     let before = ui.harness.render();
     // This is the same state boundary as a daemon refresh or completed save.
     ui.state.settings.appearance.color_mode = ColorMode::Dark;
@@ -133,15 +135,15 @@ fn appearance_choices_expose_selection_and_live_updates_keep_keyboard_focus() {
     assert_eq!(button_starting_with(&ui, "Light"), light);
     assert_eq!(button_starting_with(&ui, "Dark"), dark);
     assert_eq!(
-        ui.harness.access_node(light).unwrap().toggled(),
+        ui.harness.access_node_by_id(light).unwrap().toggled(),
         Some(Toggled::False)
     );
     assert_eq!(
-        ui.harness.access_node(dark).unwrap().toggled(),
+        ui.harness.access_node_by_id(dark).unwrap().toggled(),
         Some(Toggled::True)
     );
     assert_eq!(
-        ui.harness.access_node(blue).unwrap().toggled(),
+        ui.harness.access_node_by_id(blue).unwrap().toggled(),
         Some(Toggled::True)
     );
     assert!(
@@ -186,7 +188,7 @@ fn sidebar_routes_to_existing_background_gestures_ai_and_system_controls() {
     controls_fit_width(&ui, 620.0);
     assert_eq!(ai_requests.try_recv().unwrap(), Operation::Refresh);
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::Switch && node.label().as_deref() == Some("Enable AI features")
         })
     }));
@@ -197,7 +199,7 @@ fn sidebar_routes_to_existing_background_gestures_ai_and_system_controls() {
     ui.button("Change layout");
     ui.button("Restore canvas tools");
     assert!(!ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             matches!(
                 node.label().as_deref(),
                 Some("Diagnostics" | "Test setting")
@@ -208,7 +210,7 @@ fn sidebar_routes_to_existing_background_gestures_ai_and_system_controls() {
     ui.dispatch(&view);
     controls_fit_width(&ui, 620.0);
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::Canvas
                 && node.label().as_deref()
                     == Some("Drag monitor rectangles to configure their arrangement")
@@ -220,7 +222,7 @@ fn sidebar_routes_to_existing_background_gestures_ai_and_system_controls() {
 fn keyboard_navigation_reaches_categories_and_every_appearance_option() {
     let (_dir, state) = state();
     let mut ui = Ui::new(state, view, (680, 490));
-    ui.harness.focus_on(Some(ui.button("Appearance")));
+    ui.harness.focus_on_id(Some(ui.button("Appearance")));
     ui.harness.press_tab_key(false);
     assert_eq!(ui.harness.focused_widget_id(), Some(ui.button("Displays")));
     ui.harness.press_tab_key(false);
@@ -236,7 +238,7 @@ fn keyboard_navigation_reaches_categories_and_every_appearance_option() {
     ui.activate(ui.button("Appearance"));
     ui.dispatch(&view);
     ui.harness
-        .focus_on(Some(button_starting_with(&ui, "Light")));
+        .focus_on_id(Some(button_starting_with(&ui, "Light")));
     for name in ["Dark", "Orange", "Rose", "Violet", "Blue", "Teal", "Olive"] {
         ui.harness.press_tab_key(false);
         assert_eq!(
@@ -252,7 +254,7 @@ fn keyboard_navigation_reaches_categories_and_every_appearance_option() {
         if focused == ui.button("Appearance") {
             break;
         }
-        let node = ui.harness.access_node(focused).unwrap();
+        let node = ui.harness.access_node_by_id(focused).unwrap();
         assert!(
             matches!(node.role(), Role::ScrollBar | Role::ScrollView),
             "unexpected focus: {:?} {:?}",
@@ -297,19 +299,19 @@ fn compact_switch_exposes_checked_state_keyboard_action_and_visible_focus() {
     state.settings.test = false;
     let mut ui = Ui::new(state, switch, (80, 48));
     let id = ui.harness.root_id();
-    let node = ui.harness.access_node(id).unwrap();
+    let node = ui.harness.access_node_by_id(id).unwrap();
     assert_eq!(node.role(), Role::Switch);
     assert_eq!(node.label().as_deref(), Some("Test toggle"));
     assert_eq!(node.toggled(), Some(masonry::accesskit::Toggled::False));
     let unfocused = ui.harness.render();
-    ui.harness.focus_on(Some(id));
+    ui.harness.focus_on_id(Some(id));
     assert_ne!(unfocused, ui.harness.render(), "focus must be visible");
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&switch);
     assert!(ui.state.settings.test);
     assert_eq!(
-        ui.harness.access_node(id).unwrap().toggled(),
+        ui.harness.access_node_by_id(id).unwrap().toggled(),
         Some(masonry::accesskit::Toggled::True)
     );
     ui.state.background_picker_pending = true;
@@ -320,7 +322,7 @@ fn compact_switch_exposes_checked_state_keyboard_action_and_visible_focus() {
         ui.state.settings.test,
         "a disabled switch must not mutate state"
     );
-    assert!(ui.harness.access_node(id).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(id).unwrap().is_disabled());
 }
 
 #[test]
@@ -329,7 +331,7 @@ fn client_body_fills_all_corners_and_preserves_sidebar_pointer_input() {
         let (_dir, state) = state();
         let mut ui = Ui::new(state, view, (width, height));
         for category in ["Gestures", "Appearance"] {
-            ui.harness.mouse_click_on(ui.button(category), None);
+            ui.harness.mouse_click_on_id(ui.button(category), None);
             ui.dispatch(&view);
             assert_eq!(ui.state.selected_category.label(), category);
             let image = ui.harness.render();

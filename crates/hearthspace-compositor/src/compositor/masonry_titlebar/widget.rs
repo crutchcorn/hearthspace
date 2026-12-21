@@ -5,7 +5,7 @@ use masonry::{
         AccessCtx, ChildrenIds, LayoutCtx, MeasureCtx, NoAction, PaintCtx, PropertiesMut,
         PropertiesRef, PropertySet, RegisterCtx, Update, UpdateCtx, Widget, WidgetPod,
     },
-    imaging::{ClipRef, Painter},
+    imaging::Painter,
     kurbo::{Affine, Axis, Point, Rect, Size},
     layout::{AsUnit, LenReq, Length, SizeDef},
     parley::{
@@ -169,6 +169,7 @@ impl Widget for Strip {
     }
 
     fn layout(&mut self, ctx: &mut LayoutCtx<'_>, _: &PropertiesRef<'_>, size: Size) {
+        ctx.set_clip_path(size.to_rect());
         match &mut self.content {
             Content::Text(child) => {
                 let measured =
@@ -203,8 +204,7 @@ impl Widget for Strip {
         }
     }
 
-    fn paint(&mut self, ctx: &mut PaintCtx<'_>, _: &PropertiesRef<'_>, painter: &mut Painter<'_>) {
-        painter.push_clip(ClipRef::fill(ctx.border_box()));
+    fn paint(&mut self, _: &mut PaintCtx<'_>, _: &PropertiesRef<'_>, painter: &mut Painter<'_>) {
         if let Content::Artwork(image) = &self.content {
             let scale = 15. / f64::from(image.image.width.max(image.image.height).max(1));
             painter.draw_image(
@@ -220,15 +220,6 @@ impl Widget for Strip {
                 paint::action(painter, action_bounds(ACTIONS_WIDTH, button), state, button);
             }
         }
-    }
-
-    fn post_paint(
-        &mut self,
-        _: &mut PaintCtx<'_>,
-        _: &PropertiesRef<'_>,
-        painter: &mut Painter<'_>,
-    ) {
-        painter.pop_clip();
     }
 
     fn accessibility_role(&self) -> Role {

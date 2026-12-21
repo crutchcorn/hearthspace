@@ -1,6 +1,6 @@
 {
   "git": {
-    "sha1": "f40dfc01a0c0e76de535969f82fb35e19513737d"
+    "sha1": "6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8"
   },
-  "path_in_vcs": "platforms/atspi-common"
+  "path_in_vcs": "adapters/atspi-common"
 }

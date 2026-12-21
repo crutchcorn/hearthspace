@@ -2,6 +2,8 @@
 //! observation builds independently, then feeds its measured pad rectangle
 //! through the production bounds callback. Compositor arm authorization is
 //! supplied at the boundary, as in the retained favorite UI tests.
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::sync::Arc;
 
 use masonry::{core::Widget, testing::TestHarness, widgets::SizedBox};
@@ -78,7 +80,7 @@ fn observe(state: &mut ShellState) -> Observation {
     let mut pad = None;
     let mut content = None;
     for id in ids(&harness) {
-        let Some(node) = harness.access_node(id) else {
+        let Some(node) = harness.access_node_by_id(id) else {
             continue;
         };
         let name = node.label();

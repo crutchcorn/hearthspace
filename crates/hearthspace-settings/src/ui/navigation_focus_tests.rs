@@ -4,6 +4,8 @@ use super::{
     tests::{state, view},
 };
 use crate::{state::SettingsApp, test_support::Ui};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::core::{WidgetId, keyboard::NamedKey};
 use xilem::WidgetView;
 
@@ -23,12 +25,12 @@ fn pointer_category_selection_restores_native_focus_without_a_keyboard_ring() {
     let (_dir, state) = state();
     let mut ui = Ui::new(state, view, (480, 490));
     let toggle = ui.button("Settings categories");
-    ui.harness.mouse_click_on(toggle, None);
+    ui.harness.mouse_click_on_id(toggle, None);
     ui.dispatch(&view);
     ui.harness.mouse_move((240.0, 200.0));
     ui.harness.mouse_wheel((0.0, -200.0).into());
     ui.dispatch(&view);
-    ui.harness.mouse_click_on(ui.button("System"), None);
+    ui.harness.mouse_click_on_id(ui.button("System"), None);
     ui.dispatch(&view);
     ui.harness.mouse_move((479.0, 489.0));
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
@@ -50,7 +52,7 @@ fn pointer_category_selection_restores_native_focus_without_a_keyboard_ring() {
 
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
-    ui.harness.focus_on(Some(ui.button("System")));
+    ui.harness.focus_on_id(Some(ui.button("System")));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
@@ -90,7 +92,7 @@ fn touch_selection_is_pointer_origin_and_escape_is_keyboard_origin() {
 
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
-    ui.harness.focus_on(Some(ui.button("Background")));
+    ui.harness.focus_on_id(Some(ui.button("Background")));
     key(&mut ui, NamedKey::Escape);
     ui.dispatch(&view);
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));

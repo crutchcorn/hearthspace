@@ -1,6 +1,8 @@
 //! Real catalog/dock controls route to the generation-owning compositor worker.
 use super::*;
 use crate::ui::{dock, launcher, test_support::Ui};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::core::{
     PointerButton, TextEvent,
     keyboard::{Key, NamedKey},
@@ -51,7 +53,7 @@ fn catalog_context_key_waits_for_release_and_does_not_launch() {
     let (state, mut requests) = fixture(directory.path());
     let mut ui = Ui::new(state, apps, (650, 560));
     let editor = ui.button("Open: Editor");
-    ui.harness.focus_on(Some(editor));
+    ui.harness.focus_on_id(Some(editor));
     ui.dispatch(&apps);
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ContextMenu)));
@@ -93,7 +95,7 @@ fn dock_secondary_click_uses_measured_app_anchor_after_release() {
     state.outputs[0].show_search = false;
     let mut ui = Ui::new(state, strip, (160, 64));
     let editor = ui.button("Open Editor, pinned");
-    ui.harness.mouse_move_to(editor);
+    ui.harness.mouse_move_to_id(editor);
     ui.harness
         .mouse_button_press(Some(PointerButton::Secondary));
     ui.dispatch(&strip);
@@ -130,7 +132,7 @@ fn context_key_release_after_source_replacement_cannot_open_another_apps_menu() 
     let (state, mut requests) = fixture(directory.path());
     let mut ui = Ui::new(state, apps, (650, 560));
     let editor = ui.button("Open: Editor");
-    ui.harness.focus_on(Some(editor));
+    ui.harness.focus_on_id(Some(editor));
     ui.dispatch(&apps);
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ContextMenu)));
@@ -237,7 +239,7 @@ fn delayed_rejection_after_popup_epoch_changed_does_not_reopen_apps_list() {
     let (state, mut requests) = fixture(directory.path());
     let mut ui = Ui::new(state, strip, (160, 64));
     let editor = ui.button("Open Editor, pinned");
-    ui.harness.mouse_move_to(editor);
+    ui.harness.mouse_move_to_id(editor);
     ui.harness
         .mouse_button_press(Some(PointerButton::Secondary));
     ui.harness

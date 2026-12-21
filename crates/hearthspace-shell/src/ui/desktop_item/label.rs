@@ -54,7 +54,7 @@ impl Caption {
             }
         }
         self.layout
-            .align(Some(WIDTH), TextAlign::Center, TextAlignOptions::default());
+            .align(TextAlign::Center, TextAlignOptions::default());
         self.displayed = displayed;
         self.valid = true;
     }

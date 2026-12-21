@@ -1,3 +1,5 @@
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::{
     io::{BufRead, BufReader, Write},
     os::unix::net::UnixListener,
@@ -44,7 +46,7 @@ where
     ids(&ui.harness)
         .into_iter()
         .find(|&id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.role() == Role::ComboBox && node.label().as_deref() == Some("Photo fit")
             })
         })
@@ -192,7 +194,7 @@ fn photo_fit_selection_and_reset_keep_keyboard_focus() {
     );
     let reset = ui.button("Use default background");
     let before = ui.harness.get_widget_with_id(reset).ctx().bounding_box();
-    ui.harness.focus_on(Some(opener));
+    ui.harness.focus_on_id(Some(opener));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     assert_eq!(layer_nodes(&ui, Role::ListBox).len(), 1);
@@ -223,7 +225,7 @@ fn photo_fit_selection_and_reset_keep_keyboard_focus() {
         key(&mut ui, key_value);
         assert_eq!(
             ui.harness
-                .access_node(opener)
+                .access_node_by_id(opener)
                 .unwrap()
                 .active_descendant()
                 .unwrap()
@@ -243,7 +245,11 @@ fn photo_fit_selection_and_reset_keep_keyboard_focus() {
     assert!(layer_nodes(&ui, Role::ListBox).is_empty());
     assert_eq!(ui.harness.focused_widget_id(), Some(opener));
     assert_eq!(
-        ui.harness.access_node(opener).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(opener)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Cover")
     );
     key(&mut ui, NamedKey::Enter);
@@ -275,7 +281,7 @@ fn photo_fit_selection_and_reset_keep_keyboard_focus() {
     assert!(layer_nodes(&ui, Role::ListBox).is_empty());
     assert_eq!(ui.harness.focused_widget_id(), Some(opener));
     ui.harness
-        .focus_on(Some(ui.button("Use default background")));
+        .focus_on_id(Some(ui.button("Use default background")));
     key(&mut ui, NamedKey::Enter);
     ui.dispatch(&view);
     assert_eq!(
@@ -322,7 +328,7 @@ fn popup_flips_and_clamps_to_the_window_and_cleans_up_when_disabled_or_page_chan
     let mut ui = Ui::new(state, lower_view, (320, 320));
     let opener = combobox(&ui);
     let anchor = control_bounds(&ui, opener);
-    ui.harness.focus_on(Some(opener));
+    ui.harness.focus_on_id(Some(opener));
     key(&mut ui, NamedKey::Enter);
     let menu = layer_nodes(&ui, Role::ListBox)[0].1;
     assert!(menu.x0 >= 8.0 && menu.y0 >= 8.0 && menu.x1 <= 312.0 && menu.y1 <= 312.0);
@@ -358,7 +364,7 @@ fn popup_flips_and_clamps_to_the_window_and_cleans_up_when_disabled_or_page_chan
     assert!(layer_nodes(&ui, Role::ListBox).is_empty());
     ui.state.background_picker_pending = false;
     ui.rebuild(&lower_view);
-    ui.harness.focus_on(Some(opener));
+    ui.harness.focus_on_id(Some(opener));
     key(&mut ui, NamedKey::Enter);
     assert_eq!(layer_nodes(&ui, Role::ListBox).len(), 1);
     ui.state.selected_category = SettingsCategory::Appearance;

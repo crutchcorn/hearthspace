@@ -7,9 +7,9 @@ use hearthspace_ui_components::{
 use xilem::masonry::{
     accesskit::{Node, Role},
     core::{
-        AccessCtx, ActionCtx, ChildrenIds, ComposeCtx, ErasedAction, EventCtx, LayerType,
-        LayoutCtx, MeasureCtx, PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx,
-        TextEvent, Update, UpdateCtx, Widget, WidgetId, WidgetMut, WidgetPod,
+        AccessCtx, ActionCtx, ChildrenIds, ComposeCtx, ErasedAction, EventCtx, LayoutCtx,
+        MeasureCtx, PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, SubwindowId,
+        SubwindowType, TextEvent, Update, UpdateCtx, Widget, WidgetId, WidgetMut, WidgetPod,
         keyboard::{Key, NamedKey},
     },
     imaging::Painter,
@@ -21,6 +21,7 @@ use xilem::masonry::{
 
 struct Popup {
     layer: WidgetId,
+    subwindow: SubwindowId,
     menu: WidgetId,
     options: Vec<WidgetId>,
     active: usize,
@@ -66,7 +67,7 @@ impl PickerField {
 
     pub fn dismiss(this: &mut WidgetMut<'_, Self>) {
         if let Some(popup) = this.widget.popup.take() {
-            this.ctx.remove_layer(popup.layer);
+            this.ctx.remove_subwindow(popup.subwindow);
             this.ctx.request_paint_only();
             let mut editor = this.ctx.get_mut(&mut this.widget.editor);
             editor.widget.expanded = false;
@@ -137,15 +138,18 @@ impl PickerField {
         let options = layer.option_ids();
         let menu = layer.menu_id();
         let layer = layer.prepare();
+        let layer_id = layer.id();
+        let subwindow =
+            this.ctx
+                .create_attached_subwindow(SubwindowType::Other, layer, Point::ORIGIN);
         this.widget.popup = Some(Popup {
-            layer: layer.id(),
+            layer: layer_id,
+            subwindow,
             menu,
             options,
             active,
             anchor,
         });
-        this.ctx
-            .create_attached_layer(LayerType::Other, layer, Point::ORIGIN);
         this.ctx.request_paint_only();
         Self::sync_accessibility(this);
     }

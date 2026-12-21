@@ -3,8 +3,8 @@ use crate as components;
 use xilem::masonry::{
     accesskit::{Node, Role},
     core::{
-        AccessCtx, ChildrenIds, ComposeCtx, EventCtx, Layer, LayoutCtx, MeasureCtx, NoAction,
-        PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, Widget, WidgetId,
+        AccessCtx, ChildrenIds, ComposeCtx, EventCtx, LayoutCtx, MeasureCtx, NoAction, PaintCtx,
+        PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, Subwindow, Widget, WidgetId,
         WidgetMut, WidgetPod,
     },
     imaging::Painter,
@@ -127,12 +127,12 @@ impl Widget for SettingsSelectLayer {
     fn children_ids(&self) -> ChildrenIds {
         ChildrenIds::from_slice(&[self.menu.id()])
     }
-    fn as_layer(&mut self) -> Option<&mut dyn Layer> {
+    fn as_subwindow(&mut self) -> Option<&mut dyn Subwindow> {
         Some(self)
     }
 }
 
-impl Layer for SettingsSelectLayer {
+impl Subwindow for SettingsSelectLayer {
     fn capture_pointer_event(
         &mut self,
         ctx: &mut EventCtx<'_>,

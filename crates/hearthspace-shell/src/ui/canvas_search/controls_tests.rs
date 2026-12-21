@@ -1,5 +1,7 @@
 use super::*;
 use crate::ui::test_support::Ui;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::view::sized_box;
 
 #[test]
@@ -99,7 +101,7 @@ fn control_card_has_a_native_action_and_does_not_open_until_accepted() {
     ui.harness.redraw();
     assert!(
         ui.harness
-            .access_node(button)
+            .access_node_by_id(button)
             .is_none_or(|node| node.is_hidden())
     );
     ui.activate(button);
@@ -111,7 +113,7 @@ fn control_card_has_a_native_action_and_does_not_open_until_accepted() {
     ui.rebuild(&card);
     ui.harness.redraw();
     assert_eq!(ui.button("Notifications All clear"), button);
-    assert!(!ui.harness.access_node(button).unwrap().is_disabled());
+    assert!(!ui.harness.access_node_by_id(button).unwrap().is_disabled());
     ui.activate(button);
     ui.dispatch(&card);
     assert!(receiver.try_recv().unwrap().contains("\"session\":4"));

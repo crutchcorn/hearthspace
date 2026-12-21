@@ -1,3 +1,5 @@
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::masonry::{
     accesskit::{Node, Role, Toggled},
     core::{
@@ -163,7 +165,7 @@ mod tests {
         let mut harness =
             TestHarness::create(crate::hearthspace_light_properties(), widget.prepare());
         let id = harness.root_id();
-        let node = harness.access_node(id).unwrap();
+        let node = harness.access_node_by_id(id).unwrap();
         assert_eq!(node.label().as_deref(), Some("Date and time"));
         assert_eq!(node.toggled(), Some(Toggled::True));
         harness.press_tab_key(false);
@@ -174,7 +176,7 @@ mod tests {
             harness.pop_action::<ButtonPress>(),
             Some((ButtonPress { button: None }, id))
         );
-        harness.mouse_click_on(id, Some(PointerButton::Primary));
+        harness.mouse_click_on_id(id, Some(PointerButton::Primary));
         assert_eq!(
             harness.pop_action::<ButtonPress>(),
             Some((
@@ -204,7 +206,7 @@ mod tests {
             TestHarnessParams::default().with_size((250, 52)),
         );
         let id = harness.root_id();
-        let node = harness.access_node(id).unwrap();
+        let node = harness.access_node_by_id(id).unwrap();
         assert_eq!(node.role(), Role::RadioButton);
         assert_eq!(node.label().as_deref(), Some("Short date"));
         assert_eq!(node.toggled(), Some(Toggled::True));

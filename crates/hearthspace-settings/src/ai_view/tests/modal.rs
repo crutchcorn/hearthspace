@@ -80,7 +80,7 @@ fn confirmation_is_centered_modal_traps_tab_and_escape_keeps_the_model() {
     });
     let mut ui = Ui::new(state, view, (680, 490));
     let toggle = switch(&ui);
-    ui.harness.focus_on(Some(toggle));
+    ui.harness.focus_on_id(Some(toggle));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&view);
@@ -137,7 +137,7 @@ fn backdrop_dismisses_without_activating_page_and_modal_is_removed_with_category
     let mut ui = Ui::new(state, page, (360, 420));
     let toggle = switch(&ui);
     ui.harness
-        .mouse_click_on(toggle, Some(PointerButton::Primary));
+        .mouse_click_on_id(toggle, Some(PointerButton::Primary));
     ui.dispatch(&page);
     assert!(node(&ui, Role::Dialog, "Turn off AI?").is_some());
     assert_eq!(

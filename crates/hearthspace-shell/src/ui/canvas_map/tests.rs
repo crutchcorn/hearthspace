@@ -1,3 +1,5 @@
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{accesskit::Role, core::WidgetId};
 use serde_json::json;
 use xilem::view::sized_box;
@@ -36,7 +38,7 @@ fn named(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, name: &str) -> Wid
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.label().as_deref() == Some(name) || node.value().as_deref() == Some(name)
             })
         })
@@ -46,7 +48,7 @@ fn named(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, name: &str) -> Wid
 fn has_text(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, text: &str) -> bool {
     ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.value().as_deref() == Some(text))
     })
 }
@@ -75,7 +77,7 @@ fn map_icon_is_named_and_toggles_after_rebuilding() {
     ui.activate(id);
     ui.dispatch(&button_view);
     assert!(ui.state.outputs[0].show_map);
-    ui.harness.mouse_click_on(ui.button("Canvas map"), None);
+    ui.harness.mouse_click_on_id(ui.button("Canvas map"), None);
     ui.dispatch(&button_view);
     assert!(!ui.state.outputs[0].show_map);
 }
@@ -106,7 +108,7 @@ fn live_minimap_rebuild_updates_accessibility_and_pixels() {
     let descriptions: Vec<_> = ids(&ui.harness)
         .into_iter()
         .filter_map(|id| {
-            let node = ui.harness.access_node(id)?;
+            let node = ui.harness.access_node_by_id(id)?;
             (node.role() == Role::Image).then(|| node.label()).flatten()
         })
         .collect();
@@ -129,18 +131,18 @@ fn small_output_keeps_zoom_controls_reachable_by_scrolling() {
     let zoom = ui.button("Zoom out");
     let before = ui
         .harness
-        .access_node(zoom)
+        .access_node_by_id(zoom)
         .unwrap()
         .bounding_box()
         .unwrap();
     assert!(before.y1 > 192.0, "footer initially needs scrolling");
-    ui.harness.scroll_into_view(zoom);
+    ui.harness.scroll_into_view_by_id(zoom);
     // ScrollIntoView updates layout/compose but the harness publishes the
     // resulting accessibility bounds only on redraw.
     ui.dispatch(&panel_view);
     let visible = ui
         .harness
-        .access_node(zoom)
+        .access_node_by_id(zoom)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -150,7 +152,7 @@ fn small_output_keeps_zoom_controls_reachable_by_scrolling() {
     assert_eq!(visible.height(), 44.0);
     // This checks hit testing and clipping, unlike an accessibility action
     // which is intentionally allowed to activate offscreen controls.
-    ui.harness.mouse_click_on(zoom, None);
+    ui.harness.mouse_click_on_id(zoom, None);
     ui.dispatch(&panel_view);
     assert!(
         ui.state.canvas_error.is_some(),

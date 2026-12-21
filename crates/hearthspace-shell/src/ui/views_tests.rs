@@ -1,3 +1,5 @@
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::{
     io::{BufRead, BufReader, Write},
     os::unix::net::UnixListener,
@@ -74,7 +76,7 @@ fn search_overlay_focuses_input_and_enter_activates_matching_window() {
     let mut ui = crate::ui::test_support::Ui::new(state, view, (650, 560));
     let input = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(input).unwrap().role(),
+        ui.harness.access_node_by_id(input).unwrap().role(),
         Role::TextInput
     );
     for event in "Research"

@@ -4,6 +4,8 @@ use crate::ui::{
     test_support::{Ui, ids},
     window_catalog::RunningWindow,
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{
@@ -54,7 +56,7 @@ where
     ids(&ui.harness)
         .into_iter()
         .filter_map(|id| {
-            let node = ui.harness.access_node(id)?;
+            let node = ui.harness.access_node_by_id(id)?;
             (node.role() == Role::Button && node.is_selected() == Some(true))
                 .then(|| node.label().unwrap())
         })
@@ -112,7 +114,7 @@ fn arrows_keep_typing_focus_show_selection_scroll_and_enter_activates_it() {
     assert_ne!(ui.harness.render(), before);
     let last = ui
         .harness
-        .access_node(ui.button("Window: Notes 4"))
+        .access_node_by_id(ui.button("Window: Notes 4"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -150,7 +152,7 @@ fn tab_focus_tracks_selection_and_clipboard_edit_keeps_native_editor_actions() {
         Some(ui.button("Window: Notes 2"))
     );
     assert_eq!(selected(&ui), ["Window: Notes 2"]);
-    ui.harness.focus_on(Some(input));
+    ui.harness.focus_on_id(Some(input));
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::End)));
     ui.harness
@@ -158,7 +160,7 @@ fn tab_focus_tracks_selection_and_clipboard_edit_keeps_native_editor_actions() {
     ui.dispatch(&view);
     assert_eq!(ui.state.outputs[0].query, "Notes 4");
     assert_eq!(selected(&ui), ["Window: Notes 4"]);
-    let node = ui.harness.access_node(input).unwrap();
+    let node = ui.harness.access_node_by_id(input).unwrap();
     assert_eq!(node.role(), Role::TextInput);
     assert_eq!(node.label().as_deref(), Some("Search apps and windows..."));
     assert_eq!(node.value().as_deref(), Some("Notes 4"));
@@ -175,19 +177,19 @@ fn long_queries_keep_search_header_and_results_inside_the_panel() {
     let input = ui.harness.focused_widget_id().unwrap();
     let input_bounds = ui
         .harness
-        .access_node(input)
+        .access_node_by_id(input)
         .unwrap()
         .bounding_box()
         .unwrap();
     let close_bounds = ui
         .harness
-        .access_node(ui.button("Close apps list"))
+        .access_node_by_id(ui.button("Close apps list"))
         .unwrap()
         .bounding_box()
         .unwrap();
     let result_bounds = ui
         .harness
-        .access_node(ui.button(&format!("Window: {query}")))
+        .access_node_by_id(ui.button(&format!("Window: {query}")))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -207,7 +209,7 @@ fn modified_arrows_do_not_change_result_selection_or_keyboard_focus() {
     let mut ui = Ui::new(state(), view, (360, 280));
     let input = ui.harness.focused_widget_id().unwrap();
     for focused in [input, ui.button("Window: Notes 1")] {
-        ui.harness.focus_on(Some(focused));
+        ui.harness.focus_on_id(Some(focused));
         ui.dispatch(&view);
         for modifiers in [
             Modifiers::SHIFT,
@@ -260,7 +262,11 @@ fn external_clear_preserves_focus_and_ime_composition_never_moves_results() {
     assert_eq!(selected(&ui), ["Window: Notes 2"]);
     assert_eq!(ui.harness.focused_widget_id(), Some(input));
     assert_eq!(
-        ui.harness.access_node(input).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(input)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Notes")
     );
 }

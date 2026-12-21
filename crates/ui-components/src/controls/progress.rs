@@ -1,6 +1,8 @@
 //! Shared progress retains the backend's numeric value and indeterminate state.
 
 use crate as components;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use xilem::{
     Pod, ViewCtx,
     core::{MessageCtx, MessageResult, Mut, View, ViewMarker},
@@ -150,7 +152,9 @@ mod tests {
             NewWidget::new(ProgressWidget("Download".into(), Some(0.35))),
             (200, 8),
         );
-        let node = determinate.access_node(determinate.root_id()).unwrap();
+        let node = determinate
+            .access_node_by_id(determinate.root_id())
+            .unwrap();
         assert_eq!(node.role(), Role::ProgressIndicator);
         assert_eq!(node.numeric_value(), Some(0.35));
         let pending = TestHarness::create_with_size(
@@ -160,7 +164,7 @@ mod tests {
         );
         assert_eq!(
             pending
-                .access_node(pending.root_id())
+                .access_node_by_id(pending.root_id())
                 .unwrap()
                 .numeric_value(),
             None
@@ -174,16 +178,16 @@ mod tests {
             (200, 8),
         );
         let id = h.root_id();
-        assert_eq!(h.access_node(id).unwrap().numeric_value(), Some(0.6));
+        assert_eq!(h.access_node_by_id(id).unwrap().numeric_value(), Some(0.6));
         h.edit_root_widget(|mut w| {
             w.widget.1 = None;
             w.ctx.request_paint_only();
             w.ctx.request_accessibility_update();
         });
         h.redraw();
-        assert_eq!(h.access_node(id).unwrap().numeric_value(), None);
+        assert_eq!(h.access_node_by_id(id).unwrap().numeric_value(), None);
         assert_eq!(
-            h.access_node(id).unwrap().label().as_deref(),
+            h.access_node_by_id(id).unwrap().label().as_deref(),
             Some("Download")
         );
         h.press_tab_key(false);

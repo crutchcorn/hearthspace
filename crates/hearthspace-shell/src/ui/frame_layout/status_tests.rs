@@ -69,7 +69,12 @@ fn view(
 }
 
 fn bounds(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, id: WidgetId) -> Bounds {
-    let rect = ui.harness.access_node(id).unwrap().bounding_box().unwrap();
+    let rect = ui
+        .harness
+        .access_node_by_id(id)
+        .unwrap()
+        .bounding_box()
+        .unwrap();
     Bounds::new(rect.x0, rect.y0, rect.x1, rect.y1)
 }
 
@@ -127,7 +132,7 @@ fn caption(
         })
         .expect("expanded status has a real text label");
     direction(ui, id, vertical);
-    let node = ui.harness.access_node(id).unwrap();
+    let node = ui.harness.access_node_by_id(id).unwrap();
     if let Some(text) = text {
         assert_eq!(node.value().as_deref(), Some(text));
     }
@@ -374,7 +379,7 @@ fn vertical_status_controls_open_and_close_their_popups_from_the_keyboard() {
                 assert!(!ui.state.outputs[0].show_controls);
             }
             assert_eq!(
-                ui.harness.access_node(button).unwrap().toggled(),
+                ui.harness.access_node_by_id(button).unwrap().toggled(),
                 Some(if open { Toggled::True } else { Toggled::False })
             );
             assert_eq!(ui.harness.focused_widget_id(), Some(button));

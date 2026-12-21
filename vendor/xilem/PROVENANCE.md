@@ -1,16 +1,18 @@
 # Vendored xilem
 
-Source: [linebender/xilem at `271a27a6d4a930f7878d404f9014e3c50a3a9b88`](https://github.com/linebender/xilem/tree/271a27a6d4a930f7878d404f9014e3c50a3a9b88/xilem), Apache-2.0.
+Source: [Xilem/Masonry 0.5.0 at `07621435`](https://github.com/linebender/xilem/tree/07621435189ae95f8cb0513066d745ef700b1774/xilem), Apache-2.0.
 
-This directory contains the unchanged runtime `src/`, upstream README/license,
-and original manifest plus the focused initial-window-properties patch described
-in [the patch ledger](../../patches/README.md#xilem-initial-window-properties).
-The build manifest resolves upstream workspace values against the same revision;
-examples, stress tests, and their development-only dependencies are omitted.
-Other Linebender crates remain pinned upstream Git dependencies.
+The upstream runtime `src/`, README and license are retained. `Cargo.toml.orig`
+is the unmodified upstream manifest; `Cargo.toml` resolves package, dependency
+and lint inheritance from the same release workspace. Example/benchmark targets
+and their resources are omitted. Other Linebender packages use the same exact
+Git revision. Rust 1.100 or newer is required by this release.
 
-To refresh, copy these files from a compatible upstream revision, regenerate
-the standalone manifest from that revision's workspace values, and reapply only
-[the source patch](../../patches/xilem-initial-window-properties.patch) if still
-needed. Remove both vendored packages and the Git-source Cargo patches when the
-upstream creation path passes the first-paint regression and live shell checks.
+Local functional changes: Initial per-window properties in `src/window_view.rs`.
+
+See the [patch ledger](../../patches/README.md) for the independent patches,
+contracts, upstream basis, regressions and removal conditions. Refresh from a
+compatible upstream source, resolve its workspace manifest values, and reapply
+only repairs still required. Remove each patch only when unmodified upstream
+passes its behavioral and real-window acceptance. Preserve the remaining repairs
+and notices until their separate removal conditions are met.

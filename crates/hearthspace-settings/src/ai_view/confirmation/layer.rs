@@ -9,9 +9,9 @@ use xilem::{
     masonry::{
         accesskit::{Node, Role},
         core::{
-            AccessCtx, ActionCtx, ChildrenIds, ErasedAction, EventCtx, Layer, LayoutCtx,
-            MeasureCtx, NoAction, PaintCtx, PointerEvent, PropertiesMut, PropertiesRef,
-            RegisterCtx, TextEvent, Widget, WidgetId, WidgetPod,
+            AccessCtx, ActionCtx, ChildrenIds, ErasedAction, EventCtx, LayoutCtx, MeasureCtx,
+            NoAction, PaintCtx, PointerEvent, PropertiesMut, PropertiesRef, RegisterCtx, Subwindow,
+            TextEvent, Widget, WidgetId, WidgetPod,
             keyboard::{Key, NamedKey},
         },
         imaging::Painter,
@@ -207,12 +207,12 @@ impl Widget for ConfirmationLayer {
     fn children_ids(&self) -> ChildrenIds {
         ChildrenIds::from_slice(&[self.panel.id()])
     }
-    fn as_layer(&mut self) -> Option<&mut dyn Layer> {
+    fn as_subwindow(&mut self) -> Option<&mut dyn Subwindow> {
         Some(self)
     }
 }
 
-impl Layer for ConfirmationLayer {
+impl Subwindow for ConfirmationLayer {
     fn capture_pointer_event(
         &mut self,
         _: &mut EventCtx<'_>,

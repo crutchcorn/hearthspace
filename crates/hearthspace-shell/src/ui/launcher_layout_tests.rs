@@ -45,12 +45,16 @@ fn bounds(
     let id = ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.label().as_deref() == Some(name) || node.value().as_deref() == Some(name)
             })
         })
         .unwrap_or_else(|| panic!("Missing accessible content: {name}"));
-    ui.harness.access_node(id).unwrap().bounding_box().unwrap()
+    ui.harness
+        .access_node_by_id(id)
+        .unwrap()
+        .bounding_box()
+        .unwrap()
 }
 
 #[test]
@@ -84,7 +88,8 @@ fn long_names_keep_layout_controls_and_all_columns_inside_the_popup() {
                 "{title:?} in {tile:?}"
             );
         }
-        ui.harness.mouse_click_on(ui.button("Show app list"), None);
+        ui.harness
+            .mouse_click_on_id(ui.button("Show app list"), None);
         ui.dispatch(&view);
         assert_eq!(
             ui.state.outputs[0].launcher_layout,
@@ -126,7 +131,7 @@ fn long_catalog_uses_the_results_height_without_a_footer_and_keeps_layout_contro
             .into_iter()
             .any(|id| {
                 ui.harness
-                    .access_node(id)
+                    .access_node_by_id(id)
                     .is_some_and(|n| n.label().as_deref() == Some("Enter to open"))
             })
     );

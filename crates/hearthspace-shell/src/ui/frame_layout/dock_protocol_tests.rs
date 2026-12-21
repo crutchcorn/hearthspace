@@ -27,7 +27,7 @@ async fn live_tray_beside_running_pinned_app_keeps_original_dbusmenu_and_context
         assert_eq!(tray_state::visible(&ui.state.tray.snapshot).count(), 1);
         assert_ne!(ui.button("Fixture"), ui.button("Switch to Steam, pinned"));
         ui.harness
-            .mouse_click_on(ui.button("Fixture"), Some(PointerButton::Secondary));
+            .mouse_click_on_id(ui.button("Fixture"), Some(PointerButton::Secondary));
         ui.dispatch(&view);
         assert!(ui.state.outputs[0].tray.open);
         ui.state.tray.snapshot =
@@ -52,7 +52,7 @@ async fn live_tray_beside_running_pinned_app_keeps_original_dbusmenu_and_context
         let action = ids(&ui.harness)
             .into_iter()
             .find(|id| {
-                ui.harness.access_node(*id).is_some_and(|node| {
+                ui.harness.access_node_by_id(*id).is_some_and(|node| {
                     node.role() == Role::MenuItem && node.label().as_deref() == Some("Prepared")
                 })
             })
@@ -89,7 +89,7 @@ async fn live_tray_beside_running_pinned_app_keeps_original_dbusmenu_and_context
         ui.dispatch(&view);
         assert_eq!(tray_state::visible(&ui.state.tray.snapshot).count(), 1);
         ui.harness
-            .mouse_click_on(ui.button("Fixture"), Some(PointerButton::Secondary));
+            .mouse_click_on_id(ui.button("Fixture"), Some(PointerButton::Secondary));
         ui.dispatch(&view);
         runtime.block_on(wait_action(&peer_state, "context:0:0"));
         assert!(

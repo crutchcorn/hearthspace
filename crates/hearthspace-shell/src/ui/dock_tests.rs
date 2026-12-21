@@ -1,4 +1,6 @@
 use hearthspace_desktop::app_catalog::AppCatalog;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::{
     io::{Read, Write},
     os::unix::net::UnixListener,
@@ -144,11 +146,11 @@ fn pointer_and_keyboard_cycle_existing_windows_using_their_ids() {
     });
     let mut ui = Ui::new(state, strip, (72, 48));
     let button = ui.button("editor: 2 windows, active. Next: Document 7");
-    ui.harness.mouse_click_on(button, None);
+    ui.harness.mouse_click_on_id(button, None);
     ui.dispatch(&strip);
     assert!(ui.state.windows[1].focused);
     let button = ui.button("editor: 2 windows, active. Next: Document 2");
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     ui.harness
         .process_text_event(TextEvent::key_down(KeyboardKey::Named(NamedKey::Enter)));
     ui.dispatch(&strip);
@@ -170,7 +172,7 @@ fn narrow_dock_pages_every_app_and_recovers_after_last_page_apps_close() {
     for page in 0..5 {
         ui.button(&format!("Switch to app{}", page + 1));
         for id in ids(&ui.harness) {
-            if let Some(node) = ui.harness.access_node(id)
+            if let Some(node) = ui.harness.access_node_by_id(id)
                 && node.role() == Role::Button
             {
                 let bounds = node.bounding_box().unwrap();
@@ -178,7 +180,7 @@ fn narrow_dock_pages_every_app_and_recovers_after_last_page_apps_close() {
             }
         }
         let next = ui.button(&format!("Next apps (page {} of 5)", page + 1));
-        ui.harness.mouse_click_on(next, None);
+        ui.harness.mouse_click_on_id(next, None);
         ui.dispatch(&strip);
     }
     assert_eq!(ui.state.outputs[0].dock_page, 0);
@@ -236,7 +238,7 @@ fn held_pointer_does_not_activate_another_app_when_the_pressed_app_closes() {
     let mut state = state();
     state.windows = vec![window(1, "app1", false), window(2, "app2", false)];
     let mut ui = Ui::new(state, strip, (72, 48));
-    ui.harness.mouse_move_to(ui.button("Switch to app1"));
+    ui.harness.mouse_move_to_id(ui.button("Switch to app1"));
     ui.harness
         .mouse_button_press(Some(masonry::core::PointerButton::Primary));
     ui.dispatch(&strip);
@@ -263,14 +265,14 @@ fn sixty_eight_pixel_strip_keeps_compact_pager_and_app_inside_allocation() {
         for button in [app, next] {
             let bounds = ui
                 .harness
-                .access_node(button)
+                .access_node_by_id(button)
                 .unwrap()
                 .bounding_box()
                 .unwrap();
             assert!(bounds.x0 >= 0.0 && bounds.x1 <= 68.0, "{bounds:?}");
             assert!(bounds.width() >= 20.0);
         }
-        ui.harness.mouse_click_on(next, None);
+        ui.harness.mouse_click_on_id(next, None);
         ui.dispatch(&build);
     }
     assert_eq!(ui.state.outputs[0].dock_page, 0);
@@ -299,12 +301,12 @@ fn single_control_fallback_cycles_all_apps_with_keyboard_focus_retained() {
     let button = ui.button("Next app: Switch to app1");
     let bounds = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
     assert!(bounds.x0 >= 0.0 && bounds.x1 <= 40.0, "{bounds:?}");
-    ui.harness.focus_on(Some(button));
+    ui.harness.focus_on_id(Some(button));
     for id in 1..=3 {
         assert_eq!(ui.button(&format!("Next app: Switch to app{id}")), button);
         ui.harness

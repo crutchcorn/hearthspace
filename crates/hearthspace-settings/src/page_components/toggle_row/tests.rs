@@ -5,6 +5,8 @@ use crate::{
     test_support::{Ui, ids},
 };
 use hearthspace_ui_components as components;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{
     WidgetView,
     masonry::{
@@ -64,7 +66,7 @@ fn clicking_the_left_label_toggles_once_and_disabled_rows_do_nothing() {
     let root = ui.harness.root_id();
     let roles: Vec<_> = ids(&ui.harness)
         .into_iter()
-        .filter_map(|id| ui.harness.access_node(id).map(|node| node.role()))
+        .filter_map(|id| ui.harness.access_node_by_id(id).map(|node| node.role()))
         .collect();
     assert_eq!(
         roles.iter().filter(|role| **role == Role::Switch).count(),
@@ -73,7 +75,7 @@ fn clicking_the_left_label_toggles_once_and_disabled_rows_do_nothing() {
     assert!(!roles.contains(&Role::Button));
     assert_eq!(
         ui.harness
-            .access_node(root)
+            .access_node_by_id(root)
             .unwrap()
             .description()
             .as_deref(),
@@ -91,7 +93,7 @@ fn clicking_the_left_label_toggles_once_and_disabled_rows_do_nothing() {
         "the label and switch must share one action"
     );
     assert_eq!(
-        ui.harness.access_node(root).unwrap().toggled(),
+        ui.harness.access_node_by_id(root).unwrap().toggled(),
         Some(Toggled::True)
     );
 
@@ -106,7 +108,7 @@ fn clicking_the_left_label_toggles_once_and_disabled_rows_do_nothing() {
     ui.activate(root);
     ui.dispatch(&view);
     assert_eq!(ui.state.status, "x");
-    assert!(ui.harness.access_node(root).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(root).unwrap().is_disabled());
 }
 
 #[test]
@@ -161,7 +163,7 @@ fn ai_page_label_click_starts_one_install_and_disables_the_whole_row() {
     let switch = ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Switch && node.label().as_deref() == Some("Enable AI features")
             })
         })
@@ -174,7 +176,7 @@ fn ai_page_label_click_starts_one_install_and_disables_the_whole_row() {
     ui.dispatch(&ai_view);
     assert_eq!(requests.try_recv().unwrap(), crate::ai::Operation::Install);
     assert!(requests.try_recv().is_err());
-    assert!(ui.harness.access_node(switch).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(switch).unwrap().is_disabled());
     ui.harness.mouse_button_press(Some(PointerButton::Primary));
     ui.harness
         .mouse_button_release(Some(PointerButton::Primary));

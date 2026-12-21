@@ -1,6 +1,8 @@
 use super::*;
 use crate::{state::SettingsCategory, test_support::Ui};
 use hearthspace_ipc::SettingsRequest;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use std::{
     io::{BufRead, BufReader, Write},
     os::unix::net::UnixListener,
@@ -111,7 +113,7 @@ fn keyboard_and_pointer_choices_save_through_settings_ipc_without_remounting() {
     let mut ui = Ui::new(state, view, (470, 440));
     let dark = ui.button("Dark");
     let blue = ui.button("Blue");
-    ui.harness.focus_on(Some(dark));
+    ui.harness.focus_on_id(Some(dark));
     for event in [
         TextEvent::key_down(Key::Named(NamedKey::Enter)),
         TextEvent::key_up(Key::Named(NamedKey::Enter)),
@@ -123,7 +125,7 @@ fn keyboard_and_pointer_choices_save_through_settings_ipc_without_remounting() {
     assert_eq!(ui.harness.focused_widget_id(), Some(dark));
     assert_eq!(ui.button("Dark"), dark);
     assert_eq!(
-        ui.harness.access_node(dark).unwrap().toggled(),
+        ui.harness.access_node_by_id(dark).unwrap().toggled(),
         Some(Toggled::True)
     );
     let control = ui.harness.get_widget_with_id(blue);
@@ -141,7 +143,7 @@ fn keyboard_and_pointer_choices_save_through_settings_ipc_without_remounting() {
     assert_eq!(ui.button("Blue"), blue);
     assert_eq!(ui.harness.focused_widget_id(), Some(blue));
     assert_eq!(
-        ui.harness.access_node(blue).unwrap().toggled(),
+        ui.harness.access_node_by_id(blue).unwrap().toggled(),
         Some(Toggled::True)
     );
     assert_eq!(

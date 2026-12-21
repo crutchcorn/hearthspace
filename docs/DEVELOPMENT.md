@@ -230,3 +230,39 @@ Xilem, Masonry, rendering dependencies, and feature-enabling dependencies must
 remain compatible. Changing one major version independently can create a second
 copy that doesn't enable the intended features. Use `cargo tree` to inspect the
 actual graph, then run the full checks after a dependency change.
+
+The toolkit is pinned to Xilem/Masonry 0.5.0 at release revision `07621435`, which
+requires Rust 1.100. Its Parley/Fontique and Imaging/WGPU versions must move
+together; feature-enabling dependencies must target the version actually used
+by the toolkit. In particular, enable Fontique's Fontconfig loader on 0.12, not
+on an additional newer or older copy. The former Naga 28 feature workaround is
+no longer needed by this renderer stack.
+
+Masonry's testing helpers now use explicit widget tags. Tests that discover
+widgets by accessible name use `hearthspace_ui_components::testing::HarnessExt`
+with the `test-support` feature. Those helpers retain real widget geometry, hit
+checks, focusability and complete pointer sequences; they do not substitute
+application handlers. Masonry 0.5's raster test harness uses Vello CPU, while
+real-window fixtures use the same Imaging Vello renderer as Xilem. Both boundaries
+need coverage during toolkit refreshes.
+
+The 0.5 raster harness applies the render root's output scale. Do not add a
+second widget transform in compositor raster embeddings. A simulated live
+rescale must also send the physical-size resize event, as the window host does,
+so layout uses the new logical dimensions.
+
+Rounded shell popups still bracket descendant painting with a rounded clip in
+`paint`/`post_paint`; the released layout clip API accepts rectangles only.
+The debug validator reports each partial fragment as unbalanced, although the
+composed scene is balanced and validated before CPU rendering. The full-bleed
+popup regressions check the complete scene and transparent corners. Preserve
+that behavior while upstream's [shape-clipping work](https://github.com/linebender/xilem/pull/1629)
+remains outside the released API; replacing the mask with a rectangle would
+change the visible popup corners.
+
+Some direct dependency versions remain intentionally coupled: Fontique follows
+Parley; the AT-SPI/Waydriver stack still requires Zbus 5; X11 fixtures match the
+X11rb version used by Smithay/Satellite; and PAM's build-time Bindgen feature bridge
+must match PAM's 0.69 dependency even though the compositor uses newer Bindgen.
+Hugging Face Hub 1.0 replaces the cache/client API; its migration is separate from
+this toolkit refresh, so the existing model cache remains on 0.4.3.

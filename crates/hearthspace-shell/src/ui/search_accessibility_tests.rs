@@ -1,6 +1,6 @@
 use super::*;
 use accesskit_atspi_common::{
-    Adapter, AdapterCallback, AppContext, Event, InterfaceSet, NodeId, WindowBounds,
+    Adapter, AdapterCallback, AppContext, Event, FullNodeId as NodeId, InterfaceSet, WindowBounds,
 };
 use masonry::{accesskit, core::Widget, testing::TestHarness};
 use std::{
@@ -56,7 +56,7 @@ fn snapshot<W: Widget>(harness: &TestHarness<W>) -> accesskit::TreeUpdate {
     accesskit::TreeUpdate {
         tree_id: accesskit::TreeId::ROOT,
         nodes,
-        tree: Some(accesskit::Tree::new(
+        tree: Some(accesskit::TreeInfo::new(
             ((u128::from(state.root_id()) >> 64) as u64).into(),
         )),
         focus: ((u128::from(state.focus_id_in_tree()) >> 64) as u64).into(),

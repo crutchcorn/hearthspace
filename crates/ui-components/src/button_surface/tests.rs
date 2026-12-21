@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::testing::HarnessExt as _;
 use std::sync::Arc;
 use xilem::{
     core::{ProxyError, RawProxy, SendMessage, ViewId},
@@ -47,17 +49,17 @@ fn selected_surface_rebuild_keeps_hover_focus_geometry_and_activation() {
         (100, 44),
     );
     let id = harness.root_id();
-    let bounds = harness.access_node(id).unwrap().bounding_box();
+    let bounds = harness.access_node_by_id(id).unwrap().bounding_box();
     assert_eq!(
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::SURFACE_CONTROL)
     );
-    harness.mouse_move_to(id);
+    harness.mouse_move_to_id(id);
     assert_eq!(
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::BUTTON_HOVER)
     );
-    harness.focus_on(Some(id));
+    harness.focus_on_id(Some(id));
     assert_eq!(
         harness.root_widget().get_prop::<BorderColor>().color,
         crate::FOCUS_RING_ON_GLASS
@@ -70,7 +72,10 @@ fn selected_surface_rebuild_keeps_hover_focus_geometry_and_activation() {
     });
     harness.redraw();
     assert_eq!(harness.focused_widget_id(), Some(id));
-    assert_eq!(harness.access_node(id).unwrap().bounding_box(), bounds);
+    assert_eq!(
+        harness.access_node_by_id(id).unwrap().bounding_box(),
+        bounds
+    );
     assert_eq!(
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::ACCENT_SOFT)
@@ -101,7 +106,7 @@ fn raised_controls_have_accent_hover_without_an_opaque_idle_tile() {
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(xilem::Color::TRANSPARENT)
     );
-    harness.mouse_move_to(harness.root_id());
+    harness.mouse_move_to_id(harness.root_id());
     assert_eq!(
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::RAISED_BUTTON_HOVER)
@@ -130,7 +135,7 @@ fn primary_action_keeps_visible_focus_and_disables_without_hover_emphasis() {
         crate::FOCUS_RING_ON_ACCENT,
         "focus stays distinct from the filled orange action"
     );
-    harness.mouse_move_to(id);
+    harness.mouse_move_to_id(id);
     assert_eq!(
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::ACCENT_STRONG.with_alpha(0.9))
@@ -141,7 +146,7 @@ fn primary_action_keeps_visible_focus_and_disables_without_hover_emphasis() {
         *harness.root_widget().get_prop::<Background>(),
         Background::Color(crate::SURFACE_CONTROL)
     );
-    harness.mouse_click_on(id, None);
+    harness.mouse_click_on_id(id, None);
     assert!(harness.pop_action::<ButtonPress>().is_none());
 }
 
@@ -163,7 +168,7 @@ fn pointer_and_keyboard_focus_use_orange_without_changing_native_activation() {
             (100, 44),
         );
         let id = harness.root_id();
-        harness.mouse_click_on(id, None);
+        harness.mouse_click_on_id(id, None);
         assert_eq!(harness.focused_widget_id(), Some(id));
         assert!(harness.pop_action::<ButtonPress>().is_some());
         assert_eq!(
@@ -175,7 +180,7 @@ fn pointer_and_keyboard_focus_use_orange_without_changing_native_activation() {
             crate::TEXT
         );
         harness.mouse_move((-10.0, -10.0));
-        harness.focus_on(None);
+        harness.focus_on_id(None);
         let unfocused = harness.render();
         harness.press_tab_key(false);
         assert_eq!(harness.focused_widget_id(), Some(id));

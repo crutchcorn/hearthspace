@@ -5,6 +5,8 @@ use crate::{
     test_support::Ui,
 };
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, view::sized_box};
 
 fn output(id: &str) -> LiveOutput {
@@ -197,7 +199,7 @@ fn assert_refresh<V: WidgetView<SettingsApp, Widget: Sized>>(ui: &Ui<V>, expecte
     let value = crate::test_support::ids(&ui.harness)
         .into_iter()
         .find_map(|id| {
-            let node = ui.harness.access_node(id)?;
+            let node = ui.harness.access_node_by_id(id)?;
             (node.role() == masonry::accesskit::Role::ComboBox
                 && node.label().as_deref() == Some("Refresh rate"))
             .then(|| node.value())

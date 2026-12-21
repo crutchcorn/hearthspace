@@ -1,6 +1,9 @@
 --- a/vendor/masonry/src/widgets/portal.rs
 +++ b/vendor/masonry/src/widgets/portal.rs
-@@ -155,6 +155 @@
+@@ -152,12 +152,7 @@
+
+ // --- MARK: METHODS
+ impl<W: Widget + ?Sized> Portal<W> {
 -    fn update_scrollbars_from_viewport(
 -        &mut self,
 -        ctx: &mut EventCtx<'_>,
@@ -8,7 +11,13 @@
 -        content_size: Size,
 -    ) {
 +    fn scrollbar_progress(&self, portal_size: Size, content_size: Size) -> Point {
-@@ -173,0 +169,11 @@
+         let scroll_range = (content_size - portal_size).max(Size::ZERO);
+
+         let progress_x = if scroll_range.width > 1e-12 {
+@@ -171,14 +166,25 @@
+             0.0
+         };
+
 +        Point::new(progress_x, progress_y)
 +    }
 +
@@ -20,36 +29,69 @@
 +    ) {
 +        let progress = self.scrollbar_progress(portal_size, content_size);
 +
-@@ -176 +182 @@
+         {
+             let (scrollbar, mut scrollbar_ctx) = ctx.get_raw_mut(&mut self.scrollbar_horizontal);
 -            scrollbar.cursor_progress = progress_x;
 +            scrollbar.cursor_progress = progress.x;
-@@ -181 +187 @@
+             scrollbar_ctx.request_render();
+         }
+         {
+             let (scrollbar, mut scrollbar_ctx) = ctx.get_raw_mut(&mut self.scrollbar_vertical);
 -            scrollbar.cursor_progress = progress_y;
 +            scrollbar.cursor_progress = progress.y;
-@@ -369,2 +375,2 @@
+             scrollbar_ctx.request_render();
+         }
+     }
+@@ -366,11 +372,10 @@
+             .widget
+             .set_viewport_pos_raw(portal_size, content_size, position);
+         if pos_changed {
 -            let progress_x = this.widget.viewport_pos.x / (content_size - portal_size).width;
 -            Self::horizontal_scrollbar_mut(this).widget.cursor_progress = progress_x;
 +            let progress = this.widget.scrollbar_progress(portal_size, content_size);
 +            Self::horizontal_scrollbar_mut(this).widget.cursor_progress = progress.x;
-@@ -372,2 +378 @@
+             Self::horizontal_scrollbar_mut(this).ctx.request_render();
 -            let progress_y = this.widget.viewport_pos.y / (content_size - portal_size).height;
 -            Self::vertical_scrollbar_mut(this).widget.cursor_progress = progress_y;
 +            Self::vertical_scrollbar_mut(this).widget.cursor_progress = progress.y;
-@@ -688,0 +694 @@
+             Self::vertical_scrollbar_mut(this).ctx.request_render();
+             this.ctx.request_compose();
+         }
+@@ -686,6 +691,7 @@
+                 let content_size = self.content_size;
+
+                 self.pan_viewport_to_raw(portal_size, content_size, *target);
 +                let progress = self.scrollbar_progress(portal_size, content_size);
-@@ -696,2 +702 @@
+                 ctx.request_compose();
+
+                 // TODO - There's a lot of code here that's duplicated from the `MouseWheel`
+@@ -693,16 +699,14 @@
+                 // Because this code directly manipulates child widgets, it's hard to factor
+                 // it out.
+                 let (scrollbar, mut scrollbar_ctx) = ctx.get_raw_mut(&mut self.scrollbar_vertical);
 -                scrollbar.cursor_progress =
 -                    self.viewport_pos.y / (content_size - portal_size).height;
 +                scrollbar.cursor_progress = progress.y;
-@@ -704,2 +709 @@
+                 scrollbar_ctx.request_render();
+
+                 drop(scrollbar_ctx);
+
+                 let (scrollbar, mut scrollbar_ctx) =
+                     ctx.get_raw_mut(&mut self.scrollbar_horizontal);
 -                scrollbar.cursor_progress =
 -                    self.viewport_pos.x / (content_size - portal_size).width;
 +                scrollbar.cursor_progress = progress.x;
-@@ -772,2 +776 @@
+                 scrollbar_ctx.request_render();
+             }
+             _ => {}
+@@ -769,10 +773,25 @@
+         ctx.run_layout(&mut self.child, content_size);
+         self.content_size = content_size;
+
 -        // TODO - document better
 -        // Recompute the portal offset for the new layout
 +        // A resize changes the scroll range even when the clamped offset stays put.
-@@ -775 +778,17 @@
+         self.set_viewport_pos_raw(size, content_size, self.viewport_pos);
 -        // TODO - recompute portal progress
 +        let progress = self.scrollbar_progress(size, content_size);
 +
@@ -68,17 +110,32 @@
 +            scrollbar.content_size = content_size.height;
 +            sb_ctx.request_render();
 +        }
-@@ -791,6 +809,0 @@
+
+         ctx.set_clip_path(size.to_rect());
+
+@@ -788,12 +807,6 @@
+             !self.scrollbar_horizontal_visible,
+         );
+         if self.scrollbar_horizontal_visible {
 -            let (scrollbar, mut sb_ctx) = ctx.get_raw_mut(&mut self.scrollbar_horizontal);
 -            scrollbar.portal_size = size.width;
 -            scrollbar.content_size = content_size.width;
 -            sb_ctx.request_render();
 -            drop(sb_ctx);
 -
-@@ -814,6 +826,0 @@
+             let scrollbar_size = ctx.compute_size(
+                 &mut self.scrollbar_horizontal,
+                 SizeDef::fit(size),
+@@ -811,12 +824,6 @@
+             !self.scrollbar_vertical_visible,
+         );
+         if self.scrollbar_vertical_visible {
 -            let (scrollbar, mut sb_ctx) = ctx.get_raw_mut(&mut self.scrollbar_vertical);
 -            scrollbar.portal_size = size.height;
 -            scrollbar.content_size = content_size.height;
 -            sb_ctx.request_render();
 -            drop(sb_ctx);
 -
+             let scrollbar_size = ctx.compute_size(
+                 &mut self.scrollbar_vertical,
+                 SizeDef::fit(size),

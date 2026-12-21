@@ -4,6 +4,8 @@ use crate::{
 };
 use hearthspace_ai::{DevicePreference, ModelStatus};
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{
     WidgetView,
     masonry::{
@@ -61,20 +63,20 @@ fn feature_details_expand_with_keyboard_and_report_their_state() {
     let feature = ui.button("On-device AI");
     assert_eq!(
         ui.harness
-            .access_node(feature)
+            .access_node_by_id(feature)
             .unwrap()
             .data()
             .is_expanded(),
         Some(false)
     );
-    ui.harness.focus_on(Some(feature));
+    ui.harness.focus_on_id(Some(feature));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     ui.dispatch(&view);
     assert!(ui.state.ai.features_open[0]);
     assert_eq!(
         ui.harness
-            .access_node(feature)
+            .access_node_by_id(feature)
             .unwrap()
             .data()
             .is_expanded(),
@@ -86,7 +88,7 @@ fn feature_details_expand_with_keyboard_and_report_their_state() {
     ui.dispatch(&view);
     assert_eq!(
         ui.harness
-            .access_node(feature)
+            .access_node_by_id(feature)
             .unwrap()
             .data()
             .is_expanded(),
@@ -98,7 +100,7 @@ fn switch<V: WidgetView<SettingsApp, Widget: Sized>>(ui: &Ui<V>) -> WidgetId {
     support::ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Switch && node.label().as_deref() == Some("Enable AI features")
             })
         })
@@ -128,16 +130,16 @@ fn switch_queues_real_install_and_stays_disabled_during_background_work() {
     });
     let mut ui = Ui::new(state, view, (440, 420));
     let toggle = switch(&ui);
-    ui.harness.focus_on(Some(toggle));
+    ui.harness.focus_on_id(Some(toggle));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&view);
     assert_eq!(requests.try_recv().unwrap(), Operation::Install);
-    let node = ui.harness.access_node(toggle).unwrap();
+    let node = ui.harness.access_node_by_id(toggle).unwrap();
     assert!(node.is_disabled());
     assert_eq!(node.data().toggled(), Some(Toggled::True));
     assert!(support::ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.role() == Role::Status && node.data().live() == Some(Live::Polite)
         })
     }));
@@ -150,7 +152,7 @@ fn switch_queues_real_install_and_stays_disabled_during_background_work() {
     ui.state.select_category(SettingsCategory::Displays);
     assert_eq!(ui.state.ai.pending, Some(Operation::Install));
     assert!(!support::ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             matches!(
                 node.label().as_deref(),
                 Some(
@@ -177,7 +179,7 @@ fn keyboard_off_requires_confirmation_defaults_to_keep_and_restores_switch_focus
     });
     let mut ui = Ui::new(state, view, (440, 580));
     let toggle = switch(&ui);
-    ui.harness.focus_on(Some(toggle));
+    ui.harness.focus_on_id(Some(toggle));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Character(" ".into())));
     ui.dispatch(&view);
@@ -186,7 +188,11 @@ fn keyboard_off_requires_confirmation_defaults_to_keep_and_restores_switch_focus
         "opening confirmation must not delete"
     );
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::True)
     );
     assert_eq!(
@@ -211,7 +217,7 @@ fn keyboard_off_requires_confirmation_defaults_to_keep_and_restores_switch_focus
         .process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     ui.dispatch(&view);
     assert_eq!(requests.try_recv().unwrap(), Operation::Remove);
-    assert!(ui.harness.access_node(toggle).unwrap().is_disabled());
+    assert!(ui.harness.access_node_by_id(toggle).unwrap().is_disabled());
     ui.state.ai.receive(Response::Finished {
         operation: Operation::Remove,
         snapshot: Some(ModelStatus::default()),
@@ -221,7 +227,11 @@ fn keyboard_off_requires_confirmation_defaults_to_keep_and_restores_switch_focus
     ui.dispatch(&view);
     assert_eq!(ui.harness.focused_widget_id(), Some(toggle));
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::False)
     );
     assert_eq!(ui.state.ai.message, "AI features are off.");
@@ -244,7 +254,7 @@ fn partial_install_error_offers_real_retry_and_confirmed_cleanup_within_status()
     let mut ui = Ui::new(state, view, (440, 580));
     assert_eq!(
         ui.harness
-            .access_node(switch(&ui))
+            .access_node_by_id(switch(&ui))
             .unwrap()
             .data()
             .toggled(),
@@ -283,7 +293,11 @@ fn externally_warmed_model_stays_off_until_user_explicitly_enables_it() {
     let mut ui = Ui::new(state, view, (440, 420));
     let toggle = switch(&ui);
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::False)
     );
     assert_eq!(ui.state.ai.message, "AI features are off.");
@@ -304,7 +318,11 @@ fn externally_warmed_model_stays_off_until_user_explicitly_enables_it() {
     ui.rebuild(&view);
     ui.dispatch(&view);
     assert_eq!(
-        ui.harness.access_node(toggle).unwrap().data().toggled(),
+        ui.harness
+            .access_node_by_id(toggle)
+            .unwrap()
+            .data()
+            .toggled(),
         Some(Toggled::True)
     );
     assert_eq!(ui.state.ai.message, "AI features are ready.");

@@ -26,7 +26,7 @@ pub struct SettingsSnapshot {
 impl SettingsSnapshot {
     pub fn new(revision: u64, settings: Settings) -> io::Result<Self> {
         crate::validate_monitor_configs(&settings.monitors).map_err(io::Error::other)?;
-        let fingerprint = format!("{:x}", Sha256::digest(serde_json::to_vec(&settings)?));
+        let fingerprint = hex::encode(Sha256::digest(serde_json::to_vec(&settings)?));
         Ok(Self {
             revision,
             fingerprint,
