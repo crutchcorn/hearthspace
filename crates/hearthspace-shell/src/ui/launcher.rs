@@ -7,7 +7,7 @@ use xilem::{
         properties::{LineBreaking, Padding},
     },
     style::Style,
-    view::{CrossAxisAlignment, FlexExt, flex_col, flex_row, label, sized_box},
+    view::{CrossAxisAlignment, FlexExt, MainAxisAlignment, flex_col, flex_row, label, sized_box},
 };
 
 use super::{
@@ -151,6 +151,7 @@ pub(super) fn launcher_view(
                         .text_size(20.0)
                         .line_break_mode(LineBreaking::WordWrap),
                     ))
+                    .main_axis_alignment(MainAxisAlignment::Center)
                     .gap(12.0.px()),
                 )
                 .height(204.0.px())

@@ -2,6 +2,8 @@ use crate::{
     state::{BackgroundPickerRequest, BackgroundPickerResponse, SettingsCategory},
     test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{masonry::accesskit::Role, tokio::sync::mpsc::unbounded_channel};
 
 #[test]
@@ -40,7 +42,7 @@ fn shader_page_has_no_type_selector_reload_or_developer_status() {
     ui.button("Change wallpaper");
     ui.button("Use default background");
     for id in ids(&ui.harness) {
-        if let Some(node) = ui.harness.access_node(id) {
+        if let Some(node) = ui.harness.access_node_by_id(id) {
             assert_ne!(node.role(), Role::ComboBox);
             let text = node.label().or_else(|| node.value()).unwrap_or_default();
             assert!(

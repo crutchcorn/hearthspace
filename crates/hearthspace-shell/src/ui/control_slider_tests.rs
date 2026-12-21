@@ -1,12 +1,13 @@
 use super::*;
 use crate::{controls::audio::AudioStatus, ui::test_support::Ui};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use image::RgbaImage;
 use masonry::{
     core::{
         WindowEvent,
         keyboard::{Key, NamedKey},
     },
-    kurbo::Affine,
     peniko::Color,
 };
 
@@ -49,15 +50,15 @@ fn fixture_at_scale(
     let size = ((220.0 * scale) as u32, (32.0 * scale) as u32);
     let mut ui = Ui::new(state, view, size);
     ui.harness.process_window_event(WindowEvent::Rescale(scale));
+    // Match the window host: rescaling is followed by physical-size layout.
+    ui.harness
+        .process_window_event(WindowEvent::Resize(size.into()));
     // Isolate the Storybook thumb focus ring from its track and shadow.
     ui.harness.edit_root_widget(|mut widget| {
         widget.insert_prop(hearthspace_ui_components::Palette {
             focus_ring: Color::from_rgb8(255, 0, 255),
             ..ui_palette()
         });
-        // TestHarness renders logical scenes without the window renderer's
-        // scale transform. Apply it here to check the physical pixels too.
-        widget.set_transform(Affine::scale(scale));
     });
     (ui, commands)
 }
@@ -84,7 +85,7 @@ fn assert_ring(ui: &mut Ui<ControlSlider>, visible: bool) {
 fn pointer_hover_click_and_drag_keep_semantic_focus_without_an_outline() {
     let (mut ui, mut commands) = fixture();
     let id = ui.harness.root_id();
-    ui.harness.mouse_move_to(id);
+    ui.harness.mouse_move_to_id(id);
     assert_ring(&mut ui, false);
     ui.harness.mouse_button_press(Some(PointerButton::Primary));
     assert_eq!(ui.harness.focused_widget_id(), Some(id));
@@ -97,7 +98,7 @@ fn pointer_hover_click_and_drag_keep_semantic_focus_without_an_outline() {
         .mouse_button_release(Some(PointerButton::Primary));
     assert_ring(&mut ui, false);
     assert_eq!(
-        ui.harness.access_node(id).unwrap().numeric_value(),
+        ui.harness.access_node_by_id(id).unwrap().numeric_value(),
         Some(75.0)
     );
 }
@@ -106,14 +107,15 @@ fn pointer_hover_click_and_drag_keep_semantic_focus_without_an_outline() {
 fn keyboard_shows_an_outline_after_pointer_focus_and_preserves_it_across_rebuilds() {
     let (mut ui, mut commands) = fixture();
     let id = ui.harness.root_id();
-    ui.harness.mouse_click_on(id, Some(PointerButton::Primary));
+    ui.harness
+        .mouse_click_on_id(id, Some(PointerButton::Primary));
     assert_ring(&mut ui, false);
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ArrowRight)));
     ui.dispatch(&view);
     assert_eq!(commands.try_recv().unwrap().action, Action::SetVolume(51));
     assert_eq!(
-        ui.harness.access_node(id).unwrap().numeric_value(),
+        ui.harness.access_node_by_id(id).unwrap().numeric_value(),
         Some(51.0)
     );
     assert_ring(&mut ui, true);
@@ -122,11 +124,12 @@ fn keyboard_shows_an_outline_after_pointer_focus_and_preserves_it_across_rebuild
     ui.rebuild(&view);
     ui.harness.redraw();
     assert_eq!(
-        ui.harness.access_node(id).unwrap().numeric_value(),
+        ui.harness.access_node_by_id(id).unwrap().numeric_value(),
         Some(62.0)
     );
     assert_ring(&mut ui, true);
-    ui.harness.mouse_click_on(id, Some(PointerButton::Primary));
+    ui.harness
+        .mouse_click_on_id(id, Some(PointerButton::Primary));
     ui.dispatch(&view);
     assert_ring(&mut ui, false);
     assert_eq!(ui.harness.focused_widget_id(), Some(id));
@@ -148,17 +151,17 @@ fn tab_focus_ring_surrounds_the_thumb_inside_the_popup_at_fractional_scales() {
         let bottom = pixels.iter().map(|(_, y)| *y).max().unwrap();
         // Storybook focuses the thumb rather than outlining the whole field.
         let center = 110.0 * scale;
+        let radius = 16.0 * scale;
         assert!(
-            (left as f64 - (center - 16.0)).abs() <= 2.0,
+            (left as f64 - (center - radius)).abs() <= 2.0,
             "scale={scale} ring={left},{right},{top},{bottom}"
         );
-        assert!((right as f64 - (center + 16.0)).abs() <= 2.0);
+        assert!((right as f64 - (center + radius)).abs() <= 2.0);
         assert!(left > 0 && right < width - 1);
-        // The harness rasterizes painter coordinates directly; native output
-        // scaling is applied by the window renderer, outside this harness.
+        // The harness applies the native output scale to the whole scene.
         let center_y = f64::from(height) / 2.0;
-        assert!((f64::from(top) - (center_y - 16.0)).abs() <= 2.0);
-        assert!((f64::from(bottom) - (center_y + 16.0)).abs() <= 2.0);
+        assert!((f64::from(top) - (center_y - radius)).abs() <= 2.0);
+        assert!((f64::from(bottom) - (center_y + radius)).abs() <= 2.0);
         assert!(bottom < height);
         // Both vertical segments must reach the center, rather than being
         // clipped away while the horizontal segments remain visible.
@@ -172,7 +175,7 @@ fn ignored_secondary_click_does_not_suppress_later_keyboard_focus() {
     let (mut ui, _commands) = fixture();
     let id = ui.harness.root_id();
     ui.harness
-        .mouse_click_on(id, Some(PointerButton::Secondary));
+        .mouse_click_on_id(id, Some(PointerButton::Secondary));
     assert_eq!(ui.harness.focused_widget_id(), None);
     assert_ring(&mut ui, false);
     ui.harness.press_tab_key(false);
@@ -191,7 +194,7 @@ fn focus_loss_and_disabled_state_remove_the_outline() {
     ui.harness
         .process_text_event(TextEvent::WindowFocusChange(true));
     assert_ring(&mut ui, true);
-    ui.harness.focus_on(None);
+    ui.harness.focus_on_id(None);
     assert_ring(&mut ui, false);
     ui.harness.press_tab_key(false);
     assert_ring(&mut ui, true);
@@ -202,7 +205,7 @@ fn focus_loss_and_disabled_state_remove_the_outline() {
     assert_ring(&mut ui, false);
     assert!(
         ui.harness
-            .access_node(ui.harness.root_id())
+            .access_node_by_id(ui.harness.root_id())
             .unwrap()
             .is_disabled()
     );

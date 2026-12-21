@@ -6,6 +6,8 @@ use crate::{
         test_support::{Ui, ids},
     },
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::accesskit::Role;
 use std::{
     io::{Read, Write},
@@ -72,7 +74,7 @@ fn missing_native_service_is_unavailable_and_cannot_queue_suspend() {
     let ui = Ui::new(state, power, (300, 280));
     assert!(!ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.label().as_deref() == Some("Suspend"))
     }));
 }
@@ -88,12 +90,12 @@ fn batteryless_desktop_can_suspend_and_repeated_clicks_queue_only_once() {
     let mut ui = Ui::new(state, power, (300, 280));
     assert!(
         !ui.harness
-            .access_node(ui.button("Suspend"))
+            .access_node_by_id(ui.button("Suspend"))
             .unwrap()
             .is_disabled()
     );
     let suspend_button = ui.button("Suspend");
-    ui.harness.focus_on(Some(suspend_button));
+    ui.harness.focus_on_id(Some(suspend_button));
     assert_eq!(
         ui.harness
             .get_widget_with_id(suspend_button)
@@ -102,7 +104,7 @@ fn batteryless_desktop_can_suspend_and_repeated_clicks_queue_only_once() {
         hearthspace_ui_components::FOCUS_RING_ON_GLASS,
         "Suspend must keep its visible keyboard focus outline"
     );
-    ui.harness.mouse_click_on(suspend_button, None);
+    ui.harness.mouse_click_on_id(suspend_button, None);
     ui.dispatch(&power);
     assert_eq!(
         commands.try_recv().unwrap(),
@@ -111,7 +113,7 @@ fn batteryless_desktop_can_suspend_and_repeated_clicks_queue_only_once() {
     assert!(ui.state.power.pending);
     assert!(
         ui.harness
-            .access_node(ui.button("Suspending…"))
+            .access_node_by_id(ui.button("Suspending…"))
             .unwrap()
             .is_disabled()
     );
@@ -131,7 +133,7 @@ fn battery_updates_are_accessible_and_removal_removes_indicator() {
             .into_iter()
             .filter_map(|id| {
                 ui.harness
-                    .access_node(id)
+                    .access_node_by_id(id)
                     .and_then(|node| node.label().or_else(|| node.value()))
             })
             .collect::<Vec<_>>()
@@ -151,7 +153,7 @@ fn battery_updates_are_accessible_and_removal_removes_indicator() {
     for name in ["Sound settings", "Power"] {
         let bounds = ui
             .harness
-            .access_node(ui.button(name))
+            .access_node_by_id(ui.button(name))
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -166,7 +168,7 @@ fn battery_updates_are_accessible_and_removal_removes_indicator() {
             .into_iter()
             .any(|id| ui
                 .harness
-                .access_node(id)
+                .access_node_by_id(id)
                 .is_some_and(|node| node.role() == Role::Image
                     && node
                         .label()
@@ -182,7 +184,7 @@ fn power_menu_omits_battery_and_unavailable_actions_without_capability_messages(
     let mut ui = Ui::new(state, power, (300, 400));
     assert!(!ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.label().or_else(|| node.value()).as_deref() == Some(&expected))
     }));
     let (sender, _receiver) = tokio::sync::mpsc::channel(1);
@@ -193,13 +195,13 @@ fn power_menu_omits_battery_and_unavailable_actions_without_capability_messages(
     ui.dispatch(&power);
     assert!(
         !ui.harness
-            .access_node(ui.button("Suspend"))
+            .access_node_by_id(ui.button("Suspend"))
             .unwrap()
             .is_disabled()
     );
     let last = ui
         .harness
-        .access_node(ui.button("Turn off"))
+        .access_node_by_id(ui.button("Turn off"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -207,7 +209,7 @@ fn power_menu_omits_battery_and_unavailable_actions_without_capability_messages(
     // actually participate in the menu's accessible content.
     let labels: Vec<_> = ids(&ui.harness)
         .into_iter()
-        .filter_map(|id| ui.harness.access_node(id))
+        .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter(|node| node.role() == Role::Label)
         .collect();
     assert!(
@@ -227,7 +229,7 @@ fn power_menu_omits_battery_and_unavailable_actions_without_capability_messages(
     ui.rebuild(&power);
     ui.dispatch(&power);
     assert!(!ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.label().as_deref() == Some("Suspend") || node.value().as_deref() == Some(error)
         })
     }));

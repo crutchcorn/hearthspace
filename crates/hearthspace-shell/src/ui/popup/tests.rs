@@ -3,7 +3,10 @@ use crate::ui::{
     launcher, notification_view, notifications::Notification, session_controls, test_support::Ui,
     window_catalog::RunningWindow,
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
+    app::VisualLayerKind,
     core::WindowEvent,
     testing::{TestHarness, TestHarnessParams},
 };
@@ -245,6 +248,14 @@ fn full_bleed_launcher_and_notification_content_preserve_rounded_corners() {
                 .with_size((650, 320))
                 .with_background(Color::TRANSPARENT),
         );
+        let (layers, _) = harness.redraw();
+        for layer in &layers.layers {
+            if let VisualLayerKind::Scene(scene) = &layer.kind {
+                scene
+                    .validate()
+                    .expect("popup composition balances its clips");
+            }
+        }
         let image = harness.render();
         for (x, y) in [(2, 2), (647, 2), (2, 317), (647, 317)] {
             assert_eq!(
@@ -262,13 +273,13 @@ fn full_bleed_launcher_and_notification_content_preserve_rounded_corners() {
         let button = crate::ui::test_support::ids(&harness)
             .into_iter()
             .find(|id| {
-                harness.access_node(*id).is_some_and(|node| {
+                harness.access_node_by_id(*id).is_some_and(|node| {
                     node.role() == masonry::accesskit::Role::Button
                         && node.label().as_deref() == Some(control)
                 })
             })
             .unwrap();
-        harness.focus_on(Some(button));
+        harness.focus_on_id(Some(button));
         assert_eq!(harness.focused_widget_id(), Some(button));
     }
 }

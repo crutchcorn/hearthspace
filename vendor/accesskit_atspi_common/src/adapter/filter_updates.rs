@@ -5,12 +5,12 @@
 
 use accesskit::Action;
 
-use super::{AdapterChangeHandler, FilterResult, Node, TreeChangeHandler, filter};
+use super::{AdapterChangeHandler, FilterResult, NodeRef, TreeChangeHandler, filter};
 
 // A transparent generic container returns ExcludeNode before checking its
 // ancestors. Its descendants can therefore pass common_filter individually
 // while remaining unreachable through the exposed tree.
-pub(super) fn effective_filter(node: &Node<'_>) -> FilterResult {
+pub(super) fn effective_filter(node: &NodeRef<'_>) -> FilterResult {
     let result = filter(node);
     if result == FilterResult::ExcludeSubtree {
         return result;
@@ -26,7 +26,7 @@ pub(super) fn effective_filter(node: &Node<'_>) -> FilterResult {
 }
 
 impl AdapterChangeHandler<'_> {
-    pub(super) fn refresh_child_actions(&mut self, old: &Node<'_>, new: &Node<'_>) {
+    pub(super) fn refresh_child_actions(&mut self, old: &NodeRef<'_>, new: &NodeRef<'_>) {
         if [Action::Click, Action::ShowContextMenu].into_iter().all(|action| {
             old.data().child_supports_action(action) == new.data().child_supports_action(action)
         }) {
@@ -50,7 +50,7 @@ impl AdapterChangeHandler<'_> {
         }
     }
 
-    pub(super) fn refresh_filter_scopes(&mut self, old: &Node<'_>, new: &Node<'_>) {
+    pub(super) fn refresh_filter_scopes(&mut self, old: &NodeRef<'_>, new: &NodeRef<'_>) {
         if old.raw_bounds() == new.raw_bounds()
             && old.direct_transform() == new.direct_transform()
             && old.clips_children() == new.clips_children()
@@ -64,7 +64,7 @@ impl AdapterChangeHandler<'_> {
 
         // Clipping also depends on the preceding/following visible sibling.
         // Start above the changed node even when that node itself clips.
-        fn scope<'a>(node: &Node<'a>) -> Node<'a> {
+        fn scope<'a>(node: &NodeRef<'a>) -> NodeRef<'a> {
             let mut result = *node;
             while let Some(parent) = result.parent() {
                 result = parent;

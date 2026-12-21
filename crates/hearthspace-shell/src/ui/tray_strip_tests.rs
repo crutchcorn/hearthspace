@@ -104,7 +104,7 @@ fn every_active_app_has_an_icon_without_a_container_button() {
                 .into_iter()
                 .rev()
                 .filter_map(|id| {
-                    let node = ui.harness.access_node(id)?;
+                    let node = ui.harness.access_node_by_id(id)?;
                     (node.role() == Role::Button).then(|| node.label().unwrap().to_string())
                 })
                 .collect::<Vec<_>>()
@@ -114,7 +114,7 @@ fn every_active_app_has_an_icon_without_a_container_button() {
             .map(|id| format!("App {id}"))
             .collect::<Vec<_>>();
         assert_eq!(labels(&ui), expected);
-        ui.harness.focus_on(Some(name(&ui, "App 12")));
+        ui.harness.focus_on_id(Some(name(&ui, "App 12")));
         press(&mut ui, NamedKey::ContextMenu);
         ui.dispatch(&strip);
         assert_eq!(ui.state.outputs[0].tray.item, Some(key(12)));

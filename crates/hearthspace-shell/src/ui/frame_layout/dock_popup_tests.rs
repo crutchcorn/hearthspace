@@ -58,7 +58,7 @@ fn held_and_queued_context_actions_cannot_open_a_reconnected_item() {
     let (state, _worker) = fixture(dir.path());
     let mut ui = Ui::new(state, view, (500, 300));
     let button = ui.button("Localized status title");
-    ui.harness.mouse_move_to(button);
+    ui.harness.mouse_move_to_id(button);
     ui.harness
         .mouse_button_press(Some(PointerButton::Secondary));
     ui.dispatch(&view);
@@ -88,7 +88,7 @@ fn touch_hold_on_original_tray_opens_menu_without_focusing_or_launching_dock_app
     let mut ui = Ui::new(state, view, (500, 300));
     let bounds = ui
         .harness
-        .access_node(ui.button("Localized status title"))
+        .access_node_by_id(ui.button("Localized status title"))
         .unwrap()
         .bounding_box()
         .unwrap();

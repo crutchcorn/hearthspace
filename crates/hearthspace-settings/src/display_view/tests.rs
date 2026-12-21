@@ -4,6 +4,8 @@ use crate::{
     test_support::{Ui, ids},
 };
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::accesskit::Role;
 use xilem::{WidgetView, view::sized_box};
 
@@ -77,7 +79,7 @@ fn display_identity_keeps_product_names_and_shows_each_connector_once_without_po
         let labels: Vec<_> = ids(&ui.harness)
             .into_iter()
             .filter_map(|id| {
-                let node = ui.harness.access_node(id)?;
+                let node = ui.harness.access_node_by_id(id)?;
                 (node.role() == Role::Label).then(|| node.value()).flatten()
             })
             .collect();
@@ -98,7 +100,7 @@ fn display_identity_keeps_product_names_and_shows_each_connector_once_without_po
         );
         let refresh = ["60 Hz", "59.94 Hz", "120 Hz", "Not reported"][index];
         let refresh_id = combo(&ui, "Refresh rate");
-        let refresh_node = ui.harness.access_node(refresh_id).unwrap();
+        let refresh_node = ui.harness.access_node_by_id(refresh_id).unwrap();
         assert_eq!(refresh_node.is_disabled(), index == 3);
         assert_eq!(refresh_node.value().as_deref(), Some(refresh));
         assert!(
@@ -112,7 +114,7 @@ fn display_identity_keeps_product_names_and_shows_each_connector_once_without_po
         let canvas = ids(&ui.harness)
             .into_iter()
             .find_map(|id| {
-                let node = ui.harness.access_node(id)?;
+                let node = ui.harness.access_node_by_id(id)?;
                 (node.role() == Role::Canvas)
                     .then(|| node.description())
                     .flatten()
@@ -130,7 +132,7 @@ fn display_identity_keeps_product_names_and_shows_each_connector_once_without_po
             if name == "Refresh rate" && index == 3 {
                 continue;
             }
-            ui.harness.mouse_click_on(combo(&ui, name), None);
+            ui.harness.mouse_click_on_id(combo(&ui, name), None);
             ui.dispatch(&view);
             let mut nodes = vec![ui.harness.access_tree().state().root()];
             let mut options = vec![];
@@ -187,14 +189,14 @@ fn scale_popup_keeps_page_geometry_and_queues_the_keyboard_choice() {
     let select = ids(&ui.harness)
         .into_iter()
         .find(|&id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.role() == Role::ComboBox && node.label().as_deref() == Some("Scale")
             })
         })
         .unwrap();
     let refresh = combo(&ui, "Refresh rate");
     let before = ui.harness.get_widget_with_id(refresh).ctx().bounding_box();
-    ui.harness.focus_on(Some(select));
+    ui.harness.focus_on_id(Some(select));
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     ui.dispatch(&view);
@@ -220,11 +222,19 @@ fn scale_popup_keeps_page_geometry_and_queues_the_keyboard_choice() {
     ui.dispatch(&view);
     assert_eq!(ui.state.settings.monitors[0].scale, 2);
     assert_eq!(
-        ui.harness.access_node(select).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(select)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("200%")
     );
     assert_eq!(
-        ui.harness.access_node(select).unwrap().data().is_expanded(),
+        ui.harness
+            .access_node_by_id(select)
+            .unwrap()
+            .data()
+            .is_expanded(),
         Some(false)
     );
     assert_eq!(ui.harness.focused_widget_id(), Some(select));
@@ -271,7 +281,7 @@ fn monitor_preview_keeps_its_reference_aspect_when_settings_content_narrows() {
             .into_iter()
             .find(|&id| {
                 ui.harness
-                    .access_node(id)
+                    .access_node_by_id(id)
                     .is_some_and(|node| node.role() == Role::Canvas)
             })
             .unwrap();
@@ -294,7 +304,7 @@ fn combo<V: WidgetView<SettingsApp, Widget: Sized>>(
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::ComboBox && node.label().as_deref() == Some(name)
             })
         })

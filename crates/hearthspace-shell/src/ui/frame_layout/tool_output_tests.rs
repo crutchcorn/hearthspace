@@ -34,7 +34,7 @@ fn removing_one_output_menu_does_not_clear_another_outputs_focus_targets() {
         *ui.state.outputs[1].tool_menu_targets[1].lock().unwrap(),
         Some(second_pan)
     );
-    ui.harness.focus_on(Some(second_pan));
+    ui.harness.focus_on_id(Some(second_pan));
     key(&mut ui, Key::Named(NamedKey::ArrowDown), &build);
     assert_eq!(
         ui.harness.focused_widget_id(),

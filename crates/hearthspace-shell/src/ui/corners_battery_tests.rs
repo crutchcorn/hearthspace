@@ -5,6 +5,8 @@ use crate::{
     battery::{BatteryKind, BatteryState, BatteryStatus},
     ui::test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 
 fn system(
     state: &ShellState,
@@ -57,7 +59,7 @@ where
 {
     let text = format!("{percentage}%");
     ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.label()
                 .or_else(|| node.value())
                 .as_deref()
@@ -131,19 +133,19 @@ fn tiny_system_corner_keeps_sound_power_and_app_icon_inside_the_surface() {
     settle(&mut ui, &system, 132);
     assert!(!ids(&ui.harness).into_iter().any(|id| {
         ui.harness
-            .access_node(id)
+            .access_node_by_id(id)
             .is_some_and(|node| node.label().as_deref() == Some("Control center"))
     }));
     for name in ["App 1", "Sound settings", "Power"] {
         let button = ui.button(name);
         let bounds = ui
             .harness
-            .access_node(button)
+            .access_node_by_id(button)
             .unwrap()
             .bounding_box()
             .unwrap();
         assert!(bounds.x0 >= 0.0 && bounds.x1 <= 132.0, "{name}: {bounds:?}");
-        ui.harness.mouse_click_on(
+        ui.harness.mouse_click_on_id(
             button,
             if name == "App 1" {
                 Some(masonry::core::PointerButton::Secondary)

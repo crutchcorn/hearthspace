@@ -2,6 +2,8 @@
 use super::super::{ResultEntry, Snapshot, apply_snapshot};
 use super::*;
 use crate::ui::test_support::Ui;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::core::{
     TextEvent,
     keyboard::{Key, NamedKey},
@@ -80,7 +82,7 @@ fn calculator_card_copies_on_mouse_activation_and_is_inaccessible_after_dismissa
     let (state, mut requests) = state();
     let mut ui = Ui::new(state, card, (240, 72));
     let button = ui.button("= 42 Copy answer");
-    ui.harness.mouse_click_on(button, None);
+    ui.harness.mouse_click_on_id(button, None);
     ui.dispatch(&card);
     assert_eq!(
         activation(requests.try_recv().unwrap()),
@@ -93,7 +95,7 @@ fn calculator_card_copies_on_mouse_activation_and_is_inaccessible_after_dismissa
     ui.harness.redraw();
     assert!(
         ui.harness
-            .access_node(button)
+            .access_node_by_id(button)
             .is_none_or(|node| node.is_hidden())
     );
     ui.activate(button);
@@ -119,7 +121,7 @@ fn unit_and_long_answers_keep_full_accessible_names_and_query_guards() {
         let mut ui = Ui::new(state, card, (240, 72));
         let name = format!("= {answer} Copy answer");
         let button = ui.button(&name);
-        ui.harness.mouse_click_on(button, None);
+        ui.harness.mouse_click_on_id(button, None);
         ui.dispatch(&card);
         assert_eq!(
             activation(requests.try_recv().unwrap()),

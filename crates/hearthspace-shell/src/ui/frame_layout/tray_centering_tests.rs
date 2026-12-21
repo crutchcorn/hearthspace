@@ -207,13 +207,13 @@ fn check_overflow_centering(vertical: bool) {
         "the last icon must initially overflow: {tail:?}"
     );
 
-    ui.harness.mouse_move_to(ui.button("App 1"));
+    ui.harness.mouse_move_to_id(ui.button("App 1"));
     ui.harness.mouse_wheel(Vec2::new(0.0, -10_000.0));
     ui.dispatch(&view);
     assert_visible(&ui, "App 12");
     assert_short_axis_centered(&ui, "App 12", vertical, 5.0);
 
-    ui.harness.mouse_move_to(ui.button("App 12"));
+    ui.harness.mouse_move_to_id(ui.button("App 12"));
     ui.harness.mouse_wheel(Vec2::new(0.0, 10_000.0));
     ui.dispatch(&view);
     assert_visible(&ui, "App 1");

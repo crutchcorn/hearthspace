@@ -1,5 +1,7 @@
 use super::*;
 use crate::ui::test_support::Ui;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{
@@ -41,7 +43,7 @@ fn typing_keeps_native_editor_focus_and_ignores_older_snapshot_text() {
     let editor = ui.state.canvas_search.target.lock().unwrap().unwrap();
     assert_eq!(ui.harness.focused_widget_id(), Some(editor));
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().role(),
+        ui.harness.access_node_by_id(editor).unwrap().role(),
         Role::SearchInput
     );
     ui.harness.keyboard_type_chars("Terminal");
@@ -53,7 +55,11 @@ fn typing_keeps_native_editor_focus_and_ignores_older_snapshot_text() {
     apply_snapshot(&mut ui.state, snapshot.clone());
     ui.rebuild(&field);
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Terminal")
     );
     snapshot.query = "Terminal".into();
@@ -78,7 +84,11 @@ fn pasted_queries_keep_editor_and_wire_text_within_the_utf8_byte_limit() {
     assert_eq!(ui.state.canvas_search.query, prefix);
     assert_eq!(changes.borrow().as_ref().unwrap().query, prefix);
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some(prefix.as_str())
     );
 
@@ -98,7 +108,11 @@ fn pasted_queries_keep_editor_and_wire_text_within_the_utf8_byte_limit() {
     assert_eq!(ui.state.canvas_search.query, full);
     assert_eq!(changes.borrow().as_ref().unwrap().query, full);
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some(full.as_str())
     );
     assert_eq!(ui.harness.focused_widget_id(), Some(editor));
@@ -124,7 +138,7 @@ fn keyboard_navigation_activation_and_escape_use_the_active_session() {
         assert_eq!(payload["session"], 7);
     }
     let close = ui.button("Close canvas search");
-    ui.harness.focus_on(Some(close));
+    ui.harness.focus_on_id(Some(close));
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::Escape)));
     ui.dispatch(&field);
@@ -141,7 +155,7 @@ fn empty_results_reverse_without_moving_the_field_outside_its_surface() {
         let ui = Ui::new(state, field, (420, 96));
         let close = ui
             .harness
-            .access_node(ui.button("Close canvas search"))
+            .access_node_by_id(ui.button("Close canvas search"))
             .unwrap()
             .bounding_box()
             .unwrap();
@@ -167,7 +181,7 @@ fn selection_announces_the_result_without_taking_editor_focus() {
     let announcement = crate::ui::test_support::ids(&ui.harness)
         .into_iter()
         .find_map(|id| {
-            ui.harness.access_node(id).filter(|node| {
+            ui.harness.access_node_by_id(id).filter(|node| {
                 node.role() == Role::Status && node.label().as_deref() == Some("Terminal, 1 of 1")
             })
         })
@@ -185,14 +199,22 @@ fn widget_picker_keeps_its_category_out_of_the_editable_query() {
     let mut ui = Ui::new(state, field, (420, 54));
     let editor = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("")
     );
     ui.harness.keyboard_type_chars("clock");
     ui.dispatch(&field);
     assert_eq!(changes.borrow().as_ref().unwrap().query, "clock");
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("clock")
     );
     assert_eq!(

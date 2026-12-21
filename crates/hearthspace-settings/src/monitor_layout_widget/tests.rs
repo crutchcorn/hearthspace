@@ -1,5 +1,7 @@
 use super::*;
 use hearthspace_ipc::Settings;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::masonry::{
     core::{
         PointerInfo, PointerType, WindowEvent,
@@ -245,7 +247,7 @@ fn keyboard_selection_and_arrangement_are_available_with_a_visible_focus_ring() 
         (400, 225),
     );
     let unfocused = harness.render();
-    harness.focus_on(Some(harness.root_id()));
+    harness.focus_on_id(Some(harness.root_id()));
     assert_ne!(
         unfocused,
         harness.render(),

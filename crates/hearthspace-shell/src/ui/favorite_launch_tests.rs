@@ -153,7 +153,7 @@ fn has_text(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, text: &str) -> 
     crate::ui::test_support::ids(&ui.harness)
         .into_iter()
         .any(|id| {
-            ui.harness.access_node(id).is_some_and(|node| {
+            ui.harness.access_node_by_id(id).is_some_and(|node| {
                 node.label().as_deref() == Some(text) || node.value().as_deref() == Some(text)
             })
         })

@@ -90,7 +90,7 @@ where
     V::Widget: Sized,
 {
     ui.harness
-        .access_node(ui.button(name))
+        .access_node_by_id(ui.button(name))
         .unwrap()
         .bounding_box()
         .unwrap()
@@ -117,7 +117,7 @@ fn standalone_tray_tab_and_reverse_entry_reveal_every_app_in_both_orientations()
         let state = tray_state(vertical);
         let size = tray_size(&state);
         let mut ui = Ui::new(state, view, (size.0 as u32, size.1 as u32));
-        ui.harness.focus_on(Some(ui.button("App 1")));
+        ui.harness.focus_on_id(Some(ui.button("App 1")));
         ui.dispatch(&view);
         for index in 1..=12 {
             let name = format!("App {index}");
@@ -152,17 +152,17 @@ fn standalone_tray_wheel_reaches_both_ends_without_opening_an_app_menu() {
         let state = tray_state(vertical);
         let size = tray_size(&state);
         let mut ui = Ui::new(state, view, (size.0 as u32, size.1 as u32));
-        ui.harness.mouse_move_to(ui.button("App 1"));
+        ui.harness.mouse_move_to_id(ui.button("App 1"));
         ui.dispatch(&view);
         ui.harness.mouse_wheel(Vec2::new(0.0, -10_000.0));
         ui.dispatch(&view);
         assert_visible(&ui, "App 12");
-        ui.harness.mouse_move_to(ui.button("App 12"));
+        ui.harness.mouse_move_to_id(ui.button("App 12"));
         ui.harness.mouse_wheel(Vec2::new(0.0, 10_000.0));
         ui.dispatch(&view);
         assert_visible(&ui, "App 1");
         if !vertical {
-            ui.harness.mouse_move_to(ui.button("App 1"));
+            ui.harness.mouse_move_to_id(ui.button("App 1"));
             ui.harness.mouse_wheel(Vec2::new(-10_000.0, 0.0));
             ui.dispatch(&view);
             assert_visible(&ui, "App 12");
@@ -262,7 +262,7 @@ fn fitting_and_grouped_trays_keep_application_wheel_actions() {
         let size = tray_size(&state);
         let mut ui = Ui::new(state, view, (size.0 as u32, size.1 as u32));
         let before = bounds(&ui, "App 1");
-        ui.harness.mouse_move_to(ui.button("App 1"));
+        ui.harness.mouse_move_to_id(ui.button("App 1"));
         ui.harness.mouse_wheel(Vec2::new(0.0, -120.0));
         ui.dispatch(&view);
         assert_eq!(bounds(&ui, "App 1"), before);

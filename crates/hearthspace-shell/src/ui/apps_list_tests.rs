@@ -49,7 +49,7 @@ fn opening_apps_list_browses_every_installed_app_in_name_order() {
 fn blank_catalog_explains_empty_state_and_has_no_selected_result() {
     let mut ui = Ui::new(installed_apps(0), view, (360, 176));
     assert!(ids(&ui.harness).into_iter().any(|id| {
-        ui.harness.access_node(id).is_some_and(|node| {
+        ui.harness.access_node_by_id(id).is_some_and(|node| {
             node.value().as_deref() == Some("No installed apps found")
                 || node.label().as_deref() == Some("No installed apps found")
         })
@@ -95,7 +95,7 @@ fn browsing_scrolls_through_all_apps_and_enter_launches_on_the_opened_output() {
     assert_eq!(selected(&ui), ["Open: App 13"]);
     let selected_bounds = ui
         .harness
-        .access_node(ui.button("Open: App 13"))
+        .access_node_by_id(ui.button("Open: App 13"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -130,7 +130,7 @@ fn typing_filters_apps_and_clearing_restores_browsing_after_resize() {
     ui.dispatch(&view);
     let close = ui
         .harness
-        .access_node(ui.button("Close apps list"))
+        .access_node_by_id(ui.button("Close apps list"))
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -143,7 +143,7 @@ fn typing_filters_apps_and_clearing_restores_browsing_after_resize() {
     assert_eq!(selected(&ui), ["Open: App 00"]);
     let focused = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(focused).unwrap().role(),
+        ui.harness.access_node_by_id(focused).unwrap().role(),
         Role::TextInput
     );
 }
@@ -154,7 +154,7 @@ fn grid_and_list_switch_preserves_selection_and_exposes_the_current_layout() {
     let mut ui = Ui::new(installed_apps(8), view, (650, 560));
     let bounds = |ui: &Ui<_>, name| {
         ui.harness
-            .access_node(ui.button(name))
+            .access_node_by_id(ui.button(name))
             .unwrap()
             .bounding_box()
             .unwrap()
@@ -167,7 +167,7 @@ fn grid_and_list_switch_preserves_selection_and_exposes_the_current_layout() {
     assert!(fifth.y0 > first.y1);
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Show app grid"))
+            .access_node_by_id(ui.button("Show app grid"))
             .unwrap()
             .toggled(),
         Some(Toggled::True)
@@ -182,14 +182,14 @@ fn grid_and_list_switch_preserves_selection_and_exposes_the_current_layout() {
     assert_eq!(selected(&ui), ["Open: App 04"]);
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Show app list"))
+            .access_node_by_id(ui.button("Show app list"))
             .unwrap()
             .toggled(),
         Some(Toggled::True)
     );
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Show app grid"))
+            .access_node_by_id(ui.button("Show app grid"))
             .unwrap()
             .toggled(),
         Some(Toggled::False)
@@ -217,7 +217,7 @@ fn narrow_grids_keep_tiles_readable_and_arrow_navigation_follows_visible_rows() 
         let mut ui = Ui::new(installed_apps(8), view, (width, 560));
         let bounds = |ui: &Ui<_>, index| {
             ui.harness
-                .access_node(ui.button(&format!("Open: App {index:02}")))
+                .access_node_by_id(ui.button(&format!("Open: App {index:02}")))
                 .unwrap()
                 .bounding_box()
                 .unwrap()
@@ -239,7 +239,7 @@ fn narrow_grids_keep_tiles_readable_and_arrow_navigation_follows_visible_rows() 
         assert_eq!(selected(&ui), [format!("Open: App {columns:02}")]);
         assert_eq!(ui.harness.focused_widget_id(), Some(input));
 
-        ui.harness.focus_on(Some(ui.button("Open: App 01")));
+        ui.harness.focus_on_id(Some(ui.button("Open: App 01")));
         ui.dispatch(&view);
         ui.harness
             .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ArrowDown)));
@@ -257,7 +257,7 @@ fn rebuilding_launcher_controls_preserves_tab_focus() {
     ui.dispatch(&view);
     let tab_target = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(tab_target).unwrap().role(),
+        ui.harness.access_node_by_id(tab_target).unwrap().role(),
         Role::Button
     );
     ui.rebuild(&view);
@@ -270,7 +270,7 @@ fn drawing_tab_returns_focus_to_search_and_escape_dismisses_without_an_editor() 
     use masonry::accesskit::Toggled;
     let mut ui = Ui::new(installed_apps(2), view, (650, 560));
     let draw = ui.button("Draw to launch");
-    ui.harness.focus_on(Some(draw));
+    ui.harness.focus_on_id(Some(draw));
     // A release inherited from another control cannot activate this tab.
     ui.harness
         .process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
@@ -294,7 +294,7 @@ fn drawing_tab_returns_focus_to_search_and_escape_dismisses_without_an_editor() 
     assert!(ui.state.outputs[0].drawing.active());
     assert_eq!(
         ui.harness
-            .access_node(ui.button("Draw to launch"))
+            .access_node_by_id(ui.button("Draw to launch"))
             .unwrap()
             .toggled(),
         Some(Toggled::True)
@@ -303,10 +303,11 @@ fn drawing_tab_returns_focus_to_search_and_escape_dismisses_without_an_editor() 
     ui.dispatch(&view);
     let input = ui.harness.focused_widget_id().unwrap();
     assert_eq!(
-        ui.harness.access_node(input).unwrap().role(),
+        ui.harness.access_node_by_id(input).unwrap().role(),
         Role::TextInput
     );
-    ui.harness.mouse_click_on(ui.button("Draw to launch"), None);
+    ui.harness
+        .mouse_click_on_id(ui.button("Draw to launch"), None);
     ui.dispatch(&view);
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::Escape)));

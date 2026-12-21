@@ -7,7 +7,6 @@ use std::sync::Arc;
 
 use masonry::{
     core::Widget,
-    kurbo::Affine,
     testing::{TestHarness, TestHarnessParams},
     theme::default_property_set,
     widgets::SizedBox,
@@ -203,11 +202,8 @@ fn rasterize(strip: widget::Strip, width: f64, scale: i32) -> Arc<Raster> {
         ))
         .with_scale(f64::from(scale))
         .with_background(Color::TRANSPARENT);
-    // The harness strips its base layer transform. Scale the vector child
-    // beneath an untransformed root, preserving native high-density glyphs.
-    let strip = strip
-        .prepare()
-        .with_transform(Affine::scale(f64::from(scale)));
+    // Masonry applies the RenderRoot's scale while rasterizing the scene.
+    let strip = strip.prepare();
     let id = strip.id();
     let mut harness = TestHarness::create_with(
         default_property_set(),

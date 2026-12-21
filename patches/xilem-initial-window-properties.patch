@@ -23,40 +23,37 @@
 +        }
 +        (PodWindow(new_window), view_state)
      }
- 
+
      fn rebuild(
---- a/masonry_winit/src/event_loop_runner.rs
-+++ b/masonry_winit/src/event_loop_runner.rs
-@@ -81,6 +81,9 @@
+--- a/masonry_winit/src/window.rs
++++ b/masonry_winit/src/window.rs
+@@ -53,6 +53,8 @@
      pub root_widget: NewWidget<dyn Widget>,
      /// The base color of the window.
      pub base_color: Color,
-+    /// Optional window-specific defaults, installed before initial layout and paint.
-+    /// When absent, the application-wide defaults are used.
++    /// Window-specific defaults installed before initial layout and paint.
 +    pub default_properties: Option<Arc<DefaultProperties>>,
  }
- 
- impl NewWindow {
-@@ -108,7 +111,17 @@
+
+ // TODO - Move to masonry_core?
+@@ -157,7 +159,14 @@
              attributes,
              root_widget,
              base_color: Color::BLACK,
--        }
 +            default_properties: None,
-+        }
+         }
 +    }
 +
-+    /// Set this window's defaults before its render root is created.
-+    ///
-+    /// Unlike a later theme swap, these values also govern the first layout,
-+    /// accessibility tree, attached layers, and frame.
++    /// Sets defaults for the first layout, accessibility tree, and frame.
 +    pub fn with_default_properties(mut self, properties: Arc<DefaultProperties>) -> Self {
 +        self.default_properties = Some(properties);
 +        self
      }
- 
+
      /// Sets the base color of the new window.
-@@ -574,7 +587,9 @@
+--- a/masonry_winit/src/event_loop_runner.rs
++++ b/masonry_winit/src/event_loop_runner.rs
+@@ -496,7 +496,9 @@
              adapter,
              new_window.root_widget,
              self.signal_sender.clone(),

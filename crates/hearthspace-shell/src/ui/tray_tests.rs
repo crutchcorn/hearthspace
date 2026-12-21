@@ -6,6 +6,8 @@ use super::{
     tray_widget::{Appearance, ButtonAction, ButtonEvent, TrayButton},
 };
 use crate::tray::{ItemKey, TrayIcon, TrayItem, TrayMenu, TrayMenuItem, TrayStatus, TrayToggle};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::{Role, Toggled},
     core::{
@@ -67,7 +69,7 @@ where
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.label().as_deref() == Some(name)
                     && matches!(
                         node.role(),
@@ -105,20 +107,20 @@ fn tray_menu_arrows_skip_disabled_hidden_and_separators_and_follow_live_ids() {
     assert_eq!(ui.harness.focused_widget_id(), Some(name(&ui, "First")));
     assert!(
         ui.harness
-            .access_node(name(&ui, "Disabled"))
+            .access_node_by_id(name(&ui, "Disabled"))
             .unwrap()
             .is_disabled()
     );
     assert_eq!(
         ui.harness
-            .access_node(name(&ui, "Second"))
+            .access_node_by_id(name(&ui, "Second"))
             .unwrap()
             .toggled(),
         Some(Toggled::True)
     );
     assert!(ids(&ui.harness).iter().any(|id| {
         ui.harness
-            .access_node(*id)
+            .access_node_by_id(*id)
             .is_some_and(|node| node.role() == Role::Splitter)
     }));
     press(&mut ui, NamedKey::ArrowDown);
@@ -189,7 +191,7 @@ fn app_menu_shrinks_to_content_and_can_be_closed() {
     .height;
     assert!(height < 300.0, "{height}");
     let close = name(&ui, "Close");
-    ui.harness.mouse_click_on(close, None);
+    ui.harness.mouse_click_on_id(close, None);
     ui.dispatch(&panel);
     assert!(!ui.state.outputs[0].tray.open);
 }
@@ -218,7 +220,7 @@ fn icon_preserves_input_kinds_and_context_accessibility() {
         (Some(PointerButton::Auxiliary), 2),
         (None, 0),
     ] {
-        harness.mouse_click_on(root, button);
+        harness.mouse_click_on_id(root, button);
         let actions = std::iter::from_fn(|| harness.pop_action::<ButtonEvent>())
             .map(|(event, _)| event)
             .collect::<Vec<_>>();
@@ -259,7 +261,7 @@ fn pointer_release_does_not_activate_a_replacement_tray_item() {
         ))
     }
     let mut ui = Ui::new(state(), icon, (34, 34));
-    ui.harness.mouse_move_to(name(&ui, "App 1"));
+    ui.harness.mouse_move_to_id(name(&ui, "App 1"));
     ui.harness.mouse_button_press(Some(PointerButton::Primary));
     ui.dispatch(&icon);
     ui.state.tray.snapshot.items[0] = item(2);
@@ -309,7 +311,7 @@ fn keyboard_navigation_reveals_selected_items_in_a_bounded_menu() {
     assert_eq!(ui.harness.focused_widget_id(), Some(selected));
     let bounds = ui
         .harness
-        .access_node(selected)
+        .access_node_by_id(selected)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -351,7 +353,7 @@ fn steam_regressions_menu_only_indicator_opens_its_menu_with_either_mouse_button
         state.tray.snapshot.items[0].item_is_menu = true;
         let mut ui = Ui::new(state, icon, (34, 34));
         let id = name(&ui, "App 1");
-        ui.harness.mouse_click_on(id, Some(button));
+        ui.harness.mouse_click_on_id(id, Some(button));
         ui.dispatch(&icon);
         assert!(
             ui.state.outputs[0].tray.open,

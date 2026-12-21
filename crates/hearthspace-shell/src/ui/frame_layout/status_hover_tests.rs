@@ -8,7 +8,7 @@ fn notification_caption_keeps_its_padding_and_hover_border_inside_the_surface() 
         let size = surface_size(&state);
         let mut ui = Ui::new(state, view, size);
         let button = control(&ui);
-        ui.harness.mouse_move_to(button);
+        ui.harness.mouse_move_to_id(button);
         ui.dispatch(&view);
         caption(&ui, vertical, Some("All clear"));
         let label = ids(&ui.harness)

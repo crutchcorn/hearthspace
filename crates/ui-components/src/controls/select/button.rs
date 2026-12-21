@@ -3,9 +3,10 @@ use crate as components;
 use xilem::masonry::{
     accesskit::{Action, Node, Role},
     core::{
-        AccessCtx, AccessEvent, ChildrenIds, ComposeCtx, EventCtx, LayerType, LayoutCtx,
-        MeasureCtx, NewWidget, PaintCtx, PointerButton, PointerEvent, PropertiesMut, PropertiesRef,
-        RegisterCtx, TextEvent, Update, UpdateCtx, Widget, WidgetId, WidgetMut, WidgetPod,
+        AccessCtx, AccessEvent, ChildrenIds, ComposeCtx, EventCtx, LayoutCtx, MeasureCtx,
+        NewWidget, PaintCtx, PointerButton, PointerEvent, PropertiesMut, PropertiesRef,
+        RegisterCtx, SubwindowId, SubwindowType, TextEvent, Update, UpdateCtx, Widget, WidgetId,
+        WidgetMut, WidgetPod,
         keyboard::{Key, NamedKey},
     },
     imaging::Painter,
@@ -15,6 +16,7 @@ use xilem::masonry::{
 
 struct Popup {
     layer: WidgetId,
+    subwindow: SubwindowId,
     options: Vec<WidgetId>,
     active: usize,
     anchor: Rect,
@@ -55,7 +57,7 @@ impl SettingsSelectButton {
 
     pub fn dismiss(this: &mut WidgetMut<'_, Self>) {
         if let Some(popup) = this.widget.popup.take() {
-            this.ctx.remove_layer(popup.layer);
+            this.ctx.remove_subwindow(popup.subwindow);
             this.ctx.request_accessibility_update();
             this.ctx.request_paint_only();
         }
@@ -103,13 +105,15 @@ impl SettingsSelectButton {
         );
         let options = layer.option_ids();
         let layer = NewWidget::new(layer);
+        let layer_id = layer.id();
+        let subwindow = ctx.create_attached_subwindow(SubwindowType::Other, layer, Point::ORIGIN);
         self.popup = Some(Popup {
-            layer: layer.id(),
+            layer: layer_id,
+            subwindow,
             options,
             active: self.selected,
             anchor,
         });
-        ctx.create_attached_layer(LayerType::Other, layer, Point::ORIGIN);
         ctx.request_focus();
         ctx.request_accessibility_update();
         ctx.request_paint_only();
@@ -117,7 +121,7 @@ impl SettingsSelectButton {
 
     fn close(&mut self, ctx: &mut EventCtx<'_>, selection: Option<usize>) {
         if let Some(popup) = self.popup.take() {
-            ctx.remove_layer(popup.layer);
+            ctx.remove_subwindow(popup.subwindow);
             ctx.request_accessibility_update();
             ctx.request_paint_only();
             if let Some(index) = selection {
@@ -255,7 +259,7 @@ impl Widget for SettingsSelectButton {
                 | Update::FocusChanged(false)
         ) && let Some(popup) = self.popup.take()
         {
-            ctx.remove_layer(popup.layer);
+            ctx.remove_subwindow(popup.subwindow);
             ctx.request_accessibility_update();
         }
         if matches!(

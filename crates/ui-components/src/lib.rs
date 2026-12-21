@@ -223,3 +223,6 @@ where
 
 #[cfg(test)]
 mod window_theme_tests;
+
+#[cfg(any(test, feature = "test-support"))]
+pub mod testing;

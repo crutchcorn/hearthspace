@@ -3,6 +3,8 @@ use crate::{
     desktop_items::{DesktopItem, DesktopItemKind},
     ui::test_support::{Ui, ids},
 };
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{
@@ -61,7 +63,7 @@ where
         .into_iter()
         .find(|id| {
             ui.harness
-                .access_node(*id)
+                .access_node_by_id(*id)
                 .is_some_and(|node| node.label().as_deref() == Some(name) && node.role() == role)
         })
         .unwrap_or_else(|| panic!("Missing {role:?}: {name}"))
@@ -133,7 +135,7 @@ fn canvas_context_menu_keyboard_scrolls_to_actions_in_a_small_output() {
     assert_eq!(ui.harness.focused_widget_id(), Some(settings));
     let bounds = ui
         .harness
-        .access_node(settings)
+        .access_node_by_id(settings)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -244,7 +246,7 @@ fn open_with_keeps_the_parent_menu_and_returns_from_a_separate_child() {
     ui.dispatch(&panel);
     assert_eq!(
         ui.harness
-            .access_node(open_with)
+            .access_node_by_id(open_with)
             .unwrap()
             .data()
             .is_expanded(),

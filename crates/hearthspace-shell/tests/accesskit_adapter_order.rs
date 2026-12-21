@@ -3,9 +3,10 @@
 use std::sync::{Arc, RwLock};
 
 use accesskit_atspi_common::{
-    Adapter, AdapterCallback, AppContext, Event, InterfaceSet, NodeId, PlatformRoot, WindowBounds,
+    Adapter, AdapterCallback, AppContext, Event, FullNodeId as NodeId, InterfaceSet, PlatformRoot,
+    WindowBounds,
 };
-use masonry::accesskit::{self, ActionHandler, ActionRequest, Node, Role, Tree, TreeUpdate};
+use masonry::accesskit::{self, ActionHandler, ActionRequest, Node, Role, TreeInfo, TreeUpdate};
 
 struct NoActions;
 impl ActionHandler for NoActions {
@@ -26,7 +27,7 @@ fn tree(label: &str) -> TreeUpdate {
     TreeUpdate {
         tree_id: accesskit::TreeId::ROOT,
         nodes: vec![(id, node)],
-        tree: Some(Tree::new(id)),
+        tree: Some(TreeInfo::new(id)),
         focus: id,
     }
 }

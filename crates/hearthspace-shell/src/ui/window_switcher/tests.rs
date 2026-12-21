@@ -1,5 +1,7 @@
 use super::*;
 use crate::ui::test_support::{Ui, ids};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::accesskit::{Action, Live, Role};
 use xilem::{WidgetView, view::sized_box};
 
@@ -43,11 +45,11 @@ fn selected_title_announces_position_without_taking_keyboard_focus() {
         .into_iter()
         .find(|id| {
             ui.harness
-                .access_node(*id)
+                .access_node_by_id(*id)
                 .is_some_and(|node| node.role() == Role::Status)
         })
         .unwrap();
-    let node = ui.harness.access_node(status).unwrap();
+    let node = ui.harness.access_node_by_id(status).unwrap();
     assert_eq!(
         node.label().as_deref(),
         Some(format!("{title}, 2 of 3").as_str())
@@ -58,7 +60,11 @@ fn selected_title_announces_position_without_taking_keyboard_focus() {
     ui.rebuild(&view);
     ui.harness.redraw();
     assert_eq!(
-        ui.harness.access_node(status).unwrap().label().as_deref(),
+        ui.harness
+            .access_node_by_id(status)
+            .unwrap()
+            .label()
+            .as_deref(),
         Some("Terminal, 2 of 3")
     );
     assert_eq!(ui.harness.focused_widget_id(), None);

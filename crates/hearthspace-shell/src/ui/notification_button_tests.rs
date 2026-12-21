@@ -1,6 +1,8 @@
 use super::*;
 use crate::ui::test_support::{Ui, ids};
 use hearthspace_ui_components as components;
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{accesskit::Role, core::WidgetId, properties::BorderColor};
 
 fn view(
@@ -22,7 +24,7 @@ fn status(ui: &Ui<impl WidgetView<ShellState, Widget: Sized>>, text: &str) -> Wi
     ids(&ui.harness)
         .into_iter()
         .find(|id| {
-            ui.harness.access_node(*id).is_some_and(|node| {
+            ui.harness.access_node_by_id(*id).is_some_and(|node| {
                 node.role() == Role::Label && node.value().as_deref() == Some(text)
             })
         })
@@ -37,22 +39,25 @@ fn icon_status_and_right_padding_share_one_notification_button_and_focus_outline
     assert_eq!(
         ids(&ui.harness)
             .into_iter()
-            .filter(|id| ui.harness.access_node(*id).unwrap().role() == Role::Button)
+            .filter(|id| ui.harness.access_node_by_id(*id).unwrap().role() == Role::Button)
             .count(),
         1
     );
     let bounds = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
-    let status = ui.harness.access_node(status(&ui, "All clear")).unwrap();
+    let status = ui
+        .harness
+        .access_node_by_id(status(&ui, "All clear"))
+        .unwrap();
     let text = status.bounding_box().unwrap();
     let bell = ids(&ui.harness)
         .into_iter()
         .find_map(|id| {
-            ui.harness.access_node(id).filter(|node| {
+            ui.harness.access_node_by_id(id).filter(|node| {
                 node.role() == Role::Image && node.label().as_deref() == Some("Notifications")
             })
         })
@@ -85,7 +90,7 @@ fn icon_status_and_right_padding_share_one_notification_button_and_focus_outline
         components::FOCUS_RING_ON_GLASS
     );
     assert_eq!(
-        ui.harness.access_node(button).unwrap().bounding_box(),
+        ui.harness.access_node_by_id(button).unwrap().bounding_box(),
         Some(bounds)
     );
 
@@ -108,7 +113,7 @@ fn unread_counts_keep_the_same_named_button_and_fit_inside_its_padding() {
     let button = ui.button("Notifications");
     let bounds = ui
         .harness
-        .access_node(button)
+        .access_node_by_id(button)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -128,10 +133,10 @@ fn unread_counts_keep_the_same_named_button_and_fit_inside_its_padding() {
         ui.dispatch(&view);
         assert_eq!(ui.button("Notifications"), button);
         assert_eq!(
-            ui.harness.access_node(button).unwrap().bounding_box(),
+            ui.harness.access_node_by_id(button).unwrap().bounding_box(),
             Some(bounds)
         );
-        let status = ui.harness.access_node(status(&ui, text)).unwrap();
+        let status = ui.harness.access_node_by_id(status(&ui, text)).unwrap();
         for run in status.children() {
             let text = run.bounding_box().unwrap();
             assert!(
@@ -145,7 +150,10 @@ fn unread_counts_keep_the_same_named_button_and_fit_inside_its_padding() {
 #[test]
 fn notification_button_stays_inside_a_narrow_corner() {
     let ui = Ui::new(state(), view, (80, 54));
-    let button = ui.harness.access_node(ui.button("Notifications")).unwrap();
+    let button = ui
+        .harness
+        .access_node_by_id(ui.button("Notifications"))
+        .unwrap();
     let bounds = button.bounding_box().unwrap();
     assert!(bounds.x0 >= 0.0 && bounds.x1 <= 80.0, "{bounds:?}");
     assert_eq!(bounds.height(), 44.0);

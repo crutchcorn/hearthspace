@@ -1,5 +1,7 @@
 use super::tests::{bounds as control_bounds, draw, named, state, view};
 use crate::{state::SettingsApp, test_support::Ui};
+#[cfg(test)]
+use hearthspace_ui_components::testing::HarnessExt as _;
 use masonry::{
     accesskit::Role,
     core::{
@@ -62,7 +64,7 @@ fn editable_picker_filters_and_selects_without_moving_the_pad_or_losing_the_draf
     let editor = named(&ui, "Open this app", Role::EditableComboBox);
     let bounds = ui
         .harness
-        .access_node(editor)
+        .access_node_by_id(editor)
         .unwrap()
         .bounding_box()
         .unwrap();
@@ -79,7 +81,11 @@ fn editable_picker_filters_and_selects_without_moving_the_pad_or_losing_the_draf
     assert_eq!((bounds.y0, bounds.y1), (trigger.y0, trigger.y1));
     assert_eq!(ui.harness.focused_widget_id(), Some(editor));
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Alpha")
     );
     draw(&mut ui, &[[30.0, 40.0], [90.0, 130.0], [150.0, 40.0]]);
@@ -148,7 +154,11 @@ fn editable_picker_filters_and_selects_without_moving_the_pad_or_losing_the_draf
     assert!(nodes(&ui, Role::ListBox).is_empty());
     assert_eq!(ui.harness.focused_widget_id(), Some(editor));
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Beta")
     );
     assert_eq!(control_bounds(&ui, pad), before);
@@ -166,7 +176,7 @@ fn arrow_navigation_escape_empty_query_and_outside_click_keep_committed_selectio
     ui.dispatch(&view);
     assert_eq!(
         ui.harness
-            .access_node(editor)
+            .access_node_by_id(editor)
             .unwrap()
             .active_descendant()
             .unwrap()
@@ -199,7 +209,11 @@ fn arrow_navigation_escape_empty_query_and_outside_click_keep_committed_selectio
     assert!(nodes(&ui, Role::ListBox).is_empty());
     assert_eq!(ui.harness.focused_widget_id(), Some(editor));
     assert_eq!(
-        ui.harness.access_node(editor).unwrap().value().as_deref(),
+        ui.harness
+            .access_node_by_id(editor)
+            .unwrap()
+            .value()
+            .as_deref(),
         Some("Alpha")
     );
     assert!(
