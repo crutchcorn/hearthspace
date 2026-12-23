@@ -31,6 +31,9 @@ with (root / "commands").open("a") as log:
 
 if action == "stop":
     assert unit == owner
+    if (root / "collect-during-stop").exists():
+        (root / "owner-collected").touch()
+        sys.exit(1)
     if (root / "stop-fails").exists():
         print("fixture stop failed", file=sys.stderr)
         sys.exit(1)
