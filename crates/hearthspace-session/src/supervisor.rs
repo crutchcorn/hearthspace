@@ -32,6 +32,7 @@ pub(crate) struct Supervisor {
     mode: RunMode,
     backend: Option<Backend>,
     private_session_bus: bool,
+    login_guard: Option<String>,
     screen_cast_enabled: bool,
     activation_environment: Option<crate::session_bus::ActivationEnvironment>,
     binary_dir: Option<PathBuf>,
@@ -69,6 +70,7 @@ impl Supervisor {
             mode,
             backend: args.backend,
             private_session_bus: args.private_session_bus,
+            login_guard: None,
             screen_cast_enabled: crate::desktop_services::enabled(args),
             activation_environment: None,
             binary_dir: args.binary_dir.clone(),
@@ -94,8 +96,13 @@ impl Supervisor {
         }
     }
 
-    pub(crate) fn start_login_guard(&self, args: &Args) -> std::io::Result<()> {
-        crate::login_session::start_guard(args, &self.paths, &self.shutdown_requested)
+    pub(crate) fn start_login_guard(&mut self, args: &Args) -> std::io::Result<()> {
+        self.login_guard = Some(crate::login_session::start_guard(
+            args,
+            &self.paths,
+            &self.shutdown_requested,
+        )?);
+        Ok(())
     }
 
     pub(crate) fn start_settingsd(

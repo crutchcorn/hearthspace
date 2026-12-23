@@ -60,7 +60,16 @@ compositor control request and active, initialized outputs. A listening Wayland
 socket alone is insufficient: native device and display setup may still be in
 progress. Startup then waits for the shell to map and for fresh native
 presentation on every connected output, within the same configured startup
-deadline. Failed startup cleans up its children and returns control to GDM.
+deadline.
+
+After publishing the display environment, a shared-bus login starts a transient
+user service that requires and waits for `graphical-session.target`. This lets
+the portal start on systems that require an active graphical session. The
+service follows the login cleanup guard through logout or a supervisor crash.
+Other desktops retain their own dependencies on the target. Private harness
+sessions leave the host target alone.
+
+Failed startup cleans up its children and returns control to GDM.
 
 Managed desktop processes start in separate POSIX sessions without the login's
 controlling terminal. This prevents an application's interactive shell helper

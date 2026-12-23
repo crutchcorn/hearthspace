@@ -18,6 +18,17 @@ impl Supervisor {
                 &self.shutdown_requested,
             )?;
         }
+        // Publish the ready Wayland display before graphical units can launch.
+        if !self.private_session_bus
+            && let Some(guard) = &self.login_guard
+        {
+            crate::login_session::start_graphical_session(
+                &self.paths,
+                guard,
+                self.startup_deadline,
+                &self.shutdown_requested,
+            )?;
+        }
         Ok(())
     }
 }

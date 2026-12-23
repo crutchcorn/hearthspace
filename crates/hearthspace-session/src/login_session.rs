@@ -41,7 +41,7 @@ pub(crate) fn start_guard(
     args: &Args,
     paths: &SessionPaths,
     cancelled: &AtomicBool,
-) -> io::Result<()> {
+) -> io::Result<String> {
     let deadline = Instant::now() + Duration::from_secs(10);
     let executable = env::current_exe()?;
     let helper = args
@@ -62,13 +62,8 @@ pub(crate) fn start_guard(
         .and_then(|(_, fields)| fields.split_whitespace().nth(19))
         .ok_or_else(|| io::Error::other("could not identify login supervisor"))?;
     let unit = format!("hearthspace-login-{pid}-{start}.service");
-    let mut command = Command::new("systemd-run");
+    let mut command = user_service(paths);
     command
-        .env("XDG_RUNTIME_DIR", &paths.host_runtime_dir)
-        .env(
-            "DBUS_SESSION_BUS_ADDRESS",
-            format!("unix:path={}/bus", paths.host_runtime_dir.display()),
-        )
         .args([
             "--user",
             "--collect",
@@ -96,13 +91,78 @@ pub(crate) fn start_guard(
         thread::sleep(remaining(deadline, cancelled)?.min(Duration::from_millis(20)));
     }
     tracing::info!(%unit, "display-manager login cleanup guard ready");
+    Ok(unit)
+}
+
+fn user_service(paths: &SessionPaths) -> Command {
+    let mut command = Command::new("systemd-run");
+    command.env("XDG_RUNTIME_DIR", &paths.host_runtime_dir).env(
+        "DBUS_SESSION_BUS_ADDRESS",
+        format!("unix:path={}/bus", paths.host_runtime_dir.display()),
+    );
+    command
+}
+
+// The portal may have Requisite=graphical-session.target. The target refuses
+// manual starts and stops when its last dependent goes away. Keep a dependency
+// for this login only, without making the cleanup guard depend on the desktop.
+pub(crate) fn start_graphical_session(
+    paths: &SessionPaths,
+    guard: &str,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> io::Result<()> {
+    let mut command = user_service(paths);
+    graphical_dependencies(&mut command, guard);
+    let output = bounded_command::output(&mut command, deadline, cancelled)?;
+    if !output.status.success() {
+        return Err(io::Error::other(format!(
+            "could not activate graphical-session.target for {guard}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        )));
+    }
     Ok(())
+}
+
+fn graphical_dependencies(command: &mut Command, guard: &str) {
+    command
+        .args([
+            "--user",
+            "--collect",
+            "--quiet",
+            "--no-ask-password",
+            "--service-type=oneshot",
+            "--remain-after-exit",
+            "--description=Hearthspace graphical session",
+            "--property=Requires=graphical-session.target",
+            "--property=After=graphical-session.target",
+        ])
+        .arg(format!("--property=BindsTo={guard}"))
+        .arg(format!("--property=After={guard}"))
+        .arg("/usr/bin/true");
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use clap::Parser;
+
+    #[test]
+    fn graphical_session_waits_for_target_and_follows_only_its_guard() {
+        let mut command = Command::new("systemd-run");
+        graphical_dependencies(&mut command, "hearthspace-login-42-987.service");
+        let args: Vec<_> = command.get_args().map(|s| s.to_str().unwrap()).collect();
+        for dependency in [
+            "--property=Requires=graphical-session.target",
+            "--property=After=graphical-session.target",
+            "--property=BindsTo=hearthspace-login-42-987.service",
+            "--property=After=hearthspace-login-42-987.service",
+            "--remain-after-exit",
+        ] {
+            assert!(args.contains(&dependency), "missing {dependency}");
+        }
+        assert!(!args.contains(&"--no-block"));
+    }
 
     #[test]
     fn login_ownership_is_explicit_and_never_available_in_nested_mode() {
