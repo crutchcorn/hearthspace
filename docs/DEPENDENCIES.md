@@ -1,8 +1,40 @@
 # Development dependencies
 
-These instructions use Ubuntu 26.04 package names. Install only the optional
-groups needed for your work. Build commands run as your normal user; `sudo` is
-for package installation and the specific native-session operations that need it.
+The examples use Ubuntu 26.04 package names unless marked for Fedora.
+Install only the optional groups needed for your work.
+Run builds as your normal user. Use `sudo` for package installation and the
+specific native session operations that need it.
+
+## Fedora 45
+
+Install Rust through rustup as described below. For the development runtime,
+including the GTK locker, build dependencies for Satellite and its private
+Xwayland, and the desktop tools described below, install these Fedora packages.
+
+```sh
+sudo dnf install \
+  gcc gcc-c++ make pkgconf-pkg-config clang clang-devel \
+  wayland-devel wayland-protocols-devel wayland-utils libinput-devel \
+  libxkbcommon-devel libxkbcommon-x11-devel systemd-devel libseat-devel \
+  mesa-libgbm-devel libglvnd-devel libdrm-devel libxcvt-devel \
+  glib2-devel gtk4-devel gtk4-layer-shell-devel pam-devel \
+  gstreamer1-devel gstreamer1-plugins-base-devel xcb-util-cursor-devel \
+  libxcb-devel python3 dbus-daemon xdg-utils liberation-sans-fonts \
+  mate-polkit xdg-desktop-portal xdg-desktop-portal-gtk fuse3 \
+  gsettings-desktop-schemas pulseaudio-utils upower foot zenity xkbcomp \
+  curl patch meson ninja-build libXfont2-devel libxkbfile-devel \
+  libxshmfence-devel libmd-devel libtirpc-devel libfontenc-devel \
+  mesa-libGL-devel mesa-libEGL-devel xorg-x11-proto-devel \
+  xorg-x11-xtrans-devel libepoxy-devel libXdmcp-devel
+```
+
+Fedora packages the GTK 4 session lock API with `gtk4-layer-shell-devel`.
+Check it with `pkg-config --modversion gtk4-layer-shell-0`. Follow the
+[development prebuild](DEVELOPMENT.md#prebuild-the-development-runtime)
+and private server preparation steps as your regular user. The PAM service
+and native automation requirements below still apply. To undo the package
+installation, review the transaction and use `dnf remove` only for newly
+installed packages that other software no longer needs.
 
 ## Rust and native libraries
 
@@ -165,7 +197,8 @@ python3 -m venv "$ruff_env"
 ```
 
 Use that executable in place of `ruff` in the contributor checks unless it's on
-PATH. Install `cargo-deny` through its
+PATH. On Fedora, `sudo dnf install cargo-deny` supplies the dependency audit tool.
+Alternatively, install `cargo-deny` through its
 [upstream instructions](https://github.com/EmbarkStudios/cargo-deny#installation).
 Neither tool needs a system Python override or root-owned Cargo files.
 
