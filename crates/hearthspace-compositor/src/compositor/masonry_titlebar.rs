@@ -196,10 +196,8 @@ fn text_color(state: &TitlebarState) -> Color {
 
 fn rasterize(strip: widget::Strip, width: f64, scale: i32) -> Arc<Raster> {
     let params = TestHarnessParams::default()
-        .with_size((
-            (width * f64::from(scale)) as u32,
-            (TITLE_BAR_HEIGHT * scale) as u32,
-        ))
+        // TestHarness converts its logical window size to pixels using with_scale.
+        .with_size((width as u32, TITLE_BAR_HEIGHT as u32))
         .with_scale(f64::from(scale))
         .with_background(Color::TRANSPARENT);
     // Masonry applies the RenderRoot's scale while rasterizing the scene.

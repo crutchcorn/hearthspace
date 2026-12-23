@@ -262,3 +262,17 @@ fn region(image: &image::RgbaImage, x: u32, y: u32, w: u32, h: u32) -> Vec<image
         .flat_map(|y| (x..x + w).map(move |x| *image.get_pixel(x, y)))
         .collect()
 }
+
+#[test]
+fn zoomed_strips_apply_raster_density_once() {
+    for scale in [2, 3] {
+        let cache = TitlebarBuffer::new(state(), scale);
+        for strip in [&cache.title, &cache.ellipsis, &cache.app, &cache.actions] {
+            assert_eq!(strip.pixels.height(), (TITLE_BAR_HEIGHT * scale) as u32);
+            assert_eq!(
+                strip.pixels.width(),
+                (strip.width * f64::from(scale)) as u32
+            );
+        }
+    }
+}
