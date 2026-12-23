@@ -4,12 +4,16 @@ use super::*;
 fn window(
     c: &HeadlessCompositor,
     display: &str,
-    fullscreen: bool,
+    states: &[&[u8]],
 ) -> (RustConnection, Window, u64) {
     let (connection, screen) = x11rb::connect(Some(display)).unwrap();
     let screen = &connection.setup().roots[screen];
     let w = connection.generate_id().unwrap();
-    let (width, height) = if fullscreen { (400, 300) } else { (1280, 800) };
+    let (width, height) = if states.is_empty() {
+        (1280, 800)
+    } else {
+        (400, 300)
+    };
     connection
         .create_window(
             screen.root_depth,
@@ -38,21 +42,26 @@ fn window(
             b"SteamFixture\0SteamFixture\0",
         )
         .unwrap();
-    if fullscreen {
+    if !states.is_empty() {
         let state = connection
             .intern_atom(false, b"_NET_WM_STATE")
             .unwrap()
             .reply()
             .unwrap()
             .atom;
-        let fs = connection
-            .intern_atom(false, b"_NET_WM_STATE_FULLSCREEN")
-            .unwrap()
-            .reply()
-            .unwrap()
-            .atom;
+        let atoms: Vec<_> = states
+            .iter()
+            .map(|name| {
+                connection
+                    .intern_atom(false, name)
+                    .unwrap()
+                    .reply()
+                    .unwrap()
+                    .atom
+            })
+            .collect();
         connection
-            .change_property32(PropMode::REPLACE, w, state, AtomEnum::ATOM, &[fs])
+            .change_property32(PropMode::REPLACE, w, state, AtomEnum::ATOM, &atoms)
             .unwrap();
     }
     connection.map_window(w).unwrap();
@@ -73,7 +82,7 @@ fn window(
 fn steam_regressions_output_sized_window_does_not_request_fullscreen_or_block_canvas() {
     let _guard = headless_test_guard();
     let (c, display) = fixture();
-    let (_connection, _w, id) = window(&c, &display, false);
+    let (_connection, _w, id) = window(&c, &display, &[]);
     let windows = query(&c, "windows");
     let app = windows["windows"]
         .as_array()
@@ -95,7 +104,7 @@ fn steam_regressions_output_sized_window_does_not_request_fullscreen_or_block_ca
 fn steam_regressions_explicit_initial_fullscreen_is_still_honored_and_can_be_restored() {
     let _guard = headless_test_guard();
     let (c, display) = fixture();
-    let (_connection, _w, id) = window(&c, &display, true);
+    let (_connection, _w, id) = window(&c, &display, &[b"_NET_WM_STATE_FULLSCREEN"]);
     wait_windows(&c, |rows| {
         rows.iter()
             .any(|w| w["id"] == id && w["fullscreen"] == true)
@@ -141,4 +150,23 @@ fn steam_regressions_small_updater_geometry_cannot_leave_oversized_server_decora
         rows.iter().find(|w| w["id"] == id).unwrap()["content_height"],
         120
     );
+}
+
+#[test]
+fn initial_maximize_requires_both_ewmh_axes_before_mapping() {
+    let _guard = headless_test_guard();
+    let horizontal = b"_NET_WM_STATE_MAXIMIZED_HORZ".as_slice();
+    let vertical = b"_NET_WM_STATE_MAXIMIZED_VERT".as_slice();
+    for states in [&[horizontal][..], &[vertical], &[vertical, horizontal]] {
+        let (c, display) = fixture();
+        let (_connection, _w, id) = window(&c, &display, states);
+        wait_windows(&c, |rows| {
+            rows.iter().any(|w| {
+                w["id"] == id
+                    && w["mapped"] == true
+                    && w["fullscreen"] == false
+                    && w["maximized"] == (states.len() == 2)
+            })
+        });
+    }
 }

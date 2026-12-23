@@ -228,3 +228,12 @@ on 2026-11-28. The standard Xwayland shell protocol supplies the serial identity
 this repair does not add or modify a wire protocol, package version, or pin.
 See the patch ledger for deterministic ordering/buffer tests, limitations, and
 removal requirements. All other patches and notices remain unchanged.
+
+## Initial maximization
+
+The local [initial maximize patch](../../patches/satellite-initial-maximize.patch)
+follows surface association on the same 0.8.3 pin. It advertises the EWMH
+maximize atoms and forwards a paired request made before mapping to the new
+XDG toplevel. It preserves explicit fullscreen precedence and leaves notices
+and protocol versions unchanged. The [ledger](../../patches/README.md#satellite-initial-maximization)
+records the regression and removal condition.

@@ -298,6 +298,8 @@ impl XState {
                 self.atoms.motif_wm_hints,
                 self.atoms.net_wm_state,
                 self.atoms.wm_fullscreen,
+                self.atoms.wm_maximized_horz,
+                self.atoms.wm_maximized_vert,
                 self.atoms.moveresize,
             ],
         );
@@ -656,10 +658,18 @@ impl XState {
             x::ATOM_ATOM,
             1024,
         ))?;
-        let fullscreen = state.format() == 32
-            && state.bytes_after() == 0
-            && state.value::<x::Atom>().contains(&self.atoms.wm_fullscreen);
-        server_state.set_initial_fullscreen(window, fullscreen);
+        let atoms = if state.format() == 32 && state.bytes_after() == 0 {
+            state.value::<x::Atom>()
+        } else {
+            &[]
+        };
+        // XDG maximization covers both axes. A single EWMH axis cannot express it.
+        server_state.set_initial_state(
+            window,
+            atoms.contains(&self.atoms.wm_fullscreen),
+            atoms.contains(&self.atoms.wm_maximized_horz)
+                && atoms.contains(&self.atoms.wm_maximized_vert),
+        );
         let mut title = self.get_net_wm_name(window)?;
         if title.is_none() {
             title = self.get_wm_name(window)?;

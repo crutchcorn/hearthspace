@@ -1260,3 +1260,19 @@ The original upstream investigations in each entry are historical context, not a
 claim that newer main branches were audited. Replay against the exact release and
 run the listed regressions, real private-bus acceptance and window-lifecycle tests
 before retiring any remaining repair. Record executed results separately.
+
+## Satellite initial maximization
+
+- **Basis** is vendored xwayland-satellite 0.8.3 at
+  [7bf5e0dc](https://github.com/Supreeeme/xwayland-satellite/tree/7bf5e0dcb0d4250860b24b04a6cb3ddeada515d0).
+  Apply [initial maximize](satellite-initial-maximize.patch) from the vendor
+  root after surface association. This local repair retains the MPL notices.
+- **Reason** is that clients can set both EWMH maximization atoms before
+  mapping and never send a later client message. Satellite now advertises the
+  atoms and forwards the initial pair when it creates the XDG toplevel.
+  Explicit fullscreen takes precedence. A single axis remains windowed.
+- **Regression coverage** includes the real X11
+  `initial_maximize_requires_both_ewmh_axes_before_mapping` and GTK
+  `zoom_preserves_startup_maximized_x11_apps_and_canvas_input` headless tests.
+  Remove this patch when the upstream replacement handles initial maximization
+  and passes those tests and the fullscreen regressions.

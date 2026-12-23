@@ -1,0 +1,91 @@
+diff --git a/src/server/mod.rs b/src/server/mod.rs
+index bf51177a..ac123a7c 100644
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -116,6 +116,7 @@ struct WindowAttributes {
+     size_hints: Option<WmNormalHints>,
+     frame_extents: Option<frame_extents::Extents>,
+     initial_fullscreen: bool,
++    initial_maximized: bool,
+     title: Option<WmName>,
+     class: Option<String>,
+     group: Option<x::Window>,
+@@ -944,13 +945,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
+         self.overlay_manager.is_some()
+     }
+ 
+-    pub fn set_initial_fullscreen(&mut self, window: x::Window, fullscreen: bool) {
++    pub fn set_initial_state(&mut self, window: x::Window, fullscreen: bool, maximized: bool) {
+         if let Some(id) = self.windows.get(&window).copied() {
+-            self.world
+-                .get::<&mut WindowData>(id)
+-                .unwrap()
+-                .attrs
+-                .initial_fullscreen = fullscreen;
++            let mut data = self.world.get::<&mut WindowData>(id).unwrap();
++            data.attrs.initial_fullscreen = fullscreen;
++            data.attrs.initial_maximized = maximized;
+         }
+     }
+ 
+@@ -1578,6 +1577,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
+ 
+         if fullscreen {
+             toplevel.set_fullscreen(None);
++        } else if window.attrs.initial_maximized
++            && !splash
++            && !matches!(window.attrs.role, WindowRole::Overlay(..))
++        {
++            toplevel.set_maximized();
+         }
+ 
+         let wl_decoration = self.decoration_manager.as_ref().map(|decoration_manager| {
+diff --git a/src/server/tests.rs b/src/server/tests.rs
+index a73ac128..3e4f610c 100644
+--- a/src/server/tests.rs
++++ b/src/server/tests.rs
+@@ -2417,7 +2417,7 @@ fn initial_fullscreen_requires_explicit_state() {
+         };
+         f.new_window(window, false, data);
+         f.satellite
+-            .set_initial_fullscreen(window, initial_fullscreen);
++            .set_initial_state(window, initial_fullscreen, false);
+         f.map_window(&comp, window, &surface.obj, &buffer);
+         f.run();
+         let id = f.check_new_surface();
+diff --git a/src/xstate/mod.rs b/src/xstate/mod.rs
+index 571e1b17..055a73cb 100644
+--- a/src/xstate/mod.rs
++++ b/src/xstate/mod.rs
+@@ -298,6 +298,8 @@ impl XState {
+                 self.atoms.motif_wm_hints,
+                 self.atoms.net_wm_state,
+                 self.atoms.wm_fullscreen,
++                self.atoms.wm_maximized_horz,
++                self.atoms.wm_maximized_vert,
+                 self.atoms.moveresize,
+             ],
+         );
+@@ -656,10 +658,18 @@ impl XState {
+             x::ATOM_ATOM,
+             1024,
+         ))?;
+-        let fullscreen = state.format() == 32
+-            && state.bytes_after() == 0
+-            && state.value::<x::Atom>().contains(&self.atoms.wm_fullscreen);
+-        server_state.set_initial_fullscreen(window, fullscreen);
++        let atoms = if state.format() == 32 && state.bytes_after() == 0 {
++            state.value::<x::Atom>()
++        } else {
++            &[]
++        };
++        // XDG maximization covers both axes. A single EWMH axis cannot express it.
++        server_state.set_initial_state(
++            window,
++            atoms.contains(&self.atoms.wm_fullscreen),
++            atoms.contains(&self.atoms.wm_maximized_horz)
++                && atoms.contains(&self.atoms.wm_maximized_vert),
++        );
+         let mut title = self.get_net_wm_name(window)?;
+         if title.is_none() {
+             title = self.get_wm_name(window)?;
