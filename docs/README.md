@@ -33,6 +33,7 @@ maintained behavior. The [roadmap](ROADMAP.md) covers remaining work;
 - [Canvas search](CANVAS_SEARCH.md)
 - [Canvas map](CANVAS_MAP.md)
 - [Pinch zoom and touch](PINCH_ZOOM.md)
+- [On-screen keyboard](ON_SCREEN_KEYBOARD.md)
 - [Application tray](TRAY.md)
 - [Notifications](NOTIFICATIONS.md)
 
