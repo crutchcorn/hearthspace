@@ -60,6 +60,7 @@ mod search_result;
 mod search_selection;
 mod session_controls;
 mod shell_events;
+mod soft_keyboard;
 mod state;
 #[cfg(test)]
 mod test_support;

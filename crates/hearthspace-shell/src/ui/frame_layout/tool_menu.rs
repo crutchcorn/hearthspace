@@ -17,42 +17,66 @@ use xilem::{
     view::{CrossAxisAlignment, FlexExt, flex_col, flex_row, label, sized_box},
 };
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Choice {
+    Tool(CanvasTool),
+    Map,
+    Keyboard,
+}
+
+impl Choice {
+    fn shortcut(self) -> String {
+        match self {
+            Self::Tool(tool) => CanvasAction::Tool(tool).shortcut().chord(),
+            Self::Map => CanvasAction::Map.shortcut().chord(),
+            Self::Keyboard => "Super+F8".into(),
+        }
+    }
+}
+
 struct Entry {
     title: &'static str,
     glyph: Icon,
-    tool: Option<CanvasTool>,
+    choice: Choice,
 }
 
-const TOOLS: [Entry; 6] = [
+const KEYBOARD: Entry = Entry {
+    title: "On-screen keyboard",
+    glyph: Icon::AppsGrid,
+    choice: Choice::Keyboard,
+};
+
+const TOOLS: [Entry; 7] = [
     Entry {
         title: "Select desktop items",
         glyph: Icon::Cursor,
-        tool: Some(CanvasTool::Select),
+        choice: Choice::Tool(CanvasTool::Select),
     },
     Entry {
         title: "Pan canvas",
         glyph: Icon::Pan,
-        tool: Some(CanvasTool::Pan),
+        choice: Choice::Tool(CanvasTool::Pan),
     },
     Entry {
         title: "Search canvas",
         glyph: Icon::Search,
-        tool: Some(CanvasTool::Search),
+        choice: Choice::Tool(CanvasTool::Search),
     },
+    KEYBOARD,
     Entry {
         title: "Select window group",
         glyph: Icon::Lasso,
-        tool: Some(CanvasTool::Group),
+        choice: Choice::Tool(CanvasTool::Group),
     },
     Entry {
         title: "Change layout",
         glyph: Icon::FrameLayout,
-        tool: Some(CanvasTool::Layout),
+        choice: Choice::Tool(CanvasTool::Layout),
     },
     Entry {
         title: "Canvas map",
         glyph: Icon::Map,
-        tool: None,
+        choice: Choice::Map,
     },
 ];
 const ROW_HEIGHT: f64 = 44.0;
@@ -62,7 +86,7 @@ const ERROR_HEIGHT: f64 = 64.0;
 fn index(tool: CanvasTool) -> usize {
     TOOLS
         .iter()
-        .position(|entry| entry.tool == Some(tool))
+        .position(|entry| entry.choice == Choice::Tool(tool))
         .unwrap()
 }
 
@@ -89,7 +113,7 @@ fn entries(state: &ShellState, output: &str) -> &'static [Entry] {
     &TOOLS[..if compact(state, output) {
         TOOLS.len()
     } else {
-        3
+        4
     }]
 }
 
@@ -223,8 +247,8 @@ pub(in crate::ui) fn panel(
         .enumerate()
         .map(|(index, entry)| {
             let key = output.key().to_owned();
-            let selected = entry.tool.is_some() && entry.tool == active;
-            let tool = entry.tool;
+            let choice = entry.choice;
+            let selected = active.is_some_and(|tool| choice == Choice::Tool(tool));
             let button = components::semantic_button(
                 flex_row((
                     icon(entry.glyph, 18.0),
@@ -233,15 +257,9 @@ pub(in crate::ui) fn panel(
                         .text_size(12.0)
                         .line_break_mode(LineBreaking::WordWrap)
                         .flex(1.0),
-                    label(
-                        entry
-                            .tool
-                            .map_or(CanvasAction::Map, CanvasAction::Tool)
-                            .shortcut()
-                            .chord(),
-                    )
-                    .text_size(11.0)
-                    .color(palette.muted),
+                    label(choice.shortcut())
+                        .text_size(11.0)
+                        .color(palette.muted),
                     sized_box(icon(Icon::Check, 14.0).color(if selected {
                         palette.accent
                     } else {
@@ -251,9 +269,15 @@ pub(in crate::ui) fn panel(
                 ))
                 .gap(10.0.px()),
                 entry.title,
-                entry.tool.map(|_| selected),
+                matches!(choice, Choice::Tool(_)).then_some(selected),
                 move |state: &mut ShellState| {
-                    if let Some(tool) = tool {
+                    if choice == Choice::Keyboard {
+                        state.dismiss_panels();
+                        super::submit(
+                            state,
+                            hearthspace_ipc::command::ShellCommand::ToggleKeyboard.wire_name(),
+                        );
+                    } else if let Choice::Tool(tool) = choice {
                         super::tool_selection::choose(state, &key, tool);
                     } else {
                         // A popup action continues from its original widget,

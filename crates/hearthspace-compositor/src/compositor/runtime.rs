@@ -167,6 +167,7 @@ pub(in crate::compositor) fn run_event_loop(
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
+        let timeout = timeout.into_iter().chain(data.state.soft.timeout()).min();
         event_loop.dispatch(timeout, data)?;
         data.maintain_captures();
 
@@ -182,6 +183,7 @@ pub(in crate::compositor) fn run_event_loop(
             break;
         }
 
+        data.state.keyboard_tick(data.capture_active());
         if data.capture_active() && !data.state.session_locked() {
             data.state.repeat_device_control();
             data.state.maintain_favorite_drawing();

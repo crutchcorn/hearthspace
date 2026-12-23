@@ -121,6 +121,9 @@ mod shell_events;
 #[path = "support/shell_panels.rs"]
 mod shell_panels;
 #[cfg(feature = "test-apps")]
+#[path = "support/soft_keyboard.rs"]
+mod soft_keyboard;
+#[cfg(feature = "test-apps")]
 #[path = "support/titlebar_controls.rs"]
 mod titlebar_controls;
 #[cfg(feature = "test-apps")]

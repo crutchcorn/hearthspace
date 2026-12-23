@@ -14,7 +14,7 @@ fn removing_one_output_menu_does_not_clear_another_outputs_focus_targets() {
             tool_menu::panel(state, &state.outputs[1]),
         )))
     };
-    let mut ui = Ui::new(state, build, (520, 144));
+    let mut ui = Ui::new(state, build, (520, 188));
     let first_pan = ui.state.outputs[0].tool_menu_targets[1]
         .lock()
         .unwrap()

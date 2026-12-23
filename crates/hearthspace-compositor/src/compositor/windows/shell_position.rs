@@ -70,6 +70,9 @@ impl App {
         &self,
         window_index: usize,
     ) -> Option<Point<i32, Logical>> {
+        if self.windows[window_index].kind == ManagedWindowKind::SoftKeyboard {
+            return Some(self.soft.origin - self.window_surface_geometry_loc(window_index));
+        }
         if self.is_power_confirmation(window_index) {
             return self.power_confirmation_origin(window_index);
         }
@@ -134,7 +137,9 @@ impl App {
                 .shell_bar_screen_origin(window_index)
                 .unwrap_or_else(|| Point::from((0, 0))),
             ManagedWindowKind::ShellWatcher => Point::from((0, 0)),
-            ManagedWindowKind::Launcher | ManagedWindowKind::ControlOsd => self
+            ManagedWindowKind::Launcher
+            | ManagedWindowKind::SoftKeyboard
+            | ManagedWindowKind::ControlOsd => self
                 .launcher_logical_origin(window_index)
                 .unwrap_or_else(|| Point::from((0, CONTROL_BAR_HEIGHT)))
                 .to_physical(1),

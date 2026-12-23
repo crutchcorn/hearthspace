@@ -1,0 +1,192 @@
+use super::*;
+use crate::compositor::shell_integration::device_control::DeviceControl;
+
+fn code(key: &str) -> Option<u32> {
+    for (base, row) in [
+        (2, "1234567890-="),
+        (16, "qwertyuiop[]"),
+        (30, "asdfghjkl;'"),
+        (44, "zxcvbnm,./"),
+    ] {
+        if key.len() == 1
+            && let Some(i) = row.find(&key.to_ascii_lowercase())
+        {
+            return Some(base + i as u32);
+        }
+    }
+    Some(match key {
+        "Esc" => 1,
+        "Back" => 14,
+        "Tab" => 15,
+        "Enter" => 28,
+        "Space" => 57,
+        "Home" => 102,
+        "↑" => 103,
+        "PgUp" => 104,
+        "←" => 105,
+        "→" => 106,
+        "End" => 107,
+        "↓" => 108,
+        "PgDn" => 109,
+        "Ins" => 110,
+        "Del" => 111,
+        _ => match key.strip_prefix('F')?.parse::<u32>().ok()? {
+            n @ 1..=10 => 58 + n,
+            11 => 87,
+            12 => 88,
+            _ => return None,
+        },
+    })
+}
+impl App {
+    pub(super) fn stroke(&mut self, key: u32, mods: u8) {
+        let source = self.soft.source;
+        let mut codes = vec![];
+        for (i, c) in [29, 56, 125, 42].into_iter().enumerate() {
+            if mods & (1 << i) != 0 {
+                codes.push(c)
+            }
+        }
+        codes.push(key);
+        for (state, iter) in [
+            (KeyState::Pressed, codes.clone()),
+            (KeyState::Released, codes.into_iter().rev().collect()),
+        ] {
+            for c in iter {
+                self.handle_keyboard_input_from_source(
+                    source,
+                    (c + 8).into(),
+                    state,
+                    InputTime::now(),
+                );
+            }
+        }
+    }
+    pub(super) fn commit_string(&mut self, value: &str) {
+        let input = self._seat.text_input();
+        let mut sent = false;
+        input.with_active_text_input(|ti, _| {
+            ti.commit_string(Some(value.to_owned()));
+            sent = true;
+        });
+        if sent {
+            input.done(false)
+        } else {
+            let symbols = value.chars().map(Keysym::from_char).collect::<Vec<_>>();
+            self.keyboard.clone().inject_text_keysyms(self, &symbols);
+        }
+    }
+    pub(super) fn key_action(&mut self, key: &str, mods: u8) {
+        let k = &mut self.soft;
+        let panel = &mut k.panel;
+        let page = match key {
+            "ABC" => Some(Page::Letters),
+            "#+=" => Some(Page::Symbols),
+            "Fn" => Some(Page::Navigation),
+            "Emoji" => Some(Page::Emoji),
+            "Media" => Some(Page::Media),
+            _ => None,
+        };
+        if let Some(page) = page {
+            if page != Page::Media {
+                k.media = Default::default();
+                panel.media = [false; 3];
+            }
+            panel.page = page;
+            panel.search.clear();
+            panel.offset = 0;
+            k.cancel();
+            return;
+        }
+        let mode = match key {
+            "Dock" => Some(Mode::Dock),
+            "Split" => Some(Mode::Split),
+            "Float" => Some(Mode::Float),
+            "Full" => Some(if panel.mode == Mode::Full {
+                k.previous
+            } else {
+                Mode::Full
+            }),
+            _ => None,
+        };
+        if let Some(mode) = mode {
+            if panel.mode != Mode::Full {
+                k.previous = panel.mode;
+            }
+            panel.mode = mode;
+            k.cancel();
+            return;
+        }
+        match key {
+            "Hide" => {
+                self.toggle_keyboard();
+                return;
+            }
+            "Gap+" | "Gap−" => {
+                panel.gap = if key == "Gap+" {
+                    (panel.gap + 1).min(6)
+                } else {
+                    panel.gap.saturating_sub(1).max(1)
+                };
+                k.cancel();
+                return;
+            }
+            "Previous" | "Play/Pause" | "Skip" => {
+                use media::Transport;
+                k.media.play(match key {
+                    "Previous" => Transport::Previous,
+                    "Skip" => Transport::Next,
+                    _ => Transport::PlayPause,
+                });
+                return;
+            }
+            _ => {}
+        }
+        let control = match key {
+            "Vol+" => Some(DeviceControl::VolumeUp),
+            "Vol−" => Some(DeviceControl::VolumeDown),
+            "Mute" => Some(DeviceControl::VolumeMute),
+            "Dim" => Some(DeviceControl::BrightnessDown),
+            "Bright" => Some(DeviceControl::BrightnessUp),
+            _ => None,
+        };
+        if let Some(c) = control {
+            let _ = self.send_device_control(c);
+            return;
+        }
+        k.sticky = 0;
+        if panel.page == Page::Emoji {
+            k.dirty = true;
+            match key {
+                "Group" => {
+                    panel.category = (panel.category + 1) % Panel::groups();
+                    panel.offset = 0;
+                }
+                "Prev" => panel.offset = panel.offset.saturating_sub(10),
+                "Next" => panel.offset = (panel.offset + 10).min(5000),
+                "Back" => {
+                    panel.search.pop();
+                    panel.offset = 0;
+                }
+                "Clear" => {
+                    panel.search.clear();
+                    panel.offset = 0;
+                }
+                _ if (key.len() == 1 || key == "Space") && panel.search.len() < 36 => {
+                    panel
+                        .search
+                        .push_str(if key == "Space" { " " } else { key });
+                    panel.offset = 0;
+                }
+                _ if !key.is_ascii() => self.commit_string(key),
+                _ => {}
+            }
+            return;
+        }
+        if let Some(c) = code(key) {
+            self.stroke(c, mods)
+        } else if key.chars().count() == 1 {
+            self.commit_string(key)
+        }
+    }
+}

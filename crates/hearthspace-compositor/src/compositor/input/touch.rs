@@ -14,6 +14,9 @@ impl App {
         location: Point<f64, Logical>,
         time: InputTime,
     ) {
+        if self.keyboard_down(device, slot, location) {
+            return;
+        }
         self.gtk_shell.reset_input();
         self.shortcuts.cancel_meta_tap();
         let first = !self.touch_input.has_contacts();
@@ -75,6 +78,9 @@ impl App {
         location: Point<f64, Logical>,
         time: InputTime,
     ) {
+        if self.keyboard_motion(device, slot, location) {
+            return;
+        }
         self.move_desktop_long_press(device, slot, location);
         if !self.favorite_touch_motion(device, slot, location) {
             self.motion_ui_touch(device, slot, location, time);
@@ -88,6 +94,9 @@ impl App {
         slot: TouchSlot,
         time: InputTime,
     ) {
+        if self.keyboard_up(device, slot) {
+            return;
+        }
         self.end_desktop_long_press(device, slot);
         if !self.favorite_touch_up(device, slot, false) {
             self.end_ui_touch(device, slot, false, time);
@@ -101,6 +110,7 @@ impl App {
         slot: TouchSlot,
         time: InputTime,
     ) {
+        self.soft.cancel_contact(device, slot);
         self.end_desktop_long_press(device, slot);
         self.cancel_gtk_touch(device, slot);
         if self.touch_pointer_pressed && self.touch_input.has_device_input(device) {
@@ -122,6 +132,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn remove_touch_device(&mut self, device: &str) {
+        self.soft.cancel_device(device);
         self.end_desktop_long_press(device, None.into());
         // A completed tap may outlive the tracker's contacts while GTK replies.
         self.gtk_shell.reset_input();
@@ -140,6 +151,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn cancel_input_gestures(&mut self) {
+        self.soft.focus_changed();
         self.touch_outputs.reset_sequences();
         self.cancel_canvas_pan();
         self.gtk_shell.reset_input();

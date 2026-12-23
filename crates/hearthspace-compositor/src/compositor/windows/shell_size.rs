@@ -23,6 +23,7 @@ impl App {
                 window.kind,
                 ManagedWindowKind::ShellBar
                     | ManagedWindowKind::Launcher
+                    | ManagedWindowKind::SoftKeyboard
                     | ManagedWindowKind::ControlOsd
                     | ManagedWindowKind::DesktopItem
             ) && window.surface.wl_surface().as_ref() == Some(root)
@@ -72,6 +73,9 @@ impl App {
         else {
             return;
         };
+        if window.kind == ManagedWindowKind::SoftKeyboard {
+            size = requested;
+        }
         if canvas_map {
             size.w = map_width(requested.w, output.w);
         }

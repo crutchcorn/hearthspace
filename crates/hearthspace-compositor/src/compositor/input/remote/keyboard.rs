@@ -96,6 +96,11 @@ impl App {
         &mut self,
         source: KeyboardSource,
     ) -> bool {
+        let source = if self.soft.source == source {
+            KeyboardSource::MAIN
+        } else {
+            source
+        };
         if self.remote_input.main_keymap.is_none() {
             if source == KeyboardSource::MAIN {
                 return true;

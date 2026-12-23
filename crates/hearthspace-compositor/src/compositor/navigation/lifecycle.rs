@@ -62,7 +62,11 @@ impl App {
             if !self.window_switcher_caption_visible(index) {
                 self.windows[index].surface.send_close();
             }
-        } else if self.windows[index].kind == super::super::ManagedWindowKind::ControlOsd {
+        } else if matches!(
+            self.windows[index].kind,
+            super::super::ManagedWindowKind::SoftKeyboard
+                | super::super::ManagedWindowKind::ControlOsd
+        ) {
             if self.session_locked() {
                 self.windows[index].surface.send_close();
             }

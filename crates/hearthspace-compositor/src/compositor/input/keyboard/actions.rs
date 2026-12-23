@@ -6,6 +6,10 @@ use hearthspace_ipc::command::{ShellCommand, SpawnTarget};
 impl App {
     pub(super) fn run_shortcut(&mut self, shortcut: Shortcut) {
         match shortcut {
+            Shortcut::Keyboard => {
+                self.toggle_keyboard();
+                return;
+            }
             Shortcut::Canvas(action) => {
                 if let Err(error) = self.run_canvas_shortcut(action) {
                     tracing::debug!(%error, "canvas shortcut unavailable");
@@ -83,7 +87,8 @@ impl App {
             return;
         }
         let command = match shortcut {
-            Shortcut::DeviceControl(_)
+            Shortcut::Keyboard
+            | Shortcut::DeviceControl(_)
             | Shortcut::Canvas(_)
             | Shortcut::CanvasPanCancel
             | Shortcut::CanvasSearch(_)

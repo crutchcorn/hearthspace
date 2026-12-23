@@ -70,9 +70,9 @@ fn primary_choices_have_names_hints_native_keyboard_and_confirmed_pressed_state(
     state.outputs[0].quick_panel = crate::ui::quick_panel::Kind::Tools;
     assert_eq!(
         tool_menu::size(&state, &state.outputs[0]),
-        xilem::dpi::LogicalSize::new(260.0, 144.0)
+        xilem::dpi::LogicalSize::new(260.0, 188.0)
     );
-    let mut ui = Ui::new(state, menu, (260, 144));
+    let mut ui = Ui::new(state, menu, (260, 188));
     assert_eq!(
         ui.harness.focused_widget_id(),
         Some(ui.button("Select desktop items"))
@@ -84,7 +84,7 @@ fn primary_choices_have_names_hints_native_keyboard_and_confirmed_pressed_state(
         .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter_map(|node| node.label().or_else(|| node.value()))
         .collect();
-    for hint in ["❖ + V", "❖ + H", "❖ + K"] {
+    for hint in ["❖ + V", "❖ + H", "❖ + K", "Super+F8"] {
         assert!(names.iter().any(|name| name == hint), "missing {hint}");
     }
     let buttons = ids(&ui.harness)
@@ -92,7 +92,7 @@ fn primary_choices_have_names_hints_native_keyboard_and_confirmed_pressed_state(
         .filter_map(|id| ui.harness.access_node_by_id(id))
         .filter(|node| node.role() == Role::Button)
         .count();
-    assert_eq!(buttons, 3);
+    assert_eq!(buttons, 4);
     key(&mut ui, Key::Named(NamedKey::ArrowDown), &menu);
     let pan = ui.button("Pan canvas");
     assert_eq!(ui.harness.focused_widget_id(), Some(pan));
@@ -219,12 +219,12 @@ fn selection_button_sends_command_and_dismisses_other_popups() {
 }
 
 #[test]
-fn compact_menu_keeps_all_six_rows_reachable_when_height_is_constrained() {
+fn compact_menu_keeps_all_seven_rows_reachable_when_height_is_constrained() {
     let (mut state, mut requests) = fixture(CanvasTool::Pan);
     state.frame_layout.snapshot.outputs[0].compact = true;
     assert_eq!(
         tool_menu::size(&state, &state.outputs[0]),
-        xilem::dpi::LogicalSize::new(260.0, 276.0)
+        xilem::dpi::LogicalSize::new(260.0, 320.0)
     );
     state.frame_layout.snapshot.outputs[0].rect = Rect {
         width: 240.0,
@@ -251,6 +251,7 @@ fn compact_menu_keeps_all_six_rows_reachable_when_height_is_constrained() {
         "Select desktop items",
         "Pan canvas",
         "Search canvas",
+        "On-screen keyboard",
         "Select window group",
         "Change layout",
         "Canvas map",
@@ -377,5 +378,22 @@ fn explicit_pan_selection_uses_the_asynchronous_queue_without_optimistic_selecti
     assert_eq!(
         state.frame_layout.snapshot.canvas_tool,
         Some(CanvasTool::Search)
+    );
+}
+
+#[test]
+fn keyboard_action_dismisses_chooser_without_selecting_a_tool() {
+    let (mut state, mut requests) = fixture(CanvasTool::Select);
+    state.outputs[0].show_controls = true;
+    state.outputs[0].quick_panel = crate::ui::quick_panel::Kind::Tools;
+    let mut ui = Ui::new(state, menu, (260, 188));
+    let button = ui.button("On-screen keyboard");
+    ui.activate(button);
+    ui.dispatch(&menu);
+    assert!(!ui.state.outputs[0].show_controls);
+    assert_eq!(requests.try_recv().unwrap().command, "toggle-keyboard");
+    assert_eq!(
+        ui.state.frame_layout.snapshot.canvas_tool,
+        Some(CanvasTool::Select)
     );
 }

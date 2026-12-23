@@ -37,6 +37,7 @@ mod selection;
 mod session_lock;
 mod settings_watch;
 mod shell_integration;
+mod soft_keyboard;
 mod switcher;
 #[cfg(feature = "udev")]
 mod udev;
@@ -175,6 +176,7 @@ enum ManagedWindowKind {
     /// Invisible shell-owned surface that hosts the shell's output watcher task.
     ShellWatcher,
     /// Passive hardware feedback: screen-space, never an input/focus target.
+    SoftKeyboard,
     ControlOsd,
     /// Unmanaged X11 screen overlay; excluded from canvas placement and navigation.
     X11Overlay,
@@ -187,7 +189,11 @@ impl ManagedWindowKind {
     fn is_shell_chrome(self) -> bool {
         matches!(
             self,
-            Self::ShellBar | Self::Launcher | Self::ShellWatcher | Self::ControlOsd
+            Self::ShellBar
+                | Self::Launcher
+                | Self::ShellWatcher
+                | Self::SoftKeyboard
+                | Self::ControlOsd
         )
     }
 }
@@ -285,6 +291,7 @@ struct App {
     settings_subscription: settings_watch::Subscription,
     titlebar_icons: masonry_titlebar::icons::State,
     focused_normal_window_id: Option<u64>,
+    soft: soft_keyboard::Keyboard,
     shortcuts: input::KeyboardShortcuts,
     search_request: shell_integration::search::SearchRequest,
     control_events: shell_integration::device_control::ControlEvents,
@@ -619,6 +626,9 @@ pub(in crate::compositor) fn initialize_app(
         KEYBOARD_REPEAT_DELAY_MS,
         KEYBOARD_REPEAT_RATE,
     )?;
+    smithay::wayland::text_input::TextInputManagerState::new::<App>(&dh);
+    smithay::wayland::text_input::TextInputSeat::text_input(&seat)
+        .set_compositor_input_method(true);
     let pointer = seat.add_pointer();
     let touch = seat.add_touch();
 
@@ -709,6 +719,7 @@ pub(in crate::compositor) fn initialize_app(
         settings_subscription: settings_watch::subscribe(&handle)?,
         titlebar_icons: Default::default(),
         focused_normal_window_id: None,
+        soft: Default::default(),
         shortcuts: input::KeyboardShortcuts::default(),
         search_request: Default::default(),
         control_events: Default::default(),

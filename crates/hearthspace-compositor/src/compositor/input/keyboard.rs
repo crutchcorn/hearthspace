@@ -25,6 +25,7 @@ pub(in crate::compositor) struct KeyboardShortcuts {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shortcut {
+    Keyboard,
     CanvasSearch(i32),
     Canvas(CanvasAction),
     CanvasPanCancel,
@@ -293,6 +294,14 @@ impl App {
 }
 
 fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
+    if modifiers.logo
+        && !modifiers.shift
+        && !modifiers.ctrl
+        && !modifiers.alt
+        && symbol == keysyms::KEY_F8
+    {
+        return Some(Shortcut::Keyboard);
+    }
     if modifiers.ctrl {
         return None;
     }

@@ -39,6 +39,7 @@ pub(super) struct ShellState {
     pub(super) notifications_error: Option<String>,
     pub(super) outputs: Vec<ShellOutputInstance>,
     pub(super) watcher_window_id: WindowId,
+    pub(super) keyboard: Option<(WindowId, hearthspace_common::soft_keyboard::Panel)>,
     running: bool,
 }
 
@@ -59,7 +60,7 @@ pub(super) struct ShellOutputInstance {
     pub(super) power_ui: super::session_controls::PowerUiState,
     pub(super) show_controls: bool,
     pub(super) quick_panel: super::quick_panel::Kind,
-    pub(super) tool_menu_targets: [super::search_focus::FocusTarget; 6],
+    pub(super) tool_menu_targets: [super::search_focus::FocusTarget; 7],
     pub(super) tool_error: Option<String>,
     pub(super) clock_formats: super::quick_clock::State,
     pub(super) osd: Option<super::control_osd::Osd>,
@@ -125,6 +126,7 @@ impl ShellState {
             notifications_error: None,
             outputs: Vec::new(),
             watcher_window_id: WindowId::next(),
+            keyboard: None,
             running: true,
         };
         state.apply_output_names(output_names);
