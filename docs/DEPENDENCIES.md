@@ -123,10 +123,15 @@ The saved preference remains available for a later launch. See
 [application graphics preferences](APPS.md#application-graphics-preference).
 
 The [installer](LOGIN_SESSION.md) provisions the dedicated `hearthspace-lock`
-PAM service through a checked transaction and preserves custom policies. A
-source-tree native run also needs that service. Use the installer rather than
-copying an unchecked PAM file. Missing or unreadable policy makes locking
-unavailable; never add an authentication bypass for development.
+PAM service through a checked transaction and preserves custom policies.
+For a source-tree native run, use
+`scripts/install-session install-lock` to install only the lock policy. It
+includes the system login authentication and account rules. The command
+preserves existing policies and installs no graphical session. Remove the
+unchanged development policy with `scripts/install-session uninstall-lock`
+once no session depends on it. Graphical installations leave an existing
+development policy under separate ownership. A missing or unreadable policy
+makes locking unavailable. Never add an authentication bypass for development.
 
 Shared permission/document and GTK/frontend portals remain user-manager services.
 The screen-sharing backend is session-owned in both modes. Private test sessions

@@ -7,10 +7,15 @@ import tempfile
 from pathlib import Path
 
 from .filesystem import atomic_write, directories, no_symlinks
-from .layout import digest
+from .layout import REPOSITORY, digest
 
 POLICY = Path("etc/pam.d/hearthspace-lock")
 OWNER_HEADER = b"# Managed by Hearthspace installation: "
+
+
+DEVELOPMENT_HEADER = (
+    b"# Hearthspace development lock policy (install-session install-lock)\n"
+)
 
 
 class Policy:
@@ -20,7 +25,11 @@ class Policy:
         self.path = system_root / POLICY
         self.uid = 0 if system_root == Path("/") else os.geteuid()
         self.gid = 0 if system_root == Path("/") else os.getegid()
-        self.header = OWNER_HEADER + str(prefix).encode() + b"\n"
+        self.header = (
+            DEVELOPMENT_HEADER
+            if prefix is None
+            else OWNER_HEADER + str(prefix).encode() + b"\n"
+        )
         self.record = record
         self.before = None
         self.changed = False
@@ -106,3 +115,20 @@ class Policy:
         if self.record is not None:
             self.verify_owned()
             self.path.unlink()
+
+
+def development_policy(system_root, *, remove=False):
+    """Provision just the source-tree locker, independently of release manifests."""
+    policy = Policy(system_root, None, None)
+    content = (REPOSITORY / "data/pam.d/hearthspace-lock").read_bytes()
+    no_symlinks(policy.path)
+    if policy.path.exists():
+        policy.verify_permissions()
+        if policy.path.read_bytes() != policy.header + content:
+            raise RuntimeError(f"preserving existing or modified policy: {policy.path}")
+        if remove:
+            policy.path.unlink()
+    elif not remove:
+        policy.install(content)
+        if not policy.changed:
+            raise RuntimeError("PAM policy appeared during installation")

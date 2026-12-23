@@ -7,12 +7,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import layout, transaction
+from . import layout, pam, transaction
 
 
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument("action", choices=("install", "uninstall", "_apply"))
+    result.add_argument(
+        "action",
+        choices=("install", "uninstall", "install-lock", "uninstall-lock", "_apply"),
+    )
     result.add_argument("--prefix", type=layout.prefix_path, default=Path("/usr/local"))
     result.add_argument(
         "--destdir", type=Path, help="stage under this directory without sudo"
@@ -40,6 +43,10 @@ def root_path(args):
 
 def privileged(args, action, bundle=None):
     if args.destdir is not None or os.geteuid() == 0:
+        if action in ("install-lock", "uninstall-lock"):
+            return pam.development_policy(
+                args.destdir or Path("/"), remove=action == "uninstall-lock"
+            )
         if action == "uninstall":
             transaction.uninstall(
                 root_path(args), args.prefix, system_root=args.destdir or Path("/")
@@ -64,6 +71,11 @@ def privileged(args, action, bundle=None):
 
 
 def run(args):
+    if args.action in ("install-lock", "uninstall-lock"):
+        root_path(args)  # Validate staging paths before touching the policy.
+        privileged(args, args.action)
+        print(f"{args.action} completed for the development lock policy.")
+        return
     if args.action == "uninstall":
         privileged(args, "uninstall")
         print(

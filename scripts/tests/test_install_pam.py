@@ -49,6 +49,37 @@ class InstallPamTests(unittest.TestCase):
     def manifest(self):
         return json.loads((self.root / layout.MANIFEST).read_text())
 
+    def test_development_policy_is_independent_of_release_ownership(self):
+        pam.development_policy(self.directory)
+        original = self.policy.read_bytes()
+        self.assertTrue(
+            original.endswith(
+                (layout.REPOSITORY / "data/pam.d/hearthspace-lock").read_bytes()
+            )
+        )
+        self.assertEqual(stat.S_IMODE(self.policy.stat().st_mode), 0o644)
+        pam.development_policy(self.directory)
+        self.install()
+        self.assertIsNone(self.manifest()["pam"])
+        self.uninstall()
+        self.assertEqual(self.policy.read_bytes(), original)
+        pam.development_policy(self.directory, remove=True)
+        self.assertFalse(self.policy.exists())
+
+    def test_development_policy_preserves_custom_and_modified_policies(self):
+        self.custom()
+        original = self.policy.read_bytes()
+        for remove in (False, True):
+            with self.assertRaisesRegex(RuntimeError, "preserving"):
+                pam.development_policy(self.directory, remove=remove)
+            self.assertEqual(self.policy.read_bytes(), original)
+        self.policy.unlink()
+        pam.development_policy(self.directory)
+        self.policy.write_bytes(self.policy.read_bytes() + b"# changed\n")
+        with self.assertRaisesRegex(RuntimeError, "preserving"):
+            pam.development_policy(self.directory, remove=True)
+        self.assertTrue(self.policy.exists())
+
     def test_policy_is_tracked_reinstalled_and_removed_with_its_prefix(self):
         self.install()
         original = self.policy.read_bytes()
