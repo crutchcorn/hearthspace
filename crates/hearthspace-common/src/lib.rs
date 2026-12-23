@@ -382,4 +382,5 @@ mod tests {
     }
 }
 
+pub mod soft_keyboard;
 pub mod widgets;

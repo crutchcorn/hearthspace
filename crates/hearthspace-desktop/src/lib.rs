@@ -12,3 +12,4 @@ pub mod environment;
 pub mod favorites;
 pub mod file_launch;
 pub mod gpu;
+pub mod media;
