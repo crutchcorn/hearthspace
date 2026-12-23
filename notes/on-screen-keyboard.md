@@ -17,6 +17,9 @@ disabled unless separately requested.
 | --- | --- | --- |
 | Easy | Basic touchscreen keyboard | Type letters, punctuation and spaces, switch case, press Enter and hold Backspace to repeat. |
 | Easy | Responsive layouts and resizing | Resize or rotate the display without clipping keys or moving the active touch to another key. |
+| Moderate | Resizable floating keyboard | Drag a handle to move the keyboard and resize it from the edges. Keep the handle and keys reachable after rotation or output removal. |
+| Moderate | Split keyboard | Separate the keys into left and right groups for thumb typing. Adjust the gap and hold a modifier on one half while typing on the other. |
+| Moderate | Full-screen keyboard | Fill the chosen display with the keyboard while the app retains keyboard focus. Provide a visible control to restore the previous layout. |
 | Easy | Long-press symbols and accents | Hold a key, slide to an alternate and release to insert it once. Sliding away cancels. |
 | Moderate | Multitouch and held modifiers | Hold Ctrl with one finger and tap C with another. Releasing either finger first leaves no stuck keys. |
 | Easy | Sticky Ctrl, Alt, Super and Shift | Tap modifiers in sequence for one-handed shortcuts. Show pending modifiers and allow cancellation. |
@@ -32,6 +35,12 @@ early with Hearthspace fields and a representative external app. Use existing
 field signals where available and bring forward the minimum protocol support
 needed for those cases. A physical key event alone cannot express every emoji.
 Document which apps still require the manual toggle or lack text insertion.
+
+Offer a mode switch on the keyboard itself. Start docked and remember the
+floating position and size separately from the split gap. Switch modes while
+editing and confirm text still reaches the same field. Cancel active touches
+before moving the keys so lifting a finger cannot activate a newly placed key.
+Keep the exit control and OSD visible in full-screen mode.
 
 Test simultaneous physical and touch input. Switch apps, close the target,
 hide the keyboard and lock the session mid-press. Cancel repeats and modifiers
