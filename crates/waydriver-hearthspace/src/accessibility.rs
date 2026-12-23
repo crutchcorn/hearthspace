@@ -46,7 +46,7 @@ impl SessionAccessibility {
             .await
             .map_err(|e| Error::atspi_with("accessibility status proxy", e))?;
             proxy
-                .set_property("ScreenReaderEnabled", true)
+                .set_property("IsEnabled", true)
                 .await
                 .map_err(|e| Error::atspi_with("enable private-session accessibility", e))
         })

@@ -17,6 +17,9 @@ use waydriver_hearthspace::{
     accessibility::SessionAccessibility,
 };
 
+#[path = "support/private_accessibility.rs"]
+mod private_accessibility;
+
 #[path = "attached_session/owned_process.rs"]
 mod owned_process;
 use owned_process::OwnedProcess;
@@ -53,6 +56,9 @@ async fn attach_discovers_shell_on_private_bus_and_preserves_the_desktop() {
         .unwrap()
         .unwrap();
 
+    let helpers = private_accessibility::PrivateAccessibility::start(runtime.path(), &address)
+        .await
+        .unwrap();
     let mut desktop = OwnedProcess::spawn(
         Command::new(binary)
             .args(["--headless", "--headless-size", "800x600"])
@@ -157,5 +163,6 @@ async fn attach_discovers_shell_on_private_bus_and_preserves_the_desktop() {
     );
 
     desktop.stop().unwrap();
+    drop(helpers);
     bus.stop().unwrap();
 }

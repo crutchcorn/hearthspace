@@ -381,8 +381,8 @@ fn headless_control_socket_drives_input_screenshot_and_quit() {
 #[test]
 fn headless_control_socket_spawns_and_drives_real_gtk_client() {
     let _guard = headless_test_guard();
-    let _bus = session_bus::PrivateSessionBus::start().expect("private accessibility session");
-    async_io::block_on(session_bus::enable_accessibility()).expect("enable accessibility");
+    let mut bus = session_bus::PrivateSessionBus::start().expect("private accessibility session");
+    async_io::block_on(bus.enable_accessibility()).expect("enable accessibility");
     let mut compositor = HeadlessCompositor::spawn_with_size("800x600");
     let first_stream = compositor.wait_for_socket();
     drop(first_stream);
