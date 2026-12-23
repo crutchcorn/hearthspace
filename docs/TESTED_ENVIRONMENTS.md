@@ -20,6 +20,21 @@ Keep detailed captures and logs with the issue or test artifact. Use this page
 as the single inventory of named test systems; feature guides describe how to
 repeat the checks.
 
+## Fedora 45 on ASUS ROG Flow Z13, 2026-12-23
+
+An isolated native session on the GZ302EA used the debug runtime with the
+shutdown, Satellite and lock policy changes through `9831b97f`. The Ryzen AI
+Max+ 395 with Radeon 8060S ran kernel `7.3.10-300.fc45.x86_64` with amdgpu
+and Mesa `26.3.2-2.fc45`. The eDP-1 panel presented a 2560×1600 page flip
+at scale 1.
+
+The tester used the local keyboard to lock with Super+L, confirmed that
+authentication returned to the desktop, and exited with Ctrl+Alt+Esc. The
+compositor confirmed lock presentation on all outputs. The transient service
+exited successfully, the harness restored tty2 from tty7, and both session
+and application scopes stopped. The private runtime was removed. The run
+did not exercise sleep, hotplug, or a display-manager login.
+
 ## Xilem/Masonry 0.5 on GPD, 2026-12-11
 
 The GPD above ran the debug runtime from the implementation recorded in
