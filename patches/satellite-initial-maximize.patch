@@ -13,7 +13,7 @@ index bf51177a..ac123a7c 100644
 @@ -944,13 +945,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
          self.overlay_manager.is_some()
      }
- 
+
 -    pub fn set_initial_fullscreen(&mut self, window: x::Window, fullscreen: bool) {
 +    pub fn set_initial_state(&mut self, window: x::Window, fullscreen: bool, maximized: bool) {
          if let Some(id) = self.windows.get(&window).copied() {
@@ -27,9 +27,9 @@ index bf51177a..ac123a7c 100644
 +            data.attrs.initial_maximized = maximized;
          }
      }
- 
+
 @@ -1578,6 +1577,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
- 
+
          if fullscreen {
              toplevel.set_fullscreen(None);
 +        } else if window.attrs.initial_maximized
@@ -38,7 +38,7 @@ index bf51177a..ac123a7c 100644
 +        {
 +            toplevel.set_maximized();
          }
- 
+
          let wl_decoration = self.decoration_manager.as_ref().map(|decoration_manager| {
 diff --git a/src/server/tests.rs b/src/server/tests.rs
 index a73ac128..3e4f610c 100644
