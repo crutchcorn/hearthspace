@@ -297,9 +297,27 @@ fn supervisor_death_cannot_orphan_private_broker() {
     fixture.start("stalled-settings", &[]);
     fixture.wait_file(&fixture.root.join("hearthspace-settingsd.started"));
     let record = fixture.record();
+    let broker = record["session_bus"].as_u64().unwrap() as u32;
+    // No services have activated on this stalled fixture's new bus. Its only
+    // child is the pre-exec observer, which must not retain readiness pipes.
+    let observer = fs::read_to_string(format!("/proc/{broker}/task/{broker}/children"))
+        .unwrap()
+        .trim()
+        .parse::<u32>()
+        .unwrap();
+    let fds: Vec<_> = fs::read_dir(format!("/proc/{observer}/fd"))
+        .unwrap()
+        .map(|fd| fs::read_link(fd.unwrap().path()).unwrap())
+        .collect();
+    assert_eq!(fds.len(), 2);
+    assert!(
+        fds.iter()
+            .all(|target| target == Path::new("anon_inode:[pidfd]"))
+    );
     fixture.signal(Signal::SIGKILL);
     assert!(!fixture.wait_exit().success());
-    assert_dead(record["session_bus"].as_u64().unwrap() as u32);
+    assert_dead(broker);
+    assert_dead(observer);
     assert_dead(record["settingsd"].as_u64().unwrap() as u32);
     fixture.assert_host_alive();
 }

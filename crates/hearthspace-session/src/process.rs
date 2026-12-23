@@ -1,3 +1,5 @@
+mod broker_guard;
+
 use std::{
     io::{self, Read, Write},
     os::unix::process::CommandExt,
@@ -126,9 +128,7 @@ fn spawn_child(
                 {
                     return Err(io::Error::last_os_error());
                 }
-                if nix::unistd::getppid() != parent {
-                    return Err(io::Error::from_raw_os_error(nix::libc::ESRCH));
-                }
+                broker_guard::arm(parent.as_raw())?;
             }
             Ok(())
         });
