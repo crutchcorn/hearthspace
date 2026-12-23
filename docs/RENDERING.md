@@ -126,7 +126,9 @@ for the transfer and fallback boundaries.
 
 Compositor effects also own caches. Glass backdrops cache the content beneath a
 surface, including a sampling margin; titlebar foregrounds retain their rasterized
-text and icons across geometry-only resizes. Cache keys and damage must include
+text and icons across geometry-only resizes and canvas zoom. Canvas titlebars
+use the maximum zoom density for their output to avoid rebuilding glyphs during
+a gesture. Cache keys and damage must include
 changes to geometry, output scale, appearance, and the sampled content. See
 [UI boundaries](UI.md) for material and decoration ownership.
 
