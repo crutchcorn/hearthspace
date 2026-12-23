@@ -65,7 +65,7 @@ fn toolbar_capture_keeps_the_last_presented_composition_while_native_reflow_is_p
                 y: 90. * factor,
             },
             angle,
-            scale,
+            scale.into(),
         )
         .unwrap()
         .unwrap();
@@ -74,14 +74,14 @@ fn toolbar_capture_keeps_the_last_presented_composition_while_native_reflow_is_p
     cache.move_held(
         &renderer,
         "toolbar",
-        scale,
+        scale.into(),
         Point {
             x: 40. * factor,
             y: 20. * factor,
         },
     );
-    let first = cache.held(&renderer, "toolbar", scale).unwrap();
-    let element = cache.held(&renderer, "toolbar", scale).unwrap();
+    let first = cache.held(&renderer, "toolbar", scale.into()).unwrap();
+    let element = cache.held(&renderer, "toolbar", scale.into()).unwrap();
     use smithay::backend::renderer::element::Element;
     assert_eq!(first.geometry(1.0.into()), element.geometry(1.0.into()));
     assert_eq!(first.current_commit(), element.current_commit());

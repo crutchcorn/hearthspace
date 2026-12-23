@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 mod repair;
 
 use hearthspace_common::output_identity::{SavedOutput, compare_connectors, resolve_preferences};
@@ -30,9 +31,9 @@ impl OutputLayout {
         })
     }
 
-    pub(super) fn scale_for(&self, output_name: &str) -> Option<i32> {
+    pub(super) fn scale_for(&self, output_name: &str) -> Option<OutputScale> {
         self.monitor_for(output_name)
-            .map(|monitor| monitor.scale.max(1))
+            .map(|monitor| monitor.scale.max(OutputScale::ONE))
     }
 
     fn monitor_for(&self, output_name: &str) -> Option<&hearthspace_ipc::MonitorConfig> {
@@ -67,7 +68,7 @@ fn physical_axis_position_to_logical(
                 Axis::Y => monitor.height,
             }
             .max(1);
-            (start, start + size, monitor.scale.max(1))
+            (start, start + size, monitor.scale.max(OutputScale::ONE))
         })
         .collect::<Vec<_>>();
     intervals.sort_by_key(|(start, _, _)| *start);
@@ -95,19 +96,18 @@ fn physical_axis_position_to_logical(
     logical + coordinate - previous_end
 }
 
-fn scaled_offset(offset: i32, scale: i32) -> i32 {
+fn scaled_offset(offset: i32, scale: OutputScale) -> i32 {
     if offset <= 0 {
         return 0;
     }
-    let scale = scale.max(1);
-    (offset + scale - 1) / scale
+    scale.logical(offset)
 }
 
 #[derive(Clone)]
 pub(super) struct OutputGeometry {
     pub(super) name: String,
     pub(super) size: Size<i32, Physical>,
-    pub(super) scale: i32,
+    pub(super) scale: OutputScale,
 }
 
 impl OutputGeometry {
@@ -119,16 +119,14 @@ impl OutputGeometry {
     }
 }
 
-fn scaled_dimension(size: i32, scale: i32) -> i32 {
-    let size = i64::from(size.max(1));
-    let scale = i64::from(scale.max(1));
-    ((size + scale - 1) / scale).max(1) as i32
+fn scaled_dimension(size: i32, scale: OutputScale) -> i32 {
+    scale.logical(size)
 }
 
 pub(super) struct OutputLayoutPlan {
     pub(super) primary: Point<i32, Logical>,
-    pub(super) primary_scale: i32,
-    secondary: Vec<(String, Point<i32, Logical>, i32)>,
+    pub(super) primary_scale: OutputScale,
+    secondary: Vec<(String, Point<i32, Logical>, OutputScale)>,
 }
 
 #[derive(Debug, Clone)]
@@ -136,7 +134,7 @@ struct OutputPlacement {
     name: String,
     size: Size<i32, Logical>,
     location: Point<i32, Logical>,
-    scale: i32,
+    scale: OutputScale,
 }
 
 impl OutputLayoutPlan {
@@ -148,7 +146,7 @@ impl OutputLayoutPlan {
             .unwrap_or((0, 0).into())
     }
 
-    pub(super) fn secondary_scale(&self, name: &str) -> Option<i32> {
+    pub(super) fn secondary_scale(&self, name: &str) -> Option<OutputScale> {
         self.secondary
             .iter()
             .find(|(secondary_name, _, _)| secondary_name == name)
@@ -491,7 +489,7 @@ mod tests {
                 serial_number: "test".into(),
             },
             size: Size::<i32, Physical>::from((100, 100)),
-            scale: 1,
+            scale: 1.into(),
             refresh: 60_000,
         }
     }
@@ -504,7 +502,7 @@ mod tests {
         OutputGeometry {
             name: name.into(),
             size: Size::<i32, Physical>::from((width, height)),
-            scale: 1,
+            scale: 1.into(),
         }
     }
 
@@ -517,7 +515,7 @@ mod tests {
                     name: (*id).into(),
                     width: 100,
                     height: 100,
-                    scale: 1,
+                    scale: 1.into(),
                     x: *x,
                     y: *y,
                 })
@@ -603,7 +601,7 @@ mod tests {
         let primary = OutputGeometry {
             name: "hearthspace-0".into(),
             size: Size::<i32, Physical>::from((1280, 720)),
-            scale: 2,
+            scale: 2.into(),
         };
 
         let plan = output_locations_for_layout(
@@ -612,7 +610,7 @@ mod tests {
             &OutputLayout::from_monitors(hearthspace_ipc::Settings::default().monitors),
         );
 
-        assert_eq!(plan.primary_scale, 2);
+        assert_eq!(plan.primary_scale, 2.into());
     }
 
     #[test]
@@ -626,7 +624,7 @@ mod tests {
                     name: "eDP-1".into(),
                     width: 2560,
                     height: 1440,
-                    scale: 2,
+                    scale: 2.into(),
                     x: 0,
                     y: 0,
                 },
@@ -635,7 +633,7 @@ mod tests {
                     name: "HDMI-A-1".into(),
                     width: 1920,
                     height: 1080,
-                    scale: 1,
+                    scale: 1.into(),
                     x: 1280,
                     y: 0,
                 },
@@ -643,9 +641,9 @@ mod tests {
         );
 
         assert_eq!(plan.primary, Point::from((0, 0)));
-        assert_eq!(plan.primary_scale, 2);
+        assert_eq!(plan.primary_scale, 2.into());
         assert_eq!(plan.secondary_location("HDMI-A-1"), Point::from((1280, 0)));
-        assert_eq!(plan.secondary_scale("HDMI-A-1"), Some(1));
+        assert_eq!(plan.secondary_scale("HDMI-A-1"), Some(1.into()));
     }
 
     #[test]
@@ -659,7 +657,7 @@ mod tests {
                     name: "eDP-1".into(),
                     width: 1920,
                     height: 1080,
-                    scale: 2,
+                    scale: 2.into(),
                     x: -960,
                     y: 0,
                 },
@@ -668,7 +666,7 @@ mod tests {
                     name: "HDMI-A-1".into(),
                     width: 1920,
                     height: 1080,
-                    scale: 1,
+                    scale: 1.into(),
                     x: 0,
                     y: 0,
                 },
@@ -690,7 +688,7 @@ mod tests {
                     name: "eDP-1".into(),
                     width: 1920,
                     height: 1080,
-                    scale: 2,
+                    scale: 2.into(),
                     x: -1920,
                     y: 0,
                 },
@@ -699,7 +697,7 @@ mod tests {
                     name: "HDMI-A-1".into(),
                     width: 1920,
                     height: 1080,
-                    scale: 1,
+                    scale: 1.into(),
                     x: 0,
                     y: 0,
                 },

@@ -15,7 +15,7 @@ fn descriptor(name: &str) -> OutputDescriptor {
             serial_number: name.into(),
         },
         size: (1280, 800).into(),
-        scale: 1,
+        scale: 1.into(),
         refresh: 60_000,
     }
 }
@@ -90,4 +90,25 @@ fn no_outputs_exposes_no_stale_target_and_replug_creates_a_fresh_global() {
     assert_ne!(outputs.primary.output, old_output);
     assert_eq!(outputs.primary.name, outputs.primary.output.name());
     assert_eq!(outputs.output_debug().len(), 1);
+}
+
+#[test]
+fn fractional_layout_preserves_physical_mode_and_advertises_legacy_fallback() {
+    let display = Display::<App>::new().unwrap();
+    let mut outputs = outputs(&display);
+    let mut panel = descriptor("eDP-1");
+    panel.size = (2560, 1600).into();
+    outputs.sync_connectors(&display.handle(), vec![panel]);
+    let mut preference = hearthspace_ipc::Settings::default().monitors.remove(0);
+    preference.id = "eDP-1".into();
+    preference.scale = "1.5".parse().unwrap();
+    outputs.set_layout(OutputLayout::from_monitors(vec![preference]));
+    let panel = &outputs.primary;
+    assert_eq!(panel.logical_size(), (1707, 1067).into());
+    assert_eq!(
+        panel.output.current_mode().unwrap().size,
+        (2560, 1600).into()
+    );
+    assert_eq!(panel.output.current_scale().fractional_scale(), 1.5);
+    assert_eq!(panel.output.current_scale().integer_scale(), 2);
 }

@@ -45,7 +45,7 @@ fn descriptor(id: &str, width: i32, height: i32) -> OutputDescriptor {
     OutputDescriptor {
         name: id.into(),
         size: (width, height).into(),
-        scale: 1,
+        scale: 1.into(),
         refresh: 60_000,
         properties: PhysicalProperties {
             size: (0, 0).into(),
@@ -109,7 +109,7 @@ fn stacked(height: i32) -> OutputLayout {
         name: id.into(),
         width,
         height,
-        scale: 1,
+        scale: 1.into(),
         x,
         y,
     };
@@ -146,7 +146,7 @@ fn pointer_reaches_all_three_displays_after_center_display_moves_to_end() {
         name: id.into(),
         width: 100,
         height: 100,
-        scale: 1,
+        scale: 1.into(),
         x,
         y: 0,
     });

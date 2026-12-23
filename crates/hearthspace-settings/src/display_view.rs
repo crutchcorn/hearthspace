@@ -86,7 +86,7 @@ fn monitor_details_view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> 
         palette,
         "Scale",
         MONITOR_SCALE_OPTIONS
-            .map(|scale| format!("{}%", scale * 100))
+            .map(|scale| format!("{}%", f64::from(scale) * 100.))
             .to_vec(),
         selected_scale,
         false,

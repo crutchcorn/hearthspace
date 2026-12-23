@@ -7,12 +7,14 @@ pub mod windows;
 
 mod display_layout;
 mod model;
+mod output_scale;
 pub use display_layout::{
     client_set_display_layout, client_set_display_layout_at, display_layout_request,
     validate_display_layout, validate_monitor_configs,
 };
 pub use hearthspace_common::{AccentColor, Appearance, ColorMode};
 pub use model::{BackgroundMode, MonitorConfig, Settings, SettingsRequest};
+pub use output_scale::OutputScale;
 
 mod settings_client;
 pub mod settings_snapshot;

@@ -191,7 +191,7 @@ mod tests {
             name: "DP-1".into(),
             width: 1920,
             height: 1080,
-            scale,
+            scale: scale.into(),
             x: 0,
             y: 0,
         });
@@ -213,8 +213,8 @@ mod tests {
             .collect::<Vec<_>>();
         let selected = resolve_preferences(&saved, &[&next_a, &next_b], Some(&next_a));
         assert_eq!(selected, [Some(1), Some(0)]);
-        assert_eq!(retained[selected[0].unwrap()].scale, 3);
-        assert_eq!(retained[selected[1].unwrap()].scale, 2);
+        assert_eq!(retained[selected[0].unwrap()].scale, 3.into());
+        assert_eq!(retained[selected[1].unwrap()].scale, 2.into());
         // Disconnecting B cannot make its friendly name a preference for A.
         assert_eq!(
             resolve_preferences(&saved[..1], &[&next_a], Some(&next_a)),

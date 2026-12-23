@@ -76,7 +76,7 @@ pub(super) fn parse(contents: &str) -> io::Result<Settings> {
                 name: monitor.name,
                 width: monitor.width,
                 height: monitor.height,
-                scale: monitor.scale,
+                scale: monitor.scale.into(),
                 x: monitor.x,
                 y: monitor.y,
             })

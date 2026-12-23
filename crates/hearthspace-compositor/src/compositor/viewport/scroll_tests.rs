@@ -36,7 +36,7 @@ impl Fixture {
                     serial_number: name.into(),
                 },
                 size: size.into(),
-                scale,
+                scale: scale.into(),
                 refresh: 60_000,
             }
         });

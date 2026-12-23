@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryBuffer},
     utils::{Physical, Point, Size},
@@ -64,29 +65,21 @@ pub(super) fn rgba(mut pixels: Vec<u8>, size: Size<i32, Physical>) -> SnapshotRe
 
 pub(super) fn named(
     source: CursorImage,
-    scale: i32,
+    scale: OutputScale,
 ) -> SnapshotResult<(MemoryBuffer, Point<i32, Physical>)> {
-    let width = i32::try_from(source.width)?
-        .checked_mul(scale)
-        .ok_or("cursor width overflow")?;
-    let height = i32::try_from(source.height)?
-        .checked_mul(scale)
-        .ok_or("cursor height overflow")?;
+    let width = scale.pixels(i32::try_from(source.width)?);
+    let height = scale.pixels(i32::try_from(source.height)?);
     let size = Size::from((width, height));
     dimensions(size)?;
-    let hotspot_x = source
-        .hotspot
-        .0
-        .checked_mul(scale)
-        .and_then(i32::checked_neg)
+    let hotspot_x = scale
+        .pixels(source.hotspot.0)
+        .checked_neg()
         .ok_or("cursor hotspot overflow")?;
-    let hotspot_y = source
-        .hotspot
-        .1
-        .checked_mul(scale)
-        .and_then(i32::checked_neg)
+    let hotspot_y = scale
+        .pixels(source.hotspot.1)
+        .checked_neg()
         .ok_or("cursor hotspot overflow")?;
-    let pixels = if scale == 1 {
+    let pixels = if scale == OutputScale::ONE {
         source.pixels_rgba
     } else {
         let image = image::RgbaImage::from_raw(source.width, source.height, source.pixels_rgba)

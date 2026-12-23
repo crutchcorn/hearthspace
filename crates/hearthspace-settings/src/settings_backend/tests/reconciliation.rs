@@ -23,7 +23,7 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
     // Hold the initial GET until a layout request is also outstanding.
     let mut initial_read = accept(&listener);
     assert_eq!(read_line(&initial_read), "get snapshot\n");
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let (responses, received) = mpsc::channel();
     let save_worker = thread::spawn(move || {
         tokio::runtime::Builder::new_current_thread()
@@ -40,7 +40,7 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
     });
     let mut commit = accept(&listener);
     let layout = read_layout(&commit);
-    assert_eq!(layout[0].scale, 2);
+    assert_eq!(layout[0].scale, 2.into());
     initial_read
         .write_all(snapshot_response(Some(initial.clone())).unwrap().as_bytes())
         .unwrap();
@@ -49,8 +49,8 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
         .unwrap();
     assert_eq!(observation.0, 0);
     apply_refresh(&mut state, observation);
-    assert_eq!(state.settings.monitors[0].scale, 2);
-    assert_eq!(state.saved_monitors[0].scale, 1);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
+    assert_eq!(state.saved_monitors[0].scale, 1.into());
     let mut outstanding_watch = accept(&listener);
     assert!(read_line(&outstanding_watch).starts_with("watch settings "));
 
@@ -75,7 +75,8 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
         received.recv_timeout(Duration::from_secs(2)).unwrap(),
     );
     assert_eq!(
-        state.settings.monitors[0].scale, 2,
+        state.settings.monitors[0].scale,
+        2.into(),
         "an earlier observation must not roll back the acknowledged edit"
     );
     assert!(
@@ -91,7 +92,7 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
         "get snapshot\n",
         "acknowledgement must force a new GET rather than reuse the earlier cursor"
     );
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     after_commit
         .write_all(
             snapshot_response(Some(committed.clone()))
@@ -115,10 +116,10 @@ fn inverse_order_workers(initial: SettingsSnapshot) {
     refresh_worker.join().unwrap();
     let (sender, mut next_requests) = tokio::sync::mpsc::unbounded_channel();
     state.display_layout.sender = Some(sender);
-    save_monitor_scale(&mut state, "secondary", 2);
+    save_monitor_scale(&mut state, "secondary", 2.into());
     assert_eq!(
         next_requests.try_recv().unwrap().monitors[0].scale,
-        2,
+        2.into(),
         "a subsequent edit must not persist the pre-commit layout"
     );
 }
@@ -140,7 +141,7 @@ fn identical_reconnect_snapshot_after_restore_keeps_cache_until_post_commit_reco
     let (_directory, mut state, mut receiver) = state();
     let original = SettingsSnapshot::new(0, Settings::default()).unwrap();
     apply_refresh(&mut state, (0, original.clone()));
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     let committed = SettingsSnapshot::new(
         10,
@@ -165,13 +166,13 @@ fn identical_reconnect_snapshot_after_restore_keeps_cache_until_post_commit_reco
         state.preferences.snapshot.as_ref().unwrap().cursor(),
         original.cursor()
     );
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert!(state.display_layout.is_pending());
 
     // A read started before acknowledgement cannot reconcile the pending draft.
     apply_refresh(&mut state, (0, committed));
     assert_eq!(state.saved_monitors, original.settings.monitors);
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert!(state.display_layout.is_pending());
     // Only the forced post-commit GET resolves the ambiguous acknowledgement.
     apply_refresh(&mut state, (1, original.clone()));
@@ -186,10 +187,10 @@ fn identical_reconnect_snapshot_after_restore_keeps_cache_until_post_commit_reco
         receiver.try_recv().is_err(),
         "reconciliation must not write"
     );
-    save_monitor_scale(&mut state, "secondary", 2);
+    save_monitor_scale(&mut state, "secondary", 2.into());
     assert_eq!(
         receiver.try_recv().unwrap().monitors[0].scale,
-        1,
+        1.into(),
         "the next edit must preserve the restored original layout"
     );
 }
@@ -197,7 +198,7 @@ fn identical_reconnect_snapshot_after_restore_keeps_cache_until_post_commit_reco
 #[test]
 fn post_commit_reconciliation_preserves_a_newer_local_drag() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     let committed = SettingsSnapshot::new(
         10,

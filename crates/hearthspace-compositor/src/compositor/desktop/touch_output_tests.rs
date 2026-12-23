@@ -138,7 +138,7 @@ fn descriptor(name: &str, size: (i32, i32), mm: (i32, i32)) -> OutputDescriptor 
     OutputDescriptor {
         name: name.into(),
         size: size.into(),
-        scale: 1,
+        scale: 1.into(),
         refresh: 60_000,
         properties: PhysicalProperties {
             size: mm.into(),
@@ -183,7 +183,7 @@ impl Fixture {
             name: name.into(),
             width,
             height,
-            scale: 1,
+            scale: 1.into(),
             x,
             y,
         };

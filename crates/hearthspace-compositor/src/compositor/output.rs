@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 use smithay::{
     output::{Mode, Output, PhysicalProperties, Scale, Subpixel},
     utils::{Logical, Physical, Point, Rectangle, Size, Transform},
@@ -29,7 +30,7 @@ pub(in crate::compositor) struct OutputRecord {
     #[cfg_attr(not(feature = "udev"), allow(dead_code))]
     global_id: GlobalId,
     pub(in crate::compositor) size: Size<i32, Physical>,
-    scale: i32,
+    scale: OutputScale,
     refresh: i32,
     location: Point<i32, Logical>,
 }
@@ -39,7 +40,7 @@ type OutputDebugEntry = (
     Point<i32, Logical>,
     Size<i32, Physical>,
     Size<i32, Logical>,
-    i32,
+    OutputScale,
 );
 
 #[cfg(feature = "udev")]
@@ -47,7 +48,7 @@ pub(in crate::compositor) struct OutputRenderView {
     pub(in crate::compositor) name: String,
     pub(in crate::compositor) location: Point<i32, Logical>,
     pub(in crate::compositor) size: Size<i32, Logical>,
-    pub(in crate::compositor) scale: i32,
+    pub(in crate::compositor) scale: OutputScale,
 }
 
 #[derive(Clone)]
@@ -55,7 +56,7 @@ pub(in crate::compositor) struct OutputDescriptor {
     pub(in crate::compositor) name: String,
     pub(in crate::compositor) properties: PhysicalProperties,
     pub(in crate::compositor) size: Size<i32, Physical>,
-    pub(in crate::compositor) scale: i32,
+    pub(in crate::compositor) scale: OutputScale,
     pub(in crate::compositor) refresh: i32,
 }
 
@@ -75,7 +76,7 @@ impl OutputSet {
                         serial_number: name.into(),
                     },
                     size: (800, 600).into(),
-                    scale: 1,
+                    scale: 1.into(),
                     refresh: 60_000,
                 },
                 (x, 0).into(),
@@ -206,8 +207,8 @@ impl OutputRecord {
         );
     }
 
-    fn set_scale_and_location(&mut self, scale: i32, location: Point<i32, Logical>) {
-        let scale = scale.max(1);
+    fn set_scale_and_location(&mut self, scale: OutputScale, location: Point<i32, Logical>) {
+        let scale = scale.max(OutputScale::ONE);
         if self.scale == scale && self.location == location {
             return;
         }
@@ -326,27 +327,27 @@ impl App {
             .map(OutputRecord::logical_rect)
     }
 
-    pub(super) fn primary_output_scale(&self) -> i32 {
-        self.outputs.primary.scale.max(1)
+    pub(super) fn primary_output_scale(&self) -> OutputScale {
+        self.outputs.primary.scale.max(OutputScale::ONE)
     }
 
-    pub(super) fn titlebar_output_scale(&self, rect: Rectangle<i32, Logical>) -> i32 {
+    pub(super) fn titlebar_output_scale(&self, rect: Rectangle<i32, Logical>) -> OutputScale {
         self.outputs
             .active_outputs()
             .filter(|output| output.logical_rect().overlaps(rect))
-            .map(|output| output.scale.max(1))
+            .map(|output| output.scale.max(OutputScale::ONE))
             .max()
             .unwrap_or_else(|| self.primary_output_scale())
     }
 
-    /// The integer scale of whichever output contains `point` (in logical
+    /// The scale of whichever output contains `point` (in logical
     /// screen space), falling back to the primary output's scale. Used to pick
     /// the preferred fractional scale advertised to a surface's clients.
-    pub(super) fn output_scale_at(&self, point: Point<f64, Logical>) -> i32 {
+    pub(super) fn output_scale_at(&self, point: Point<f64, Logical>) -> OutputScale {
         self.outputs
             .active_outputs()
             .find(|output| point_in_rect(point, output.logical_rect()))
-            .map(|output| output.scale.max(1))
+            .map(|output| output.scale.max(OutputScale::ONE))
             .unwrap_or_else(|| self.primary_output_scale())
     }
 
@@ -362,7 +363,7 @@ impl App {
                 name: output.name.clone(),
                 location: output.location,
                 size: output.logical_size(),
-                scale: output.scale.max(1),
+                scale: output.scale.max(OutputScale::ONE),
             })
     }
 
@@ -436,7 +437,7 @@ pub(in crate::compositor) fn create_output(
                 serial_number: "Unknown".into(),
             },
             size,
-            scale,
+            scale: scale.into(),
             refresh: 60_000,
         },
         (0, 0).into(),
@@ -471,14 +472,14 @@ fn create_output_record(
 }
 
 #[cfg_attr(not(feature = "winit"), allow(dead_code))]
-fn update_output_mode(output: &Output, size: Size<i32, Physical>, scale: i32) {
+fn update_output_mode(output: &Output, size: Size<i32, Physical>, scale: OutputScale) {
     update_output_mode_with_refresh(output, size, scale, 60_000);
 }
 
 fn update_output_mode_with_refresh(
     output: &Output,
     size: Size<i32, Physical>,
-    scale: i32,
+    scale: OutputScale,
     refresh: i32,
 ) {
     update_output_mode_with_refresh_at(output, size, scale, refresh, (0, 0).into());
@@ -487,7 +488,7 @@ fn update_output_mode_with_refresh(
 fn update_output_mode_with_refresh_at(
     output: &Output,
     size: Size<i32, Physical>,
-    scale: i32,
+    scale: OutputScale,
     refresh: i32,
     location: Point<i32, Logical>,
 ) {
@@ -496,15 +497,13 @@ fn update_output_mode_with_refresh_at(
     output.change_current_state(
         Some(mode),
         Some(Transform::Normal),
-        Some(Scale::Integer(scale)),
+        Some(Scale::Fractional(f64::from(scale))),
         Some(location),
     );
 }
 
-fn scaled_client_dimension(size: i32, scale: i32) -> i32 {
-    let size = size.max(1);
-    let scale = scale.max(1);
-    ((size + scale - 1) / scale).max(1)
+fn scaled_client_dimension(size: i32, scale: OutputScale) -> i32 {
+    scale.logical(size)
 }
 
 fn point_in_rect(point: Point<f64, Logical>, rect: Rectangle<i32, Logical>) -> bool {
@@ -527,14 +526,14 @@ mod tests {
 
     #[test]
     fn client_logical_dimension_divides_physical_size_by_output_scale() {
-        assert_eq!(scaled_client_dimension(2560, 4), 640);
-        assert_eq!(scaled_client_dimension(1920, 2), 960);
+        assert_eq!(scaled_client_dimension(2560, 4.into()), 640);
+        assert_eq!(scaled_client_dimension(1920, 2.into()), 960);
     }
 
     #[test]
     fn client_logical_dimension_rounds_up_and_stays_positive() {
-        assert_eq!(scaled_client_dimension(1366, 2), 683);
-        assert_eq!(scaled_client_dimension(0, 4), 1);
-        assert_eq!(scaled_client_dimension(2560, 0), 2560);
+        assert_eq!(scaled_client_dimension(1366, 2.into()), 683);
+        assert_eq!(scaled_client_dimension(0, 4.into()), 1);
+        assert_eq!(scaled_client_dimension(2560, 0.into()), 2560);
     }
 }

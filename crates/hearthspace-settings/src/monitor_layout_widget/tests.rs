@@ -47,7 +47,7 @@ fn negative_separated_large_monitors_fit_without_changing_desktop_coordinates() 
     monitors[0].width = 5120;
     monitors[1].x = 8_000;
     monitors[1].y = -2_000;
-    monitors[1].scale = 2;
+    monitors[1].scale = 2.into();
     let widget = MonitorLayoutWidget::new(monitors.clone(), Some("primary".into()));
     for size in [
         Size::new(400.0, 225.0),
@@ -204,7 +204,7 @@ fn live_projection_is_stable_and_drag_grab_point_maps_to_original_monitor_coordi
     let mut monitors = Settings::default().monitors;
     monitors[1].width = 3840;
     monitors[1].height = 2160;
-    monitors[1].scale = 2;
+    monitors[1].scale = 2.into();
     let mut widget = MonitorLayoutWidget::new(monitors.clone(), None);
     let size = Size::new(400.0, 225.0);
     let metrics = widget.layout_metrics(size);
@@ -350,7 +350,7 @@ fn extreme_monitor_origins_and_dimensions_do_not_overflow_or_distort_normalizati
     monitors[0].y = i32::MIN;
     monitors[0].width = i32::MAX;
     monitors[0].height = i32::MAX;
-    monitors[0].scale = 4;
+    monitors[0].scale = 4.into();
     monitors[1].x = i32::MAX;
     monitors[1].y = i32::MAX;
     monitors[1].width = i32::MAX;

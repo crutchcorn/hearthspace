@@ -71,7 +71,7 @@ pub struct MonitorConfig {
     pub name: String,
     pub width: i32,
     pub height: i32,
-    pub scale: i32,
+    pub scale: crate::OutputScale,
     pub x: i32,
     pub y: i32,
 }
@@ -96,7 +96,7 @@ impl Default for Settings {
                     name: "Primary".to_string(),
                     width: 1920,
                     height: 1080,
-                    scale: 1,
+                    scale: 1.into(),
                     x: 0,
                     y: 0,
                 },
@@ -105,7 +105,7 @@ impl Default for Settings {
                     name: "Secondary".to_string(),
                     width: 1920,
                     height: 1080,
-                    scale: 1,
+                    scale: 1.into(),
                     x: 1920,
                     y: 0,
                 },
@@ -132,6 +132,6 @@ pub enum SettingsRequest {
     },
     SetMonitorScale {
         id: String,
-        scale: i32,
+        scale: crate::OutputScale,
     },
 }

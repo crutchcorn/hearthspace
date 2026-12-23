@@ -22,7 +22,7 @@ fn discarded_custom_fragments_leave_the_clear_instead_of_claiming_opaque_damage(
             file.to_str(),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,

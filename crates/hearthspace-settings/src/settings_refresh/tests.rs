@@ -77,7 +77,7 @@ fn external_commit_refreshes_rendered_appearance_and_saved_preferences_while_dra
     let mut external = Settings::default();
     external.appearance.color_mode = ColorMode::Dark;
     external.appearance.accent_color = AccentColor::Blue;
-    external.monitors[0].scale = 2;
+    external.monitors[0].scale = 2.into();
     external.monitors[1].x = 960;
     let saved = external.monitors.clone();
     apply_refresh(
@@ -102,14 +102,14 @@ fn external_display_preferences_use_current_connected_sizes_and_keep_disconnecte
     let (_directory, mut state) = state();
     live(&mut state);
     let mut external = Settings::default();
-    external.monitors[0].scale = 2;
+    external.monitors[0].scale = 2.into();
     external.monitors[1].x = 960;
     let saved = external.monitors.clone();
     apply_refresh(&mut state, (0, SettingsSnapshot::new(8, external).unwrap()));
     assert_eq!(state.settings.monitors.len(), 1);
     assert_eq!(state.settings.monitors[0].id, "DP-1");
     assert_eq!(state.settings.monitors[0].width, 2560);
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert_eq!(state.saved_monitors, saved);
 }
 

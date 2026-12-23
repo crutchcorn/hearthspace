@@ -68,7 +68,11 @@ pub(crate) fn keep_selected_monitor_available(state: &mut SettingsApp) {
         .map(|monitor| monitor.id.clone());
 }
 
-pub(crate) fn save_monitor_scale(state: &mut SettingsApp, id: &str, scale: i32) {
+pub(crate) fn save_monitor_scale(
+    state: &mut SettingsApp,
+    id: &str,
+    scale: hearthspace_ipc::OutputScale,
+) {
     let mut monitors = state.settings.monitors.clone();
     recalculate_monitor_positions_for_scale(&mut monitors, id, scale);
     state.settings.monitors = monitors;

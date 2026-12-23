@@ -50,7 +50,7 @@ fn fixture() -> (
             serial_number: "test".into(),
         },
         size,
-        scale: 1,
+        scale: 1.into(),
         refresh: 60_000,
     };
     apply_connector_sync(&mut data, published.update(vec![output]));

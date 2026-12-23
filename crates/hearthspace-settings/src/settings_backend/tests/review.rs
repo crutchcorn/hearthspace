@@ -32,7 +32,7 @@ fn saving_remaining_screen_does_not_acknowledge_a_disconnected_failed_draft() {
     let mut draft = state.settings.monitors.clone();
     draft[1].x = 2100;
     draft[1].y = 80;
-    draft[1].scale = 2;
+    draft[1].scale = 2.into();
     let disconnected_draft = draft[1].clone();
     apply_monitor_editor_action(
         &mut state,
@@ -51,7 +51,7 @@ fn saving_remaining_screen_does_not_acknowledge_a_disconnected_failed_draft() {
         },
     );
     connected(&mut state, &["eDP-1"]);
-    save_monitor_scale(&mut state, "eDP-1", 2);
+    save_monitor_scale(&mut state, "eDP-1", 2.into());
     let request = receiver.try_recv().unwrap();
     assert_eq!(request.monitors.len(), 1);
     assert_eq!(request.monitors[0].id, "eDP-1");
@@ -71,7 +71,7 @@ fn saving_remaining_screen_does_not_acknowledge_a_disconnected_failed_draft() {
         .iter()
         .find(|row| row.id == "eDP-1")
         .unwrap();
-    assert_eq!((internal.x, internal.scale), (0, 2));
+    assert_eq!((internal.x, internal.scale), (0, 2.into()));
     assert_eq!(state.selected_monitor_id.as_deref(), Some("eDP-1"));
     save_display_layout(&mut state);
     let request = receiver.try_recv().unwrap();
@@ -86,7 +86,7 @@ fn saving_remaining_screen_does_not_acknowledge_a_disconnected_failed_draft() {
 #[test]
 fn revision_zero_hand_edit_observed_after_submission_survives_commit_ten_completion() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     let old_commit = SettingsSnapshot::new(
         10,
@@ -97,13 +97,14 @@ fn revision_zero_hand_edit_observed_after_submission_survives_commit_ten_complet
     )
     .unwrap();
     let mut hand_edit = Settings::default();
-    hand_edit.monitors[0].scale = 3;
+    hand_edit.monitors[0].scale = 3.into();
     hand_edit.monitors[1].x = 640;
     hand_edit.background_image_path = Some("hand edit.png".into());
     let latest = SettingsSnapshot::new(0, hand_edit).unwrap();
     crate::settings_refresh::apply_refresh(&mut state, (0, latest.clone()));
     assert_eq!(
-        state.settings.monitors[0].scale, 2,
+        state.settings.monitors[0].scale,
+        2.into(),
         "the pending preview remains local until completion"
     );
     assert_eq!(state.saved_monitors, latest.settings.monitors);
@@ -115,14 +116,15 @@ fn revision_zero_hand_edit_observed_after_submission_survives_commit_ten_complet
         },
     );
     assert_eq!(
-        state.settings.monitors[0].scale, 2,
+        state.settings.monitors[0].scale,
+        2.into(),
         "ambiguous completion retains the acknowledged layout until a fresh read"
     );
     assert!(state.display_layout.is_pending());
     assert_eq!(state.saved_monitors, latest.settings.monitors);
     // An old queued watcher response cannot resolve commit ordering.
     crate::settings_refresh::apply_refresh(&mut state, (0, latest.clone()));
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     // The forced GET is begun after acknowledgement, so its equality-only
     // revision-zero result authoritatively reconciles the committed layout.
     crate::settings_refresh::apply_refresh(&mut state, (1, latest.clone()));
@@ -141,10 +143,11 @@ fn revision_zero_hand_edit_observed_after_submission_survives_commit_ten_complet
         receiver.try_recv().is_err(),
         "completion must not write an older layout back"
     );
-    save_monitor_scale(&mut state, "secondary", 2);
+    save_monitor_scale(&mut state, "secondary", 2.into());
     let next = receiver.try_recv().unwrap();
     assert_eq!(
-        next.monitors[0].scale, 3,
+        next.monitors[0].scale,
+        3.into(),
         "the next edit starts from the observed hand edit"
     );
 }

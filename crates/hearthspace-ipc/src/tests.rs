@@ -37,7 +37,7 @@ fn parses_ipc_requests() {
         parse_settings_request("set monitor-scale primary 2\n"),
         Ok(SettingsRequest::SetMonitorScale {
             id: "primary".to_string(),
-            scale: 2,
+            scale: 2.into(),
         })
     );
 }
@@ -61,7 +61,7 @@ fn parses_ipc_response() {
                         name: "Primary".to_string(),
                         width: 1920,
                         height: 1080,
-                        scale: 2,
+                        scale: 2.into(),
                         x: 120,
                         y: -40,
                     },
@@ -70,7 +70,7 @@ fn parses_ipc_response() {
                         name: "Secondary Display".to_string(),
                         width: 1280,
                         height: 720,
-                        scale: 1,
+                        scale: 1.into(),
                         x: 2040,
                         y: 0,
                     },

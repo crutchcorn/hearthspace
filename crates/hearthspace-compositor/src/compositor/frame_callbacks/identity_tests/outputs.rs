@@ -15,7 +15,7 @@ fn outputs(f: &mut AppFixture, names: &[&str], widget_ids: [&str; 2]) {
                 serial_number: (*name).into(),
             },
             size: (800, 600).into(),
-            scale: 1,
+            scale: 1.into(),
             refresh: 60_000,
         })
         .collect();

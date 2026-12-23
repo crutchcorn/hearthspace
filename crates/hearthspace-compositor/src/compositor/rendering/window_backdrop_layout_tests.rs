@@ -19,7 +19,14 @@ fn tooltip_corner_mask_changes_without_reblurring_unchanged_desktop() {
     };
     let mut elements = vec![source(&white, (0, 0), 1)];
     assert_eq!(
-        cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements),
+        cache.render(
+            &mut renderer,
+            output,
+            1.into(),
+            1.35,
+            &[request],
+            &mut elements
+        ),
         [1, 2]
     );
     let pixels = capture(&mut renderer, output.size.to_physical(1), &elements[..1]);
@@ -28,7 +35,14 @@ fn tooltip_corner_mask_changes_without_reblurring_unchanged_desktop() {
     let passes = cache.renderers[&renderer.context_id()].windows[&key].blur_passes;
     request.radius = 9.;
     let mut elements = vec![source(&white, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut elements,
+    );
     let pixels = capture(&mut renderer, output.size.to_physical(1), &elements[..1]);
     assert_eq!(pixel(&pixels, 240, 84, 64), [255, 255, 255, 255]);
     assert_eq!(
@@ -56,12 +70,26 @@ fn modal_background_has_the_reference_narrower_blur_and_square_output_mask() {
         opacity: 1.,
     };
     let mut elements = vec![source(&white, (0, 0), 1), source(&black, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut elements,
+    );
     let glass = capture(&mut renderer, output.size.to_physical(1), &elements[..1]);
     request.id = u64::MAX;
     request.modal = true;
     let mut elements = vec![source(&white, (0, 0), 1), source(&black, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut elements,
+    );
     let modal = capture(&mut renderer, output.size.to_physical(1), &elements[..1]);
     assert!(pixel(&modal, 240, 90, 90)[0] > pixel(&glass, 240, 90, 90)[0] + 20);
     assert_eq!(pixel(&modal, 240, 0, 0), [255, 255, 255, 255]);

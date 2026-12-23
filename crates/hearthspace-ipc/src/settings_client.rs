@@ -66,9 +66,13 @@ pub fn client_set_monitor_position(id: &str, x: i32, y: i32) -> io::Result<Setti
     send_settings_request(&format!("set monitor {id} {x} {y}\n"))
 }
 
-pub fn client_set_monitor_scale(id: &str, scale: i32) -> io::Result<Settings> {
+pub fn client_set_monitor_scale(
+    id: &str,
+    scale: impl Into<crate::OutputScale>,
+) -> io::Result<Settings> {
+    let scale = scale.into();
     validate_monitor_id(id)?;
-    if scale <= 0 {
+    if scale < crate::OutputScale::ONE {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             format!("monitor scale must be positive: {scale}"),

@@ -174,7 +174,7 @@ fn descriptors() -> Vec<OutputDescriptor> {
         .map(|(name, size, scale)| OutputDescriptor {
             name: name.into(),
             size: size.into(),
-            scale,
+            scale: scale.into(),
             refresh: 60_000,
             properties: PhysicalProperties {
                 size: (300, 200).into(),

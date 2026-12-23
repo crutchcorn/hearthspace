@@ -84,7 +84,7 @@ fn concurrent_display_and_background_requests_keep_both_domains_and_whole_layout
     let listener = UnixListener::bind(&path).unwrap();
     listener.set_nonblocking(true).unwrap();
     let mut first_layout = Settings::default().monitors;
-    first_layout[0].scale = 2;
+    first_layout[0].scale = 2.into();
     first_layout[1].x = 960;
     let mut last_layout = first_layout.clone();
     last_layout[1].x = 960;

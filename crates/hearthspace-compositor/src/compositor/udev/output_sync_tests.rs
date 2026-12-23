@@ -31,7 +31,7 @@ fn descriptor(name: &str) -> OutputDescriptor {
             serial_number: name.into(),
         },
         size: (2, 2).into(),
-        scale: 1,
+        scale: 1.into(),
         refresh: 60_000,
     }
 }

@@ -20,7 +20,7 @@ pub(in crate::compositor) fn render(
             Some(path),
             ShaderView {
                 output: Rectangle::from_size(size.into()),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode,

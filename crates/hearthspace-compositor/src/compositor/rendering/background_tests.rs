@@ -85,7 +85,7 @@ fn wallpaper_presentation_rect_uses_physical_output_size() {
     let rect = Rectangle::<i32, Logical>::new((960, 0).into(), (960, 540).into());
 
     assert_eq!(
-        wallpaper_presentation_rect(rect, 2),
+        wallpaper_presentation_rect(rect, 2.into()),
         Rectangle::new((960, 0).into(), (1920, 1080).into())
     );
 }
