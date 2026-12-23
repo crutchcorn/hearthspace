@@ -25,11 +25,17 @@ sudo dnf install \
   curl patch meson ninja-build libXfont2-devel libxkbfile-devel \
   libxshmfence-devel libmd-devel libtirpc-devel libfontenc-devel \
   mesa-libGL-devel mesa-libEGL-devel xorg-x11-proto-devel \
-  xorg-x11-xtrans-devel libepoxy-devel libXdmcp-devel
+  xorg-x11-xtrans-devel libepoxy-devel libXdmcp-devel pipewire-devel inih-devel
 ```
 
 Fedora packages the GTK 4 session lock API with `gtk4-layer-shell-devel`.
-Check it with `pkg-config --modversion gtk4-layer-shell-0`. Follow the
+Check it with `pkg-config --modversion gtk4-layer-shell-0`. Native startup also
+requires the [patched portal backend](SCREEN_SHARING.md#runtime-requirements),
+even if you do not intend to share a screen. The Fedora packages above cover
+its build dependencies. Start at `hearthspace_checkout="$PWD"` in that guide
+and complete the backend installation before switching VTs.
+
+Follow the
 [development prebuild](DEVELOPMENT.md#prebuild-the-development-runtime)
 and private server preparation steps as your regular user. The PAM service
 and native automation requirements below still apply. To undo the package
