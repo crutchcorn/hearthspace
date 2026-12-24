@@ -59,7 +59,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn frame_output_rect(&self, name: &str) -> Option<Rect> {
-        let r = self.output_logical_rect_for_name(Some(name))?;
+        let r = self.above_keyboard(self.output_logical_rect_for_name(Some(name))?);
         Some(Rect {
             x: f64::from(r.loc.x),
             y: f64::from(r.loc.y),

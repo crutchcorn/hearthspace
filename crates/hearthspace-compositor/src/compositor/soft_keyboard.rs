@@ -9,7 +9,7 @@ use hearthspace_common::{
 use smithay::{
     backend::input::{InputTime, KeyState, TouchSlot},
     input::keyboard::{KeyboardSource, Keysym},
-    utils::{Logical, Point},
+    utils::{Logical, Point, Rectangle},
     wayland::text_input::{TextInputActivation, TextInputSeat},
 };
 use std::{
@@ -44,7 +44,6 @@ pub(super) struct Keyboard {
     dismissed: bool,
     output: Option<String>,
     floating: [i32; 4],
-    previous: Mode,
     held: HashMap<Contact, Option<Press>>,
     sticky: u8,
     dirty: bool,
@@ -63,7 +62,6 @@ impl Default for Keyboard {
             dismissed: false,
             output: None,
             floating: [24, 80, 720, 320],
-            previous: Mode::Dock,
             held: HashMap::new(),
             sticky: 0,
             dirty: false,
@@ -157,9 +155,8 @@ impl Keyboard {
     fn place(&mut self, origin: Location, w: i32, h: i32) {
         let [x, y, width, height] = self.floating;
         let (width, height) = match self.panel.mode {
-            Mode::Full => (w, h),
             Mode::Float => (width.max(320).min(w), height.max(210).min(h)),
-            _ => (w, (h * 2 / 5).clamp(245, 420).min(h)),
+            _ => (w, (h * 2 / 5).clamp(245, 420).min((h / 2).max(1))),
         };
         let (x, y) = if self.panel.mode == Mode::Float {
             (x.clamp(0, w - width), y.clamp(0, h - height))
@@ -180,6 +177,25 @@ impl Keyboard {
 }
 
 impl App {
+    // This is a presentation inset only. Never change the output mode,
+    // saved canvas coordinates, or the geometry reported to capture clients.
+    pub(super) fn docked_output(&self) -> Option<Rectangle<i32, Logical>> {
+        if !self.soft.visible || self.soft.panel.mode == Mode::Float {
+            return None;
+        }
+        self.output_logical_rect_for_name(Some(self.soft.output.as_deref()?))
+    }
+
+    pub(super) fn above_keyboard(
+        &self,
+        mut output: Rectangle<i32, Logical>,
+    ) -> Rectangle<i32, Logical> {
+        if self.docked_output() == Some(output) {
+            output.size.h = (output.size.h - self.soft.panel.height).max(1);
+        }
+        output
+    }
+
     pub(super) fn keyboard_surface(&self, index: usize) -> bool {
         self.soft.visible
             && !self.session_locked()

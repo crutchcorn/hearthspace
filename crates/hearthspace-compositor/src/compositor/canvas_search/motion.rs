@@ -4,7 +4,7 @@ impl App {
         if let Some(session) = self.canvas_search.session.as_ref() {
             let output = self
                 .output_logical_rect_for_name(session.output.as_deref())
-                .map(super::scene::rect);
+                .map(|output| super::scene::rect(self.above_keyboard(output)));
             match output {
                 None => self.close_canvas_search(true),
                 Some(view) if view != session.view => {

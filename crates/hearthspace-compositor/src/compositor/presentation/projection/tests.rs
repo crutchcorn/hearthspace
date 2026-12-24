@@ -97,3 +97,20 @@ fn search_result_projection_retains_its_native_240_pixel_width() {
         (80., 80.).into()
     );
 }
+
+#[test]
+fn keyboard_inset_moves_short_windows_and_fits_tall_windows_without_changing_input_coordinates() {
+    let area = Rectangle::from_size((1280, 480).into());
+    for zoom in [0.75, 1.25] {
+        let original = base(zoom, (8., 6.));
+        let shown = original.above_dock(area);
+        assert_eq!(shown.bounds.loc.y + shown.bounds.size.h, 480);
+        assert_eq!(shown.scale, zoom.min(1.));
+        let point = Point::from((120., 355.));
+        assert_eq!(
+            shown.screen_to_surface(shown.surface_to_screen(point)),
+            point
+        );
+        assert_eq!(original.bounds.loc.y, 200);
+    }
+}

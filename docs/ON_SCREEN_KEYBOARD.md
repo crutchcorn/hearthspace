@@ -15,15 +15,17 @@ don't signal editable focus, including X11 apps.
 
 ## Layouts
 
-- **Dock** uses the lower part of the output.
+- **Dock** pins the keyboard to the bottom of the display. Windows move
+  up to clear it. Taller windows temporarily scale down to fit above it.
+  Closing the keyboard restores the desktop without changing saved positions.
 - **Float** lets you drag **Move** or **Resize**. You can also drag the
-  bottom or right edge to resize. Changes take effect on release.
-- **Split** separates the keys for two thumbs. Adjust the gap with **Gap−**
-  and **Gap+** on the letters page.
-- **Full** fills the output. Tap it again to restore the previous layout.
+  bottom or right edge to resize. Changes take effect on release. This mode
+  floats over the app and releases the space reserved by Dock or Split.
+- **Split** keeps the bottom space reserved and separates the keys for two
+  thumbs. Adjust the gap with **Gap−** and **Gap+** on the letters page.
 
-Changing layout cancels unfinished touches. The keyboard can cover text or
-controls in the app. Use Float to move it out of the way.
+Changing layout cancels unfinished touches. Other displays keep their
+existing work areas.
 
 ## Typing
 

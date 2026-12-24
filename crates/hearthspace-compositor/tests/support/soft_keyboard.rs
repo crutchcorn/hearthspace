@@ -132,10 +132,10 @@ fn space_drag_long_press_and_mode_changes_own_the_whole_contact() {
     assert!(next_panel(&events).unwrap().choices.is_empty());
 
     action(&compositor, "touch-down test 0 320 640");
-    click(&compositor, 448., 500.);
-    let full = next_panel(&events).unwrap();
-    assert_eq!(full.height, 800);
-    client.add(full.id, (1280, 800), (0, 0), GREEN);
+    click(&compositor, 210., 500.);
+    let floating = next_panel(&events).unwrap();
+    assert_eq!((floating.width, floating.height), (720, 320));
+    client.add(floating.id, (720, 320), (0, 0), GREEN);
     action(&compositor, "touch-up test 0");
     assert_eq!(client.keys(), &[106, 106, 106, 106]);
     assert_eq!(client.focus(), Some(app));
@@ -243,7 +243,7 @@ fn physical_ctrl_split_chords_and_retiring_targets_keep_ownership() {
 }
 
 #[test]
-fn full_screen_controls_repeat_levels_and_leave_osd_above_keyboard() {
+fn docked_controls_repeat_levels_and_leave_osd_above_keyboard() {
     use hearthspace_common::{CONTROL_OSD_APP_ID, SHELL_BAR_APP_ID};
     let _guard = headless_test_guard();
     let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
@@ -258,10 +258,7 @@ fn full_screen_controls_repeat_levels_and_leave_osd_above_keyboard() {
     action(&compositor, "toggle-keyboard");
     let panel = next_panel(&events).unwrap();
     client.add(panel.id, (1280, 320), (0, 0), GREEN);
-    click(&compositor, 448., 500.);
-    let full = next_panel(&events).unwrap();
-    client.add(full.id, (1280, 800), (0, 0), [0xff, 0, 0, 0xff]);
-    click(&compositor, 1088., 56.);
+    click(&compositor, 1088., 500.);
     assert_eq!(
         next_panel(&events).unwrap().page,
         hearthspace_common::soft_keyboard::Page::Media
@@ -279,23 +276,55 @@ fn full_screen_controls_repeat_levels_and_leave_osd_above_keyboard() {
             }
         }
     };
-    click(&compositor, 640., 400.);
+    click(&compositor, 640., 640.);
     control("volume-mute");
-    click(&compositor, 980., 285.);
+    click(&compositor, 980., 594.);
     control("brightness-up");
-    action(&compositor, "touch-down test 0 1000 400");
+    action(&compositor, "touch-down test 0 1000 640");
     control("volume-up");
     control("volume-up");
     action(&compositor, "touch-up test 0");
     client.add(CONTROL_OSD_APP_ID.into(), (300, 90), (8, 6), GREEN);
-    super::device_controls::green_pixel(&compositor, 500, 680);
+    super::device_controls::green_pixel(&compositor, 500, 380);
     assert_eq!(client.focus(), Some(app));
     assert!(client.keys().is_empty());
-    click(&compositor, 448., 56.);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}
+
+#[test]
+fn dock_reserves_space_and_restores_pointer_mapping_on_hide() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    let app = client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    let sample = |client: &mut super::canvas_map_client::MapClient| {
+        click(&compositor, 640., 360.);
+        let &(target, pos) = client.presses().last().unwrap();
+        assert_eq!(target, app);
+        pos
+    };
+    let original = sample(&mut client);
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id, (1280, 320), (0, 0), GREEN);
+    let docked = sample(&mut client);
+    assert!(docked.1 > original.1 + 150., "{docked:?} {original:?}");
+    click(&compositor, 320., 500.);
     assert_eq!(
         next_panel(&events).unwrap().mode,
-        hearthspace_common::soft_keyboard::Mode::Dock
+        hearthspace_common::soft_keyboard::Mode::Split
     );
+    assert_eq!(sample(&mut client), docked);
+    click(&compositor, 1216., 500.);
+    assert!(next_panel(&events).is_none());
+    assert_eq!(sample(&mut client), original);
+    assert_eq!(client.focus(), Some(app));
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }

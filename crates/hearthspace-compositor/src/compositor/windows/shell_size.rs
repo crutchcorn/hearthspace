@@ -83,7 +83,9 @@ impl App {
             && corner.is_none()
             && !matches!(
                 window.kind,
-                ManagedWindowKind::ControlOsd | ManagedWindowKind::DesktopItem
+                ManagedWindowKind::ControlOsd
+                    | ManagedWindowKind::DesktopItem
+                    | ManagedWindowKind::SoftKeyboard
             )
             && self
                 .output_logical_rect_for_name(window.shell_output_name.as_deref())

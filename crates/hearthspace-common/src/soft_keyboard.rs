@@ -11,7 +11,6 @@ pub enum Mode {
     Dock,
     Float,
     Split,
-    Full,
 }
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Page {
@@ -59,7 +58,7 @@ impl Default for Panel {
 }
 impl Panel {
     pub fn rows(&self) -> Vec<Vec<String>> {
-        let mut rows = vec![words("Dock Float Split Full ABC #+= Fn Emoji Media Hide")];
+        let mut rows = vec![words("Dock Float Split ABC #+= Fn Emoji Media Hide")];
         let shift = self.mods & 8 != 0;
         let mut special = match self.mode {
             Mode::Float => words("Move Resize"),

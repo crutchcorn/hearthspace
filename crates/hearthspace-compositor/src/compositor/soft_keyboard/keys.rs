@@ -102,17 +102,9 @@ impl App {
             "Dock" => Some(Mode::Dock),
             "Split" => Some(Mode::Split),
             "Float" => Some(Mode::Float),
-            "Full" => Some(if panel.mode == Mode::Full {
-                k.previous
-            } else {
-                Mode::Full
-            }),
             _ => None,
         };
         if let Some(mode) = mode {
-            if panel.mode != Mode::Full {
-                k.previous = panel.mode;
-            }
             panel.mode = mode;
             k.cancel();
             return;

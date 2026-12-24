@@ -49,6 +49,7 @@ impl App {
         }
         let output_name = self.windows[window_index].shell_output_name.as_deref();
         let output = self.output_logical_rect_for_name(output_name)?;
+        let output = self.above_keyboard(output);
         Some(if let Some(corner) = self.shell_corner(window_index) {
             super::shell_corners::corner_origin(
                 corner,
@@ -100,10 +101,12 @@ impl App {
             self.window_surface_geometry_loc(window_index),
             self.window_geometry_size(window_index),
         );
+        let corners = self.has_shell_corners(output);
+        let output = self.above_keyboard(output);
         if window.kind == ManagedWindowKind::ControlOsd {
             return Some(osd_surface_origin(output, geometry));
         }
-        if self.has_shell_corners(output) {
+        if corners {
             let app_id = super::window_app_id(&window.surface).unwrap_or_default();
             let corner = if self.is_search_panel(window_index) {
                 ShellCorner::Apps
