@@ -38,6 +38,7 @@ pub enum Layer {
     Numbers,
     Symbols,
 }
+pub const CTRL_SHIFT: u8 = 1 | 8;
 pub const MODS: [&str; 4] = ["Ctrl", "Alt", "Super", "Shift"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

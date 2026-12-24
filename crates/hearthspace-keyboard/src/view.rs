@@ -57,6 +57,7 @@ fn caption(panel: &Panel, key: &str) -> String {
         "Bright" => "☀+",
         "Mute" => "Muted",
         "Group" => return panel.category_name(),
+        "Clear" if panel.mods == hearthspace_keyboard_engine::CTRL_SHIFT => "U+",
         "Clear" => {
             return if panel.search.is_empty() {
                 "Search".into()

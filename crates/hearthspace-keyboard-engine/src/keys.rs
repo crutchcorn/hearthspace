@@ -177,6 +177,17 @@ impl Controller {
                         .push_str(if key == "Space" { " " } else { key });
                     panel.offset = 0;
                 }
+                // Explicit opt-in only. Ctrl+Shift+U is a GTK convention and
+                // may invoke an unrelated shortcut in other applications.
+                _ if !key.is_ascii() && mods == CTRL_SHIFT => {
+                    for scalar in key.chars() {
+                        self.stroke(code("u").unwrap(), CTRL_SHIFT);
+                        for digit in format!("{:x}", scalar as u32).chars() {
+                            self.stroke(code(&digit.to_string()).unwrap(), 0);
+                        }
+                        self.stroke(code("Space").unwrap(), 0);
+                    }
+                }
                 _ if !key.is_ascii() => self.commit_string(key),
                 _ => {}
             }
@@ -202,5 +213,45 @@ impl Controller {
         } else if key.chars().count() == 1 {
             self.commit_string(key)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gtk_unicode_is_explicit_one_shot_and_cancelable() {
+        let mut c = Controller::default();
+        c.panel.width = 1280;
+        c.panel.height = 344;
+        fn tap(c: &mut Controller, key: &str) -> Vec<Action> {
+            let cell = c.panel.cells().into_iter().find(|k| k.key == key).unwrap();
+            let point = [(cell.x + cell.w / 2.) as i32, (cell.y + cell.h / 2.) as i32];
+            c.process(Input::Down("touch".into(), 0, point));
+            c.process(Input::Up("touch".into(), 0))
+        }
+        tap(&mut c, "Emoji");
+        for key in ["Ctrl", "Shift"] {
+            tap(&mut c, key);
+        }
+        assert!(matches!(
+            &tap(&mut c, "😀")[..],
+            [
+                Action::Stroke(22, CTRL_SHIFT),
+                Action::Stroke(2, 0),
+                Action::Stroke(33, 0),
+                Action::Stroke(7, 0),
+                Action::Stroke(11, 0),
+                Action::Stroke(11, 0),
+                Action::Stroke(57, 0)
+            ]
+        ));
+        assert!(matches!(&tap(&mut c,"😀")[..],[Action::Text(s)] if s=="😀"));
+        for key in ["Ctrl", "Shift"] {
+            tap(&mut c, key);
+        }
+        c.process(Input::Cancel);
+        assert!(matches!(&tap(&mut c,"😀")[..],[Action::Text(s)] if s=="😀"));
     }
 }
