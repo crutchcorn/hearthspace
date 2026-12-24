@@ -9,7 +9,7 @@ fn dragging_middle_monitor_to_right_closes_hole_and_commits_one_connected_layout
             name: format!("Display {i}"),
             width: 100,
             height: 100,
-            scale: 1,
+            scale: 1.into(),
             x: i * 100,
             y: 0,
         })
@@ -70,7 +70,7 @@ fn keyboard_move_of_middle_display_closes_the_old_hole() {
             name: format!("Display {i}"),
             width: 100,
             height: 100,
-            scale: 1,
+            scale: 1.into(),
             x: i * 100,
             y: 0,
         })

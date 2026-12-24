@@ -7,7 +7,7 @@ fn stacked(top_width: i32, top_height: i32) -> Vec<MonitorConfig> {
             name: "Upper".into(),
             width: top_width,
             height: top_height,
-            scale: 1,
+            scale: 1.into(),
             x: 0,
             y: 0,
         },
@@ -16,7 +16,7 @@ fn stacked(top_width: i32, top_height: i32) -> Vec<MonitorConfig> {
             name: "Lower".into(),
             width: 1920,
             height: 1080,
-            scale: 1,
+            scale: 1.into(),
             x: 350,
             y: top_height,
         },
@@ -32,7 +32,7 @@ fn observed(saved: &[MonitorConfig], width: i32, height: i32) -> Vec<MonitorConf
             name: m.name.clone(),
             width: if i == 0 { width } else { m.width },
             height: if i == 0 { height } else { m.height },
-            scale: m.scale,
+            scale: f64::from(m.scale).ceil() as i32,
             refresh_millihertz: Some(60_000),
         })
         .collect::<Vec<_>>();
@@ -64,7 +64,7 @@ fn scale_change_keeps_a_lower_connected_pair_together() {
     third.id = "DP-1".into();
     third.x += third.width;
     rows.push(third);
-    recalculate_monitor_positions_for_scale(&mut rows, "HDMI-A-2", 2);
+    recalculate_monitor_positions_for_scale(&mut rows, "HDMI-A-2", 2.into());
     assert_eq!((rows[1].x, rows[1].y), (350, 1080));
     assert_eq!((rows[2].x, rows[2].y), (2270, 1080));
     assert!(!monitors_overlap(&rows));

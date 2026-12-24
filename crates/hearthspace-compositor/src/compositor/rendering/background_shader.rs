@@ -2,6 +2,7 @@
 use super::GlesTexture;
 use crate::{compositor::App, geometry::CanvasPoint};
 use hearthspace_ipc::ColorMode;
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::renderer::{
         ContextId, Renderer,
@@ -24,7 +25,7 @@ const DOTS: &str = include_str!("dots.glsl");
 const FRAME_INTERVAL: Duration = Duration::from_millis(33);
 const MAX_SOURCE_BYTES: u64 = 1024 * 1024;
 
-type ViewKey = (i32, i32, i32);
+type ViewKey = (i32, i32, OutputScale);
 struct CachedElement {
     element: PixelShaderElement,
     parameters: Vec<u32>,
@@ -32,7 +33,7 @@ struct CachedElement {
 
 struct ShaderView {
     output: Rectangle<i32, Logical>,
-    density: i32,
+    density: OutputScale,
     camera: CanvasPoint,
     zoom: f64,
     mode: ColorMode,
@@ -128,10 +129,10 @@ impl BackgroundShader {
         }
         self.prepare(renderer, path);
         let program = self.program.as_ref()?.clone();
-        let density = density.max(1);
+        let density = density.max(OutputScale::ONE);
         let area = Rectangle::new(
             output.loc,
-            (output.size.w * density, output.size.h * density).into(),
+            (density.pixels(output.size.w), density.pixels(output.size.h)).into(),
         );
         let size = (
             output.size.w as f32 / zoom as f32,
@@ -158,7 +159,7 @@ impl BackgroundShader {
             origin.0.rem_euclid(28.) as f32,
             origin.1.rem_euclid(28.) as f32,
             zoom as f32,
-            density as f32,
+            f64::from(density) as f32,
             time,
             background[0],
             background[1],
@@ -179,7 +180,7 @@ impl BackgroundShader {
                 ),
             ),
             Uniform::new("u_zoom", zoom as f32),
-            Uniform::new("u_scale", density as f32),
+            Uniform::new("u_scale", f64::from(density) as f32),
             Uniform::new("u_time", time),
             Uniform::new(
                 "u_background_color",
@@ -296,7 +297,7 @@ impl App {
         &mut self,
         renderer: &mut GlesRenderer,
         output: Rectangle<i32, Logical>,
-        density: i32,
+        density: OutputScale,
     ) -> Option<PixelShaderElement> {
         self.background_shader.animation_enabled = !self.layout_reduced_motion();
         self.background_shader.element(

@@ -4,7 +4,7 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 mod session_bus;
 #[path = "support/shell_environment.rs"]
 mod shell_environment;
-use session_bus::{PrivateSessionBus, enable_accessibility};
+use session_bus::PrivateSessionBus;
 
 use tokio_util::sync::CancellationToken;
 use waydriver::{CaptureBackend, CompositorRuntime, InputBackend, PointerAxis, PointerButton};
@@ -60,8 +60,8 @@ async fn waydriver_backends_drive_input_capture_and_teardown() {
 async fn waydriver_session_locates_shell_ui_by_xpath() -> Result<(), Box<dyn std::error::Error>> {
     init_tracing();
     let _guard = WAYDRIVER_TEST_LOCK.lock().await;
-    let _bus = PrivateSessionBus::start()?;
-    enable_accessibility().await?;
+    let mut bus = PrivateSessionBus::start()?;
+    bus.enable_accessibility().await?;
     // The shell starts with the compositor, before SessionConfig can isolate
     // its dummy target command. Keep its catalog and desktop independent of
     // the developer's installed applications and files too.
@@ -119,8 +119,8 @@ async fn run_shell_ui_xpath_check() -> Result<(), Box<dyn std::error::Error>> {
 async fn waydriver_session_locates_real_client_by_xpath() {
     init_tracing();
     let _guard = WAYDRIVER_TEST_LOCK.lock().await;
-    let _bus = PrivateSessionBus::start().unwrap();
-    enable_accessibility().await.unwrap();
+    let mut bus = PrivateSessionBus::start().unwrap();
+    bus.enable_accessibility().await.unwrap();
 
     let mut compositor = HearthspaceCompositor::new(hearthspace_binary()).unwrap();
     compositor.start(Some("800x600"), Some(1.0)).await.unwrap();

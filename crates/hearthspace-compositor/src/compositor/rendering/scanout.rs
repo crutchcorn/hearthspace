@@ -1,5 +1,6 @@
 //! Conservative fullscreen admission. Smithay/KMS decide hardware suitability.
 use super::{App, HearthspaceRenderElement};
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::{
         allocator::{Buffer as _, dmabuf::Dmabuf},
@@ -22,7 +23,7 @@ impl App {
         &mut self,
         renderer: &mut GlesRenderer,
         output: Rectangle<i32, Logical>,
-        scale: i32,
+        scale: OutputScale,
         size: Size<i32, Physical>,
     ) -> Option<(Buffer, Dmabuf, Option<u64>)> {
         if self.session_locked()
@@ -50,12 +51,18 @@ impl App {
         };
         let dmabuf = get_dmabuf(buffer).ok()?;
         let geometry = element.geometry(1.0.into());
-        let expected = Rectangle::new(output.loc.to_physical(scale), size);
+        let expected = Rectangle::new(output.loc.to_physical_precise_round(f64::from(scale)), size);
         // Elements are collected in logical-sized physical coordinates and then
         // rescaled per output by render_frame_at. Opacity is element-local.
         let geometry = Rectangle::new(
-            geometry.loc.to_logical(1).to_physical(scale),
-            geometry.size.to_logical(1).to_physical(scale),
+            geometry
+                .loc
+                .to_logical(1)
+                .to_physical_precise_round(f64::from(scale)),
+            geometry
+                .size
+                .to_logical(1)
+                .to_physical_precise_round(f64::from(scale)),
         );
         if !native_opaque_surface(element, geometry, expected, dmabuf.size()) {
             return None;

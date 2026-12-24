@@ -90,8 +90,11 @@ variables don't choose it accidentally.
 Native development starts its own session bus, so it can run from a TTY while
 another desktop is still logged in. Notifications, portals, and application
 activation use that private bus without taking over the other desktop's
-services. The supervisor stops its bus when the session ends. An explicitly
-supplied `--private-session-bus` remains externally owned.
+services. The supervisor stops its bus when the session ends. A small observer
+watches the supervisor and broker through Linux process file descriptors so a
+supervisor crash also terminates the owned broker, even when an exec transition
+clears the parent-death signal. An explicitly supplied `--private-session-bus`
+remains externally owned.
 
 Installed login sessions continue using the standard user bus, where Hearthspace
 provides `org.freedesktop.Notifications`. Development isolation does not disable

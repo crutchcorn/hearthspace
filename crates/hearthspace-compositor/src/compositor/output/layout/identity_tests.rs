@@ -5,7 +5,7 @@ fn geometry(name: &str, scale: i32) -> OutputGeometry {
     OutputGeometry {
         name: name.into(),
         size: (1920, 1080).into(),
-        scale,
+        scale: scale.into(),
     }
 }
 
@@ -15,7 +15,7 @@ fn preference(id: &str, x: i32, scale: i32) -> MonitorConfig {
         name: id.into(),
         width: 1920,
         height: 1080,
-        scale,
+        scale: scale.into(),
         x,
         y: 0,
     }
@@ -65,7 +65,7 @@ fn newly_connected_monitor_keeps_backend_scale_after_first_connector_save() {
         vec![geometry("DP-1", 2)],
         &OutputLayout::from_monitors(preferences),
     );
-    assert_eq!(plan.secondary_scale("DP-1"), Some(2));
+    assert_eq!(plan.secondary_scale("DP-1"), Some(2.into()));
     assert_eq!(plan.secondary_location("DP-1"), (960, 0).into());
 }
 
@@ -78,7 +78,7 @@ fn resolved_connector_cannot_reuse_a_preference_through_its_display_name() {
         vec![geometry("DP-2", 1)],
         &OutputLayout::from_monitors(vec![saved]),
     );
-    assert_eq!(plan.primary_scale, 2);
-    assert_eq!(plan.secondary_scale("DP-2"), Some(1));
+    assert_eq!(plan.primary_scale, 2.into());
+    assert_eq!(plan.secondary_scale("DP-2"), Some(1.into()));
     assert_eq!(plan.secondary_location("DP-2"), (960, 0).into());
 }

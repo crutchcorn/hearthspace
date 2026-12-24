@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::{
         allocator::Fourcc,
@@ -44,7 +45,7 @@ pub(super) struct SurfaceTree {
 }
 
 impl SurfaceTree {
-    pub(super) fn collect(surface: &WlSurface, scale: i32) -> SnapshotResult<Self> {
+    pub(super) fn collect(surface: &WlSurface, scale: OutputScale) -> SnapshotResult<Self> {
         let mut entries = Vec::new();
         let mut unknown_buffer = false;
         with_surface_tree_downward(
@@ -104,18 +105,8 @@ impl SurfaceTree {
         for entry in &entries {
             let key = &entry.key;
             let origin = pixels::position(key.location, (0., 0.).into(), (0, 0).into())?;
-            let width = key
-                .view
-                .dst
-                .w
-                .checked_mul(scale)
-                .ok_or("cursor tree width overflow")?;
-            let height = key
-                .view
-                .dst
-                .h
-                .checked_mul(scale)
-                .ok_or("cursor tree height overflow")?;
+            let width = scale.pixels(key.view.dst.w);
+            let height = scale.pixels(key.view.dst.h);
             if width <= 0 || height <= 0 {
                 return Err("cursor tree has invalid surface size".into());
             }
@@ -162,7 +153,7 @@ impl SurfaceTree {
     pub(super) fn image(
         &self,
         renderer: &mut GlesRenderer,
-        scale: i32,
+        scale: OutputScale,
     ) -> SnapshotResult<MemoryBuffer> {
         if let [entry] = self.entries.as_slice() {
             let key = &entry.key;
@@ -170,7 +161,7 @@ impl SurfaceTree {
             // transformation, density conversion and alpha in the fallback.
             if key.transform == Transform::Normal
                 && key.alpha == 1.
-                && key.scale == scale
+                && OutputScale::from(key.scale) == scale
                 && key.view.src == Rectangle::<f64, Logical>::from_size(key.view.dst.to_f64())
                 && let Some(image) = pixels::shm(&entry.buffer, self.bounds.size)?
             {

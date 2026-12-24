@@ -76,7 +76,15 @@ pub fn shutdown(runtime: &Path, host_runtime: &Path) -> io::Result<()> {
         dependents.extend(bound.into_iter().map(str::to_owned));
         let mut stop = command(host_runtime, "systemctl");
         stop.args(["--user", "--no-ask-password", "stop", &unit]);
-        checked_output(&mut stop, deadline, &cancelled)?;
+        if let Err(error) = checked_output(&mut stop, deadline, &cancelled) {
+            // The closing marker can retire the guard between show and stop.
+            // Only confirmed collection excuses a failed stop. Keep waiting
+            // for every scope captured above, including unrecorded BoundBy units.
+            let current = properties(host_runtime, &unit, deadline, &cancelled)?;
+            if current.get("LoadState").map(String::as_str) != Some("not-found") {
+                return Err(error);
+            }
+        }
     }
     dependents.insert(unit);
     loop {

@@ -4,7 +4,9 @@
 import json
 import os
 import re
+import select
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -294,7 +296,67 @@ def cleanup_runtime(runtime, identity):
     shutil.rmtree(runtime)
 
 
+def retire_display_portal(runtime):
+    # A live Requisite counts for StopWhenUnneeded even after the last
+    # Requires disappears. Never stop the shared target or a replacement
+    # portal by name. Pin the frontend and verify its systemd invocation.
+    output = command(
+        [
+            "systemctl",
+            "--user",
+            "show",
+            "xdg-desktop-portal.service",
+            "--property=LoadState",
+            "--property=MainPID",
+            "--property=InvocationID",
+            "--property=Requisite",
+        ],
+        missing_ok=True,
+    )
+    unit = dict(line.split("=", 1) for line in output.splitlines() if "=" in line)
+    if "graphical-session.target" not in unit.get("Requisite", "").split():
+        return
+    pid = int(unit.get("MainPID", 0))
+    if pid <= 0 or not unit.get("InvocationID"):
+        return
+    try:
+        fd = os.pidfd_open(pid)
+        try:
+            env = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
+            if (
+                b"XDG_CURRENT_DESKTOP=Hearthspace" in env
+                and b"HEARTHSPACE_SESSION_DIR=" + os.fsencode(runtime) in env
+                and b"INVOCATION_ID=" + unit["InvocationID"].encode() in env
+            ):
+                signal.pidfd_send_signal(fd, signal.SIGTERM)
+        finally:
+            os.close(fd)
+    except (FileNotFoundError, ProcessLookupError):
+        pass
+
+
+def watch_supervisor(pid, start, runtime):
+    # Pin the process before checking its generation so PID reuse cannot
+    # extend the graphical session. This service never owns scope cleanup.
+    try:
+        fd = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return
+    try:
+        owner = process_identity(pid)
+        if owner is None or owner[0] != start or owner[2] != os.getuid():
+            return
+        poll = select.poll()
+        poll.register(fd, select.POLLIN)
+        poll.poll()
+        retire_display_portal(runtime)
+    finally:
+        os.close(fd)
+
+
 def run(argv):
+    if len(argv) == 4 and argv[0] == "--watch-supervisor":
+        return watch_supervisor(int(argv[1]), argv[2], argv[3])
     if len(argv) != 3 or not argv[0].isdecimal() or not argv[1].isdecimal():
         raise RuntimeError("expected supervisor PID, start ticks, and private runtime")
     pid, start, runtime = int(argv[0]), argv[1], Path(argv[2])

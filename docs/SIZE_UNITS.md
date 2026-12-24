@@ -17,7 +17,7 @@ dimensions. Physical panel dimensions in millimeters are separate metadata.
 
 Output placement, pointer bounds, screen-space shell placement, and output render
 views use logical coordinates. An output's logical extent is its physical mode
-size divided by its integer output scale, rounded up:
+size divided by its output scale, rounded up:
 
 ```text
 logical_extent = ceil(physical_extent / output_scale)
@@ -28,7 +28,9 @@ immediately to its right starts at `x = 640` when the first monitor starts at ze
 The Settings arrangement preview uses those same logical extents.
 
 `MonitorConfig.x` and `y` are logical placement coordinates; `scale` is the
-advertised integer output scale. `OutputRecord::logical_size` and
+output scale. Fractional-scale clients receive the exact density.
+Clients using only `wl_output.scale` receive the next whole number up.
+`OutputRecord::logical_size` and
 `client_logical_size` agree, and the monitor layout helpers divide mode dimensions
 by scale. Do not treat these as physical-sized desktop rectangles.
 

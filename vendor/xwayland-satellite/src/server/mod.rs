@@ -116,6 +116,7 @@ struct WindowAttributes {
     size_hints: Option<WmNormalHints>,
     frame_extents: Option<frame_extents::Extents>,
     initial_fullscreen: bool,
+    initial_maximized: bool,
     title: Option<WmName>,
     class: Option<String>,
     group: Option<x::Window>,
@@ -944,13 +945,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
         self.overlay_manager.is_some()
     }
 
-    pub fn set_initial_fullscreen(&mut self, window: x::Window, fullscreen: bool) {
+    pub fn set_initial_state(&mut self, window: x::Window, fullscreen: bool, maximized: bool) {
         if let Some(id) = self.windows.get(&window).copied() {
-            self.world
-                .get::<&mut WindowData>(id)
-                .unwrap()
-                .attrs
-                .initial_fullscreen = fullscreen;
+            let mut data = self.world.get::<&mut WindowData>(id).unwrap();
+            data.attrs.initial_fullscreen = fullscreen;
+            data.attrs.initial_maximized = maximized;
         }
     }
 
@@ -1578,6 +1577,11 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
 
         if fullscreen {
             toplevel.set_fullscreen(None);
+        } else if window.attrs.initial_maximized
+            && !splash
+            && !matches!(window.attrs.role, WindowRole::Overlay(..))
+        {
+            toplevel.set_maximized();
         }
 
         let wl_decoration = self.decoration_manager.as_ref().map(|decoration_manager| {

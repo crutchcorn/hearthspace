@@ -63,7 +63,7 @@ fn successful(request: LayoutRequest) -> LayoutResponse {
 #[test]
 fn late_save_cannot_replace_a_newer_drag_preview_or_selection() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let first = receiver.try_recv().unwrap();
     let mut preview = state.settings.monitors.clone();
     preview[1].y = 400;
@@ -85,9 +85,9 @@ fn late_save_cannot_replace_a_newer_drag_preview_or_selection() {
 #[test]
 fn consecutive_edits_ignore_older_results_and_preserve_other_preferences() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let first = receiver.try_recv().unwrap();
-    save_monitor_scale(&mut state, "primary", 3);
+    save_monitor_scale(&mut state, "primary", 3.into());
     let second = receiver.try_recv().unwrap();
     state.settings.background_image_path = Some("newer #image.png".into());
     state.settings.appearance.color_mode = hearthspace_ipc::ColorMode::Dark;
@@ -95,11 +95,11 @@ fn consecutive_edits_ignore_older_results_and_preserve_other_preferences() {
     state.selected_monitor_id = Some("secondary".into());
 
     receive_display_layout(&mut state, successful(first));
-    assert_eq!(state.settings.monitors[0].scale, 3);
+    assert_eq!(state.settings.monitors[0].scale, 3.into());
     assert!(state.display_layout.is_pending());
     let latest = successful(second);
     receive_display_layout(&mut state, latest);
-    assert_eq!(state.settings.monitors[0].scale, 3);
+    assert_eq!(state.settings.monitors[0].scale, 3.into());
     assert_eq!(
         state.settings.background_image_path.as_deref(),
         Some("newer #image.png")
@@ -117,7 +117,7 @@ fn consecutive_edits_ignore_older_results_and_preserve_other_preferences() {
 #[test]
 fn failed_save_keeps_the_preview_and_does_not_overwrite_another_pages_status() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     state.status = "Saved appearance".into();
     receive_display_layout(
@@ -127,7 +127,7 @@ fn failed_save_keeps_the_preview_and_does_not_overwrite_another_pages_status() {
             saved: Err("not connected".into()),
         },
     );
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert!(state.display_layout.is_pending());
     assert_eq!(state.status, "Saved appearance");
 }
@@ -154,7 +154,7 @@ fn save_completion_after_mode_change_and_selected_removal_updates_preferences_no
             primary: Some("eDP-1".into()),
         },
     );
-    save_monitor_scale(&mut state, "eDP-1", 2);
+    save_monitor_scale(&mut state, "eDP-1", 2.into());
     let request = receiver.try_recv().unwrap();
     state.selected_monitor_id = Some("DP-1".into());
     apply_snapshot(
@@ -170,7 +170,7 @@ fn save_completion_after_mode_change_and_selected_removal_updates_preferences_no
     assert!(!state.display_layout.is_pending());
     assert_eq!(state.settings.monitors.len(), 1);
     assert_eq!(state.settings.monitors[0].width, 2560);
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert!(state.saved_monitors.iter().any(|row| row.id == "DP-1"));
     apply_snapshot(
         &mut state,
@@ -181,7 +181,7 @@ fn save_completion_after_mode_change_and_selected_removal_updates_preferences_no
     );
     assert_eq!(state.settings.monitors.len(), 2);
     assert_eq!(state.settings.monitors[0].id, "eDP-1");
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
 }
 
 #[test]
@@ -209,11 +209,11 @@ fn serial_worker_commits_complete_layouts_without_a_compositor_connection() {
             ));
     });
 
-    save_monitor_scale(&mut state, "primary", 2);
-    save_monitor_scale(&mut state, "primary", 3);
+    save_monitor_scale(&mut state, "primary", 2.into());
+    save_monitor_scale(&mut state, "primary", 3.into());
     let mut first = accept(&settings_listener);
     let first_layout = read_layout(&first);
-    assert_eq!(first_layout[0].scale, 2);
+    assert_eq!(first_layout[0].scale, 2.into());
     assert_eq!(first_layout[1].x, 960);
     assert_eq!(
         settings_listener.accept().unwrap_err().kind(),
@@ -227,11 +227,11 @@ fn serial_worker_commits_complete_layouts_without_a_compositor_connection() {
         io::ErrorKind::WouldBlock
     );
     receive_display_layout(&mut state, first_result);
-    assert_eq!(state.settings.monitors[0].scale, 3);
+    assert_eq!(state.settings.monitors[0].scale, 3.into());
 
     let mut second = accept(&settings_listener);
     let second_layout = read_layout(&second);
-    assert_eq!(second_layout[0].scale, 3);
+    assert_eq!(second_layout[0].scale, 3.into());
     assert_eq!(second_layout[1].x, 640);
     respond(&mut second, &second_layout);
     let second_result = received.recv_timeout(Duration::from_secs(3)).unwrap();
@@ -253,7 +253,7 @@ fn rejected_save_does_not_request_a_reload_or_emit_rollback_writes() {
     let command_listener = UnixListener::bind(&command_path).unwrap();
     command_listener.set_nonblocking(true).unwrap();
     let (_state_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     let work = thread::spawn(move || {
         execute(
@@ -264,7 +264,7 @@ fn rejected_save_does_not_request_a_reload_or_emit_rollback_writes() {
         )
     });
     let mut stream = accept(&settings_listener);
-    assert_eq!(read_layout(&stream)[0].scale, 2);
+    assert_eq!(read_layout(&stream)[0].scale, 2.into());
     stream
         .write_all(b"err cannot persist preferences\n")
         .unwrap();
@@ -280,7 +280,7 @@ fn rejected_save_does_not_request_a_reload_or_emit_rollback_writes() {
     );
     receive_display_layout(&mut state, response);
     assert!(state.status.contains("cannot persist preferences"));
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
 }
 
 fn accept(listener: &UnixListener) -> UnixStream {
@@ -328,7 +328,7 @@ fn respond(stream: &mut UnixStream, monitors: &[MonitorConfig]) {
     stream
         .write_all(
             hearthspace_ipc::settings_snapshot::snapshot_response(Some(
-                SettingsSnapshot::new(monitors[0].scale as u64, saved).unwrap(),
+                SettingsSnapshot::new(f64::from(monitors[0].scale) as u64, saved).unwrap(),
             ))
             .unwrap()
             .as_bytes(),
@@ -339,18 +339,18 @@ fn respond(stream: &mut UnixStream, monitors: &[MonitorConfig]) {
 #[test]
 fn completion_cannot_replace_a_later_external_display_commit() {
     let (_directory, mut state, mut receiver) = state();
-    save_monitor_scale(&mut state, "primary", 2);
+    save_monitor_scale(&mut state, "primary", 2.into());
     let request = receiver.try_recv().unwrap();
     let mut external = Settings::default();
-    external.monitors[0].scale = 3;
+    external.monitors[0].scale = 3.into();
     external.monitors[1].x = 640;
     let saved = external.monitors.clone();
     let snapshot = SettingsSnapshot::new(20, external).unwrap();
     crate::settings_refresh::apply_refresh(&mut state, (0, snapshot.clone()));
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert_eq!(state.saved_monitors, saved);
     receive_display_layout(&mut state, successful(request));
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert!(state.display_layout.is_pending());
     crate::settings_refresh::apply_refresh(&mut state, (1, snapshot));
     assert_eq!(state.settings.monitors, saved);

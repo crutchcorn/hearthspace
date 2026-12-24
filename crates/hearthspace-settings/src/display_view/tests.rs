@@ -209,7 +209,13 @@ fn scale_popup_keeps_page_geometry_and_queues_the_keyboard_choice() {
         }
     }
     options.sort();
-    assert_eq!(options, ["100%", "200%", "300%", "400%"]);
+    assert_eq!(
+        options,
+        (100..=400)
+            .step_by(25)
+            .map(|n| format!("{n}%"))
+            .collect::<Vec<_>>()
+    );
     assert_eq!(
         ui.harness.get_widget_with_id(refresh).ctx().bounding_box(),
         before,
@@ -218,16 +224,21 @@ fn scale_popup_keeps_page_geometry_and_queues_the_keyboard_choice() {
     ui.harness
         .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ArrowDown)));
     ui.harness
+        .process_text_event(TextEvent::key_down(Key::Named(NamedKey::ArrowDown)));
+    ui.harness
         .process_text_event(TextEvent::key_up(Key::Named(NamedKey::Enter)));
     ui.dispatch(&view);
-    assert_eq!(ui.state.settings.monitors[0].scale, 2);
+    assert_eq!(
+        ui.state.settings.monitors[0].scale,
+        hearthspace_ipc::OutputScale::quarters(6)
+    );
     assert_eq!(
         ui.harness
             .access_node_by_id(select)
             .unwrap()
             .value()
             .as_deref(),
-        Some("200%")
+        Some("150%")
     );
     assert_eq!(
         ui.harness
@@ -239,8 +250,14 @@ fn scale_popup_keeps_page_geometry_and_queues_the_keyboard_choice() {
     );
     assert_eq!(ui.harness.focused_widget_id(), Some(select));
     let request = receiver.try_recv().unwrap();
-    assert_eq!(request.monitors[0].scale, 2);
-    assert_eq!(request.monitors[1].x, request.monitors[0].width / 2);
+    assert_eq!(
+        request.monitors[0].scale,
+        hearthspace_ipc::OutputScale::quarters(6)
+    );
+    assert_eq!(
+        request.monitors[1].x,
+        (request.monitors[0].width * 2 + 2) / 3
+    );
     assert!(
         receiver.try_recv().is_err(),
         "one complete transaction per scale edit"

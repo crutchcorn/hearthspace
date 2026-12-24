@@ -93,7 +93,14 @@ fn settings_glass_only_tracks_damage_below_its_owner_and_inside_its_halo() {
         ]
     };
     let mut first = scene(&above, &owner, &stripe, &distant);
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut first);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut first,
+    );
     assert_eq!(first.len(), 6, "the GPU backdrop must be inserted");
     let initial_commit = first[2].current_commit();
     let before = capture(&mut renderer, output.size.to_physical(1), &first[2..3]);
@@ -104,19 +111,40 @@ fn settings_glass_only_tracks_damage_below_its_owner_and_inside_its_halo() {
     );
 
     let mut steady = scene(&above, &owner, &stripe, &distant);
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut steady);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut steady,
+    );
     assert_eq!(steady[2].current_commit(), initial_commit);
     // Changing the owner and a higher window must not feed back into the blur.
     above.set_color([0.0, 1.0, 0.0, 1.0]);
     owner.set_color([0.0, 0.25, 0.0, 0.25]);
     distant.set_color([0.0, 0.0, 1.0, 1.0]);
     let mut unrelated = scene(&above, &owner, &stripe, &distant);
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut unrelated);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut unrelated,
+    );
     assert_eq!(unrelated[2].current_commit(), initial_commit);
 
     stripe.set_color([0.1, 0.1, 0.1, 1.0]);
     let mut changed = scene(&above, &owner, &stripe, &distant);
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut changed);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut changed,
+    );
     assert_ne!(changed[2].current_commit(), initial_commit);
     let after = capture(&mut renderer, output.size.to_physical(1), &changed[2..3]);
     assert!(
@@ -159,7 +187,7 @@ fn settings_glass_clips_to_outputs_without_dark_edges_or_scaled_mask_drift(
     cache.render(
         &mut renderer,
         output,
-        scale,
+        scale.into(),
         1.35,
         &[request],
         &mut elements,
@@ -218,7 +246,14 @@ fn overlapping_window_backdrops_are_resolved_back_to_front() {
         source(&lower, (0, 0), 1),
         source(&bottom, (0, 0), 1),
     ];
-    cache.render(&mut renderer, output, 1, 1.35, &requests, &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &requests,
+        &mut elements,
+    );
     assert_eq!(elements.len(), 5);
     let actual = capture(&mut renderer, output.size.to_physical(1), &elements);
     let center = pixel(&actual, 240, 120, 90);
@@ -248,13 +283,27 @@ fn an_opaque_higher_window_skips_blur_and_each_output_keeps_its_own_cache() {
     let background = SolidColorBuffer::new((240, 180), [0.2, 0.2, 0.2, 1.0]);
     let mut above = SolidColorBuffer::new((240, 180), [0.0, 0.0, 0.0, 1.0]);
     let mut elements = vec![source(&above, (0, 0), 1), source(&background, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut elements,
+    );
     assert_eq!(elements.len(), 2);
     assert!(cache.renderers[&renderer.context_id()].windows.is_empty());
 
     above.set_color([0.0, 0.0, 0.0, 0.0]);
     let mut elements = vec![source(&above, (0, 0), 1), source(&background, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut elements);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut elements,
+    );
     let other_output = Rectangle::new((-240, 0).into(), output.size);
     let mut other_request = request;
     other_request.window.loc.x -= 240;
@@ -262,7 +311,7 @@ fn an_opaque_higher_window_skips_blur_and_each_output_keeps_its_own_cache() {
     cache.render(
         &mut renderer,
         other_output,
-        2,
+        2.into(),
         1.35,
         &[other_request],
         &mut other_elements,
@@ -293,10 +342,24 @@ fn photographic_material_reduces_saturation_without_waiting_for_source_damage() 
     };
     let background = SolidColorBuffer::new((120, 100), [0.3, 0.5, 0.3, 1.0]);
     let mut normal = vec![source(&background, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.35, &[request], &mut normal);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.35,
+        &[request],
+        &mut normal,
+    );
     let normal_pixels = capture(&mut renderer, output.size.to_physical(1), &normal[..1]);
     let mut photo = vec![source(&background, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.15, &[request], &mut photo);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.15,
+        &[request],
+        &mut photo,
+    );
     assert_ne!(normal[0].current_commit(), photo[0].current_commit());
     let photo_pixels = capture(&mut renderer, output.size.to_physical(1), &photo[..1]);
     let normal_rgb = pixel(&normal_pixels, 120, 60, 50);
@@ -309,7 +372,14 @@ fn photographic_material_reduces_saturation_without_waiting_for_source_damage() 
     );
 
     let mut steady = vec![source(&background, (0, 0), 1)];
-    cache.render(&mut renderer, output, 1, 1.15, &[request], &mut steady);
+    cache.render(
+        &mut renderer,
+        output,
+        1.into(),
+        1.15,
+        &[request],
+        &mut steady,
+    );
     assert_eq!(photo[0].current_commit(), steady[0].current_commit());
 }
 
@@ -336,7 +406,7 @@ fn server_titlebar_blurs_only_the_header_without_rounding_its_bottom(#[case] sca
     cache.render(
         &mut renderer,
         output,
-        scale,
+        scale.into(),
         1.35,
         &[request],
         &mut elements,
@@ -363,7 +433,14 @@ fn server_titlebar_blurs_only_the_header_without_rounding_its_bottom(#[case] sca
     assert_eq!(entry.size, (220 * scale, 44 * scale).into());
     let commit = elements[0].current_commit();
     let mut steady = vec![source(&background, (0, 0), scale)];
-    cache.render(&mut renderer, output, scale, 1.35, &[request], &mut steady);
+    cache.render(
+        &mut renderer,
+        output,
+        scale.into(),
+        1.35,
+        &[request],
+        &mut steady,
+    );
     assert_eq!(steady[0].current_commit(), commit);
 
     let mut resized_request = request;
@@ -372,7 +449,7 @@ fn server_titlebar_blurs_only_the_header_without_rounding_its_bottom(#[case] sca
     cache.render(
         &mut renderer,
         output,
-        scale,
+        scale.into(),
         1.35,
         &[resized_request],
         &mut resized,
@@ -393,7 +470,7 @@ fn server_titlebar_blurs_only_the_header_without_rounding_its_bottom(#[case] sca
     cache.render(
         &mut renderer,
         output,
-        scale,
+        scale.into(),
         1.35,
         &[resized_request],
         &mut changed,

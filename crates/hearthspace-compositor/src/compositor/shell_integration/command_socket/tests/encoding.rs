@@ -6,7 +6,7 @@ fn output() -> OutputMetadata {
         name: "DP-1".into(),
         width: 2,
         height: 2,
-        scale: 1,
+        scale: 1.into(),
         logical_x: 0,
         logical_y: 0,
         logical_width: 2,

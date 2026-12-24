@@ -304,6 +304,6 @@ pub(super) fn view(location: (i32, i32), scale: i32) -> OutputRenderView {
         name: "cursor-test".into(),
         location: location.into(),
         size: (800, 600).into(),
-        scale,
+        scale: scale.into(),
     }
 }

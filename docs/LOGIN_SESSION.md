@@ -60,7 +60,29 @@ compositor control request and active, initialized outputs. A listening Wayland
 socket alone is insufficient: native device and display setup may still be in
 progress. Startup then waits for the shell to map and for fresh native
 presentation on every connected output, within the same configured startup
-deadline. Failed startup cleans up its children and returns control to GDM.
+deadline.
+
+After publishing the display environment, a shared-bus login starts a transient
+user service that requires and waits for `graphical-session.target`. This lets
+the portal start on systems that require an active graphical session. The
+service watches the supervisor through a Linux process file descriptor. On
+logout or a supervisor crash it releases its dependency immediately, even if
+the cleanup guard is still waiting for detached processes to exit.
+On systems where the display portal declares the target as a requisite,
+the watcher also asks that login’s portal frontend to exit. It checks the
+desktop, private runtime and systemd invocation before signalling the exact
+process through a file descriptor. Other desktops retain their own dependencies
+on the target. Private harness
+sessions leave the host target alone.
+
+The same login service requests and waits for the optional systemd user alias
+`dbus-org.freedesktop.secrets.service`. This gives providers such as oo7 a
+chance to receive the login key from PAM before applications start. A missing
+or failed provider does not prevent login. Unlocking depends on the host's PAM
+configuration and login method. Hearthspace never handles the keyring password
+or stops a shared keyring on logout.
+
+Failed startup cleans up its children and returns control to GDM.
 
 Managed desktop processes start in separate POSIX sessions without the login's
 controlling terminal. This prevents an application's interactive shell helper

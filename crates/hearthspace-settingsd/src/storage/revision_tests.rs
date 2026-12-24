@@ -51,7 +51,7 @@ fn rejected_and_failed_save_never_publish_a_revision() {
     let bytes = fs::read(&path).unwrap();
     assert!(
         update(&path, |settings| {
-            settings.monitors[0].scale = 0;
+            settings.monitors[0].scale = 0.into();
             Ok(())
         })
         .is_err()

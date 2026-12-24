@@ -2417,7 +2417,7 @@ fn initial_fullscreen_requires_explicit_state() {
         };
         f.new_window(window, false, data);
         f.satellite
-            .set_initial_fullscreen(window, initial_fullscreen);
+            .set_initial_state(window, initial_fullscreen, false);
         f.map_window(&comp, window, &surface.obj, &buffer);
         f.run();
         let id = f.check_new_surface();

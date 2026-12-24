@@ -57,7 +57,7 @@ fn sync_outputs(app: &mut App, names: &[&str]) {
                 serial_number: (*name).into(),
             },
             size: (800, 600).into(),
-            scale: 1,
+            scale: 1.into(),
             refresh: 60_000,
         })
         .collect();

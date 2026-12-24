@@ -1,5 +1,6 @@
 //! Compose every scene on the canonical GLES context, transferring only the
 //! completed image. Target-local GBM buffers remain owned by their KMS device.
+use hearthspace_ipc::OutputScale;
 pub(super) mod cache;
 mod formats;
 use super::{
@@ -32,7 +33,7 @@ pub(super) struct SceneBuffer {
     target_context: ContextId<GlesTexture>,
     nodes: (DrmNode, DrmNode),
     size: Size<i32, Physical>,
-    scale: i32,
+    scale: OutputScale,
     copy_format: Fourcc,
     valid: bool,
 }

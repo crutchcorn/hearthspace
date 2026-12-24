@@ -62,12 +62,12 @@ fn view(state: &SettingsApp) -> impl WidgetView<SettingsApp, Widget: Sized> + us
 #[test]
 fn reordered_observations_keep_selected_primary_roles_connector_identity_and_selection() {
     let (_directory, mut state) = state();
-    state.saved_monitors[0].scale = 2;
+    state.saved_monitors[0].scale = 2.into();
     state.saved_monitors[1].x = 960;
     let saved = state.saved_monitors.clone();
     apply_snapshot(&mut state, snapshot(vec![output("DP-1"), output("eDP-1")]));
     assert_eq!(state.settings.monitors[0].id, "eDP-1");
-    assert_eq!(state.settings.monitors[0].scale, 2);
+    assert_eq!(state.settings.monitors[0].scale, 2.into());
     assert_eq!(state.settings.monitors[1].id, "DP-1");
     assert_eq!(state.settings.monitors[1].x, 960);
     state.selected_monitor_id = Some("DP-1".into());
@@ -116,10 +116,10 @@ fn pending_drag_survives_mode_changes_removal_and_replug_without_mutating_prefer
     apply_snapshot(&mut state, snapshot(vec![output("eDP-1"), output("DP-1")]));
     let saved = state.saved_monitors.clone();
     let mut preview = state.settings.monitors.clone();
-    preview[0].scale = 2;
+    preview[0].scale = 2.into();
     preview[1].x = 960;
     preview[1].y = 120;
-    preview[1].scale = 2;
+    preview[1].scale = 2.into();
     apply_monitor_editor_action(
         &mut state,
         MonitorEditorAction::Drag {
@@ -142,7 +142,7 @@ fn pending_drag_survives_mode_changes_removal_and_replug_without_mutating_prefer
         .unwrap();
     assert_eq!(
         (draft.width, draft.x, draft.y, draft.scale),
-        (2880, 960, 120, 2)
+        (2880, 960, 120, 2.into())
     );
     assert_eq!(state.selected_monitor_id.as_deref(), Some("DP-1"));
     apply_snapshot(&mut state, snapshot(vec![output("eDP-1")]));
@@ -156,7 +156,7 @@ fn pending_drag_survives_mode_changes_removal_and_replug_without_mutating_prefer
         .unwrap();
     assert_eq!(
         (draft.width, draft.x, draft.y, draft.scale),
-        (2880, 960, 120, 2)
+        (2880, 960, 120, 2.into())
     );
     assert!(state.display_layout.is_pending());
     assert_eq!(state.saved_monitors, saved);
@@ -181,7 +181,7 @@ fn removing_all_outputs_keeps_disconnected_preferences_and_clears_visible_rows()
 #[test]
 fn unavailable_primary_metadata_does_not_assign_roles_using_registry_order() {
     let (_directory, mut state) = state();
-    state.saved_monitors[0].scale = 3;
+    state.saved_monitors[0].scale = 3.into();
     apply_snapshot(
         &mut state,
         Snapshot {
@@ -189,9 +189,15 @@ fn unavailable_primary_metadata_does_not_assign_roles_using_registry_order() {
             primary: None,
         },
     );
-    assert!(state.settings.monitors.iter().all(|row| row.scale == 1));
+    assert!(
+        state
+            .settings
+            .monitors
+            .iter()
+            .all(|row| row.scale == 1.into())
+    );
     assert_eq!(state.settings.monitors[0].id, "DP-1");
-    assert_eq!(state.saved_monitors[0].scale, 3);
+    assert_eq!(state.saved_monitors[0].scale, 3.into());
 }
 
 fn assert_refresh<V: WidgetView<SettingsApp, Widget: Sized>>(ui: &Ui<V>, expected: &str) {

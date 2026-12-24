@@ -93,6 +93,10 @@ remain authoritative; no host resources or environment are rewritten.
 
 ## Client resize hints
 
+An ordinary X11 window can start maximized by setting both horizontal and
+vertical maximization atoms in `_NET_WM_STATE` before mapping. A single axis
+does not request full maximization. Explicit fullscreen takes precedence.
+
 Satellite applies X11 base sizes and cell increments to ordinary buffer resizes.
 Hearthspace retains canvas anchoring and XDG min/max constraints. Maximization
 and fullscreen use their assigned bounds without cell rounding; malformed hints

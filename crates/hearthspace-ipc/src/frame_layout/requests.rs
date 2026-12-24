@@ -1,4 +1,6 @@
-use hearthspace_common::frame_layout::{ClockDateFormat, LayoutTarget, ObjectPlacement};
+use hearthspace_common::frame_layout::{
+    ClockDateFormat, ClockTimeFormat, LayoutTarget, ObjectPlacement,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -37,6 +39,10 @@ pub enum Action {
     ToggleExpanded {
         target: LayoutTarget,
     },
+    ClockTimeFormat {
+        target: LayoutTarget,
+        value: ClockTimeFormat,
+    },
     ClockDateFormat {
         target: LayoutTarget,
         value: ClockDateFormat,
@@ -52,6 +58,7 @@ impl Action {
             | Self::Remove { target }
             | Self::Ungroup { target }
             | Self::ToggleExpanded { target }
+            | Self::ClockTimeFormat { target, .. }
             | Self::ClockDateFormat { target, .. } => Some(target),
             Self::Done | Self::Cancel | Self::Confirm | Self::AllowHideTools { .. } => None,
         }

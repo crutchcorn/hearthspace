@@ -5,7 +5,7 @@ fn retained_starter_preferences_do_not_override_new_outputs_after_a_connector_sa
     let mut saved = Settings::default().monitors;
     let mut connector = saved[0].clone();
     connector.id = "eDP-1".into();
-    connector.scale = 2;
+    connector.scale = 2.into();
     saved.push(connector);
     let outputs = ["eDP-1", "DP-1"].map(|id| LiveOutput {
         id: id.into(),
@@ -16,7 +16,7 @@ fn retained_starter_preferences_do_not_override_new_outputs_after_a_connector_sa
         refresh_millihertz: None,
     });
     let rows = monitors_for_live_outputs(&saved, &outputs, Some("eDP-1"));
-    assert_eq!(rows[1].scale, 2);
+    assert_eq!(rows[1].scale, 2.into());
     assert_eq!(rows[1].x, 960);
     assert_eq!(saved.len(), 3);
 }
@@ -88,7 +88,7 @@ fn live_outputs_repair_overlapping_saved_active_monitors() {
             name: "Primary".to_string(),
             width: 1920,
             height: 1080,
-            scale: 1,
+            scale: 1.into(),
             x: -1280,
             y: -736,
         },
@@ -97,7 +97,7 @@ fn live_outputs_repair_overlapping_saved_active_monitors() {
             name: "Secondary".to_string(),
             width: 1920,
             height: 1080,
-            scale: 1,
+            scale: 1.into(),
             x: -1920,
             y: -540,
         },
@@ -143,7 +143,7 @@ fn live_outputs_preserve_saved_connector_positions() {
         name: "HDMI-A-1".to_string(),
         width: 1920,
         height: 1080,
-        scale: 2,
+        scale: 2.into(),
         x: -1920,
         y: 200,
     }];
@@ -166,7 +166,7 @@ fn live_outputs_preserve_saved_connector_positions() {
     assert_eq!(monitors[0].name, "External Monitor");
     assert_eq!((monitors[0].x, monitors[0].y), (-1920, 200));
     assert_eq!((monitors[0].width, monitors[0].height), (2560, 1440));
-    assert_eq!(monitors[0].scale, 2);
+    assert_eq!(monitors[0].scale, 2.into());
 }
 
 #[test]
@@ -184,7 +184,7 @@ fn live_outputs_use_reported_scale_for_new_monitors() {
         Some("eDP-1"),
     );
 
-    assert_eq!(monitors[0].scale, 2);
+    assert_eq!(monitors[0].scale, 2.into());
     assert_eq!(monitor_logical_width(&monitors[0]), 1280);
 }
 
@@ -192,7 +192,7 @@ fn live_outputs_use_reported_scale_for_new_monitors() {
 fn scaling_monitor_moves_neighbors_to_scaled_logical_edge() {
     let mut monitors = Settings::default().monitors;
 
-    recalculate_monitor_positions_for_scale(&mut monitors, "primary", 2);
+    recalculate_monitor_positions_for_scale(&mut monitors, "primary", 2.into());
 
     let primary = monitors
         .iter()
@@ -202,7 +202,7 @@ fn scaling_monitor_moves_neighbors_to_scaled_logical_edge() {
         .iter()
         .find(|monitor| monitor.id == "secondary")
         .unwrap();
-    assert_eq!(primary.scale, 2);
+    assert_eq!(primary.scale, 2.into());
     assert_eq!(monitor_logical_width(primary), 960);
     assert_eq!((secondary.x, secondary.y), (960, 0));
     assert!(!monitors_overlap(&monitors));
@@ -213,7 +213,7 @@ fn scaling_monitor_moves_outputs_below_to_scaled_logical_edge() {
     let mut monitors = Settings::default().monitors;
     offset_monitor(&mut monitors, "secondary", 0, 1080);
 
-    recalculate_monitor_positions_for_scale(&mut monitors, "primary", 2);
+    recalculate_monitor_positions_for_scale(&mut monitors, "primary", 2.into());
 
     let secondary = monitors
         .iter()

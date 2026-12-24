@@ -5,8 +5,10 @@ Open **Hearthspace Settings** from Apps List to adjust the desktop:
 - **Appearance:** choose Light or Dark and an Orange, Rose, Violet, Blue, Teal,
   or Olive accent. The default is Light with Orange. Application artwork keeps
   its own colors; applications decide how to use the published theme preference.
-- **Displays:** arrange connected outputs and choose an integer scale from
-  100–400%. Native sessions can select available hardware and driver-scaled modes.
+- **Displays:** arrange connected outputs and choose a scale from 100% to
+  400% in 25 percentage point steps. At 150%, a 2560×1600 mode gives you
+  1707×1067 logical pixels. Canvas zoom stays independent. Native sessions
+  can select available hardware and driver-scaled modes.
 - **Background:** choose a local photo or restore Canvas dots. Repeat with
   canvas tiles and moves the photo; Stretch fills the output, Contain shows the
   whole image, and Cover fills it while cropping. The latter three stay still
@@ -184,7 +186,7 @@ MonitorConfig
 - name: String
 - width: i32
 - height: i32
-- scale: i32
+- scale: OutputScale (1.5 for 150%)
 - x: i32
 - y: i32
 ```
@@ -202,7 +204,7 @@ primary: 1920x1080 scale 1 at 0,0
 secondary: 1920x1080 scale 1 at 1920,0
 ```
 
-Monitor `x` and `y` are logical desktop positions. `scale` must be positive. Legacy per-monitor setters reject empty IDs or whitespace. Complete display-layout transactions accept whitespace within IDs but reject blank IDs and NUL bytes.
+Monitor `x` and `y` are logical desktop positions. `scale` starts at 1 and advances in steps of 0.25. Legacy per-monitor setters reject empty IDs or whitespace. Complete display-layout transactions accept whitespace within IDs but reject blank IDs and NUL bytes.
 
 Monitor layout and background settings are active compositor consumers today. `background_mode`, `background_image_path`, and `background_shader_path` are persisted, returned through IPC, exposed by the settings app, and reloaded by the compositor when settings change. Legacy config files with `background_moves_with_canvas = true` load as `repeat-with-canvas`; `false` loads as `cover`.
 

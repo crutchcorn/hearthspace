@@ -65,7 +65,7 @@ fn fixture(two_outputs: bool) -> (Fixture, u64, u64) {
             name: (*name).into(),
             width: 800,
             height: 600,
-            scale: 1,
+            scale: 1.into(),
             x: if i == 0 { 0 } else { 100 },
             y: i as i32 * 600,
         })
@@ -77,7 +77,7 @@ fn fixture(two_outputs: bool) -> (Fixture, u64, u64) {
         .map(|name| OutputDescriptor {
             name: (*name).into(),
             size: (800, 600).into(),
-            scale: 1,
+            scale: 1.into(),
             refresh: 60_000,
             properties: PhysicalProperties {
                 size: (300, 200).into(),

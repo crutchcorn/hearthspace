@@ -30,7 +30,7 @@ pub fn parse_settings_request(line: &str) -> Result<SettingsRequest, String> {
         }),
         ["set", "monitor-scale", id, scale] => Ok(SettingsRequest::SetMonitorScale {
             id: (*id).to_string(),
-            scale: parse_positive_i32(scale, "monitor scale")?,
+            scale: scale.parse::<crate::OutputScale>()?,
         }),
         [] => Err("empty request".into()),
         _ => Err(format!("unknown request: {line:?}")),
@@ -189,7 +189,9 @@ fn parse_settings_response_parts(
                     id: decode_token(id)?,
                     width: parse_i32(width, "monitor width").map_err(io::Error::other)?,
                     height: parse_i32(height, "monitor height").map_err(io::Error::other)?,
-                    scale: parse_positive_i32(scale, "monitor scale").map_err(io::Error::other)?,
+                    scale: scale
+                        .parse::<crate::OutputScale>()
+                        .map_err(io::Error::other)?,
                     x: parse_i32(x, "monitor x").map_err(io::Error::other)?,
                     y: parse_i32(y, "monitor y").map_err(io::Error::other)?,
                     name: decode_token(name)?,
@@ -282,14 +284,6 @@ fn parse_i32(value: &str, label: &str) -> Result<i32, String> {
     value
         .parse::<i32>()
         .map_err(|error| format!("invalid {label}: {error}"))
-}
-
-fn parse_positive_i32(value: &str, label: &str) -> Result<i32, String> {
-    let value = parse_i32(value, label)?;
-    if value <= 0 {
-        return Err(format!("{label} must be positive"));
-    }
-    Ok(value)
 }
 
 pub(crate) fn validate_monitor_id(id: &str) -> io::Result<()> {

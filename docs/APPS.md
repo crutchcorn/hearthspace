@@ -15,6 +15,16 @@ Application-specific behavior, packaging, portals, and single-instance rules
 still affect compatibility; a successful launch does not establish that every
 workflow in an app works.
 
+## T3 Code saved connections
+
+T3 Code can show an empty thread list when Electron cannot read its encrypted
+connection catalog. When launching the recognized T3 Code executable or
+AppImage from Apps List or the dock on a session bus, Hearthspace supplies
+`--password-store=gnome-libsecret` unless the command already selects a store.
+Wrappers, Snap launches and D-Bus activation keep their own startup behavior.
+The [login keyring](LOGIN_SESSION.md) must be available and unlocked. If a
+keyring started late, sign out and sign back in before reopening T3 Code.
+
 ## Application graphics preference
 
 Open an application's context menu in Apps List, the dock, or its desktop

@@ -1,6 +1,20 @@
-use hearthspace_ipc::{MonitorConfig, Settings};
+use hearthspace_ipc::{MonitorConfig, OutputScale, Settings};
 
-pub(crate) const MONITOR_SCALE_OPTIONS: [i32; 4] = [1, 2, 3, 4];
+pub(crate) const MONITOR_SCALE_OPTIONS: [OutputScale; 13] = [
+    OutputScale::quarters(4),
+    OutputScale::quarters(5),
+    OutputScale::quarters(6),
+    OutputScale::quarters(7),
+    OutputScale::quarters(8),
+    OutputScale::quarters(9),
+    OutputScale::quarters(10),
+    OutputScale::quarters(11),
+    OutputScale::quarters(12),
+    OutputScale::quarters(13),
+    OutputScale::quarters(14),
+    OutputScale::quarters(15),
+    OutputScale::quarters(16),
+];
 pub(crate) const EMPTY_MONITOR_CANVAS_WIDTH: i32 = 1920;
 pub(crate) const EMPTY_MONITOR_CANVAS_HEIGHT: i32 = 1080;
 
@@ -54,12 +68,12 @@ pub(crate) fn display_name(description: &str, id: &str) -> String {
 pub(crate) fn recalculate_monitor_positions_for_scale(
     monitors: &mut [MonitorConfig],
     id: &str,
-    scale: i32,
+    scale: OutputScale,
 ) {
     let Some(index) = monitors.iter().position(|monitor| monitor.id == id) else {
         return;
     };
-    monitors[index].scale = scale.max(1);
+    monitors[index].scale = scale.max(OutputScale::ONE);
     repair_monitor_positions(monitors, id);
 }
 
@@ -101,7 +115,7 @@ pub(crate) fn monitors_for_live_outputs(
             name: output.name.clone(),
             width: output.width,
             height: output.height,
-            scale: preference.map_or(output.scale, |saved| saved.scale).max(1),
+            scale: preference.map_or(output.scale.max(1).into(), |saved| saved.scale),
             x: preference.map_or(0, |saved| saved.x),
             y: preference.map_or(0, |saved| saved.y),
         };
@@ -171,17 +185,11 @@ fn monitor_rects_overlap(a: &MonitorConfig, b: &MonitorConfig) -> bool {
 }
 
 pub(crate) fn monitor_logical_width(monitor: &MonitorConfig) -> i32 {
-    logical_dimension(monitor.width, monitor.scale)
+    monitor.scale.logical(monitor.width)
 }
 
 pub(crate) fn monitor_logical_height(monitor: &MonitorConfig) -> i32 {
-    logical_dimension(monitor.height, monitor.scale)
-}
-
-fn logical_dimension(size: i32, scale: i32) -> i32 {
-    let size = size.max(1);
-    let scale = scale.max(1);
-    ((i64::from(size) + i64::from(scale) - 1) / i64::from(scale)).max(1) as i32
+    monitor.scale.logical(monitor.height)
 }
 
 #[cfg(test)]

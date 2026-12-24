@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 use std::{fs, io::Cursor};
 
 use hearthspace_ipc::BackgroundMode;
@@ -50,7 +51,7 @@ impl App {
         &mut self,
         renderer: &mut GlesRenderer,
         output_rect: Rectangle<i32, Logical>,
-        output_scale: i32,
+        output_scale: OutputScale,
     ) -> Vec<TextureRenderElement<GlesTexture>> {
         if self.background_image_path.is_none()
             || self.viewport_scale <= 0.0
@@ -227,12 +228,15 @@ impl App {
 
 fn wallpaper_presentation_rect(
     output_rect: Rectangle<i32, Logical>,
-    output_scale: i32,
+    output_scale: OutputScale,
 ) -> Rectangle<i32, Logical> {
-    let scale = output_scale.max(1);
+    let scale = output_scale.max(OutputScale::ONE);
     Rectangle::new(
         output_rect.loc,
-        Size::from((output_rect.size.w * scale, output_rect.size.h * scale)),
+        Size::from((
+            scale.pixels(output_rect.size.w),
+            scale.pixels(output_rect.size.h),
+        )),
     )
 }
 

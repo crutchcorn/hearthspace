@@ -59,7 +59,7 @@ pub fn validate_monitor_configs(monitors: &[MonitorConfig]) -> Result<(), String
         if !ids.insert(&monitor.id) {
             return Err(format!("duplicate monitor id: {}", monitor.id));
         }
-        if monitor.width <= 0 || monitor.height <= 0 || monitor.scale <= 0 {
+        if monitor.width <= 0 || monitor.height <= 0 || monitor.scale < crate::OutputScale::ONE {
             return Err(format!(
                 "monitor {} dimensions and scale must be positive",
                 monitor.id
@@ -96,10 +96,9 @@ pub fn validate_display_layout(monitors: &[MonitorConfig]) -> Result<(), String>
 }
 
 fn edges(monitor: &MonitorConfig) -> (i64, i64) {
-    let scale = i64::from(monitor.scale);
     (
-        i64::from(monitor.x) + (i64::from(monitor.width) + scale - 1) / scale,
-        i64::from(monitor.y) + (i64::from(monitor.height) + scale - 1) / scale,
+        i64::from(monitor.x) + i64::from(monitor.scale.logical(monitor.width)),
+        i64::from(monitor.y) + i64::from(monitor.scale.logical(monitor.height)),
     )
 }
 

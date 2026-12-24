@@ -1,5 +1,6 @@
 //! Backdrops for Settings and compositor-owned glass titlebars.
 //! Each source slice starts below its owner in the real front-to-back stack.
+use hearthspace_ipc::OutputScale;
 use std::collections::{HashMap, HashSet};
 
 use smithay::{
@@ -80,7 +81,7 @@ impl App {
         &mut self,
         renderer: &mut GlesRenderer,
         output: Rectangle<i32, Logical>,
-        scale: i32,
+        scale: OutputScale,
         requests: &[BackdropRequest],
         elements: &mut Vec<TranslatedHearthspaceRenderElement>,
     ) -> Vec<usize> {
@@ -138,7 +139,7 @@ impl WindowBackdropCache {
         &mut self,
         renderer: &mut GlesRenderer,
         output: Rectangle<i32, Logical>,
-        scale: i32,
+        scale: OutputScale,
         saturation: f32,
         requests: &[BackdropRequest],
         elements: &mut Vec<TranslatedHearthspaceRenderElement>,
@@ -162,7 +163,8 @@ impl WindowBackdropCache {
                 .map_err(|error| tracing::warn!(%error, "dialog backdrop blur unavailable"))
                 .ok();
         }
-        let output_bounds = Rectangle::from_size(output.size.to_physical(scale));
+        let output_bounds =
+            Rectangle::from_size(output.size.to_physical_precise_round(f64::from(scale)));
         // Insertion below a lower owner leaves every earlier recorded index
         // unchanged. A higher glass window then sees the resolved lower glass.
         for request in requests.iter().rev() {
@@ -174,9 +176,10 @@ impl WindowBackdropCache {
                 continue;
             };
             let window = Rectangle::new(request.window.loc - output.loc, request.window.size)
-                .to_physical(scale);
+                .to_physical_precise_round(f64::from(scale));
             let region = request.region.map_or(window, |region| {
-                Rectangle::new(region.loc - output.loc, region.size).to_physical(scale)
+                Rectangle::new(region.loc - output.loc, region.size)
+                    .to_physical_precise_round(f64::from(scale))
             });
             let Some(visible) = region
                 .intersection(window)

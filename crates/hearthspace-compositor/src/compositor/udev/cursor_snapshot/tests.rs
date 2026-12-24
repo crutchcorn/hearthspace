@@ -236,3 +236,19 @@ fn out_of_buffer_hotspot_preserves_software_cursor_placement() {
     assert_eq!(image.location, (12, -89).into());
     assert_eq!(words(&image), vec![RED; 4]);
 }
+
+#[test]
+fn fractional_cursor_rounds_hotspot_once_and_tracks_output_local_position() {
+    let mut fixture = Fixture::new();
+    let root = fixture.surface();
+    let red = fixture.image((4, 4), &[RED; 16], (0, 0), wl_shm::Format::Argb8888);
+    fixture.attach(&root, &red);
+    fixture.cursor(Some(&root), (1, 2));
+    fixture.app.pointer_location = (110.0, 70.0).into();
+    let mut output = view((100, 50), 1);
+    output.scale = "1.5".parse().unwrap();
+    let image = snapshot(&mut SnapshotBuilder::default(), &mut fixture, &output);
+    assert_eq!(image.image.size(), (6, 6).into());
+    assert_eq!(image.hotspot, (2, 3).into());
+    assert_eq!(image.location, (13, 27).into());
+}

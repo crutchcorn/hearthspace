@@ -7,7 +7,7 @@ fn output(name: &str) -> OutputMetadata {
         name: name.into(),
         width: 2,
         height: 2,
-        scale: 2,
+        scale: 2.into(),
         logical_x: 20,
         logical_y: 10,
         logical_width: 1,

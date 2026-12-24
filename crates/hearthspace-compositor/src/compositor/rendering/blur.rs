@@ -1,5 +1,6 @@
 //! GPU backdrops for the shell's four corners. Only the padded corner regions
 //! are rendered offscreen; unchanged desktop content reuses the previous blur.
+use hearthspace_ipc::OutputScale;
 use std::collections::{HashMap, HashSet};
 
 use smithay::{
@@ -29,7 +30,7 @@ type BlurResult<T> = Result<T, Box<dyn std::error::Error>>;
 
 #[derive(Default)]
 pub(in crate::compositor) struct CornerBlurCache {
-    renderers: HashMap<(ContextId<GlesTexture>, i32), RendererBlur>,
+    renderers: HashMap<(ContextId<GlesTexture>, OutputScale), RendererBlur>,
 }
 
 struct RendererBlur {
@@ -48,7 +49,7 @@ struct CornerRegion {
 
 struct CornerBackdrop {
     size: Size<i32, Physical>,
-    scale: i32,
+    scale: OutputScale,
     scene: GlesTexture,
     intermediate: GlesTexture,
     blurred: TextureRenderBuffer<GlesTexture>,
@@ -62,7 +63,7 @@ impl App {
         &mut self,
         renderer: &mut GlesRenderer,
         output: Rectangle<i32, Logical>,
-        scale: i32,
+        scale: OutputScale,
         desktop: &[TranslatedHearthspaceRenderElement],
     ) -> Vec<TextureRenderElement<GlesTexture>> {
         // A locked desktop must never retain or sample the unlocked scene.
@@ -100,7 +101,7 @@ impl App {
                         regions.push(CornerRegion {
                             id: window.id,
                             rect: Rectangle::new(logical.loc - output.loc, logical.size)
-                                .to_physical(scale),
+                                .to_physical_precise_round(f64::from(scale)),
                             radius: (hearthspace_common::SHELL_CORNER_RADIUS * pose.width / 240.0
                                 * f64::from(scale)) as f32,
                             alpha: alpha as f32,
@@ -122,8 +123,8 @@ impl App {
                         regions.push(CornerRegion {
                             id: window.id,
                             rect: Rectangle::new(logical.loc - output.loc, logical.size)
-                                .to_physical(scale),
-                            radius: 10. * scale as f32,
+                                .to_physical_precise_round(f64::from(scale)),
+                            radius: 10. * f64::from(scale) as f32,
                             alpha: 1.,
                         });
                     }
@@ -150,12 +151,13 @@ impl App {
                 origin + self.window_surface_geometry_loc(index) - output.loc,
                 self.window_geometry_size(index),
             )
-            .to_physical(scale);
+            .to_physical_precise_round(f64::from(scale));
             if rect.size.w > 0 && rect.size.h > 0 {
                 regions.push(CornerRegion {
                     id: window.id,
                     rect,
-                    radius: hearthspace_common::SHELL_CORNER_RADIUS as f32 * scale as f32,
+                    radius: hearthspace_common::SHELL_CORNER_RADIUS as f32
+                        * f64::from(scale) as f32,
                     alpha: 1.0,
                 });
             }
@@ -175,7 +177,7 @@ impl CornerBlurCache {
         &mut self,
         renderer: &mut GlesRenderer,
         regions: &[CornerRegion],
-        scale: i32,
+        scale: OutputScale,
         desktop: &[TranslatedHearthspaceRenderElement],
     ) -> Vec<TextureRenderElement<GlesTexture>> {
         let cache = self
@@ -235,8 +237,12 @@ impl CornerBlurCache {
 mod tests;
 
 impl CornerBackdrop {
-    fn new(renderer: &mut GlesRenderer, size: Size<i32, Physical>, scale: i32) -> BlurResult<Self> {
-        let padding = BLUR_PADDING * scale;
+    fn new(
+        renderer: &mut GlesRenderer,
+        size: Size<i32, Physical>,
+        scale: OutputScale,
+    ) -> BlurResult<Self> {
+        let padding = scale.pixels(BLUR_PADDING);
         let padded = (size.w + 2 * padding, size.h + 2 * padding);
         let scene = renderer.create_buffer(Fourcc::Abgr8888, padded.into())?;
         let intermediate = renderer.create_buffer(Fourcc::Abgr8888, padded.into())?;
@@ -268,7 +274,7 @@ impl CornerBackdrop {
         radius: f32,
         desktop: &[TranslatedHearthspaceRenderElement],
     ) -> BlurResult<()> {
-        let padding = BLUR_PADDING * self.scale;
+        let padding = self.scale.pixels(BLUR_PADDING);
         let offset = (padding - region.loc.x, padding - region.loc.y);
         let elements: Vec<_> = desktop
             .iter()

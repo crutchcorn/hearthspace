@@ -117,7 +117,7 @@ renderer. This startup diagnostic is separate from application launch preference
 
 Output records own client-visible mode, scale, and logical placement. KMS targets
 own physical scanout dimensions. The output view is logical, and rendering applies
-its integer scale to reach the framebuffer. Pointer bounds, per-output shell
+its output scale to reach the framebuffer. Pointer bounds, per-output shell
 surfaces, lock surfaces, and captures must be reconciled when geometry changes.
 See [size units](SIZE_UNITS.md).
 
@@ -239,7 +239,7 @@ shared scene collector must produce exactly one plain Wayland surface, with no
 backdrop effect. Its geometry must cover the output, its buffer must match the
 output's physical dimensions, and its source must use the entire buffer with a
 normal transform and full opacity. Multiple opaque regions are allowed only
-when their union covers the entire surface. Integer output scale is accounted
+when their union covers the entire surface. Output scale is accounted
 for before comparing physical dimensions.
 
 Canvas zoom or motion, canvas preview, layout editing or turns, and capture

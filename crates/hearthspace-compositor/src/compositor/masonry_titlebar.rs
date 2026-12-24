@@ -78,11 +78,7 @@ impl TitlebarBuffer {
         let raster_scale = raster_scale.max(1);
         let text = text_color(&state);
         Self {
-            title: rasterize(
-                widget::Strip::text(state.title.clone(), MAX_TITLE_WIDTH, text),
-                MAX_TITLE_WIDTH,
-                raster_scale,
-            ),
+            title: rasterize_title(&state, raster_scale),
             ellipsis: rasterize(
                 widget::Strip::text("…".into(), 32.0, text),
                 32.0,
@@ -109,11 +105,7 @@ impl TitlebarBuffer {
         }
         let text_changed = text_color(&self.state) != text_color(&state);
         if self.state.title != state.title || text_changed {
-            self.title = rasterize(
-                widget::Strip::text(state.title.clone(), MAX_TITLE_WIDTH, text_color(&state)),
-                MAX_TITLE_WIDTH,
-                self.raster_scale,
-            );
+            self.title = rasterize_title(&state, self.raster_scale);
         }
         if text_changed {
             self.ellipsis = rasterize(
@@ -194,12 +186,29 @@ fn text_color(state: &TitlebarState) -> Color {
     }
 }
 
+fn rasterize_title(state: &TitlebarState, scale: i32) -> Arc<Raster> {
+    // Most titles fit in a small strip. Measure with the full layout budget
+    // but only allocate a larger render target if the shaped glyphs need it.
+    let draw = |width| {
+        rasterize(
+            widget::Strip::text(state.title.clone(), MAX_TITLE_WIDTH, text_color(state)),
+            width,
+            scale,
+        )
+    };
+    let initial = draw(256.0);
+    let required = (initial.natural_width.ceil() + 2.0).min(MAX_TITLE_WIDTH);
+    if required > initial.width {
+        draw(required)
+    } else {
+        initial
+    }
+}
+
 fn rasterize(strip: widget::Strip, width: f64, scale: i32) -> Arc<Raster> {
     let params = TestHarnessParams::default()
-        .with_size((
-            (width * f64::from(scale)) as u32,
-            (TITLE_BAR_HEIGHT * scale) as u32,
-        ))
+        // TestHarness converts its logical window size to pixels using with_scale.
+        .with_size((width as u32, TITLE_BAR_HEIGHT as u32))
         .with_scale(f64::from(scale))
         .with_background(Color::TRANSPARENT);
     // Masonry applies the RenderRoot's scale while rasterizing the scene.

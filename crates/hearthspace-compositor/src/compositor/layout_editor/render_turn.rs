@@ -2,6 +2,7 @@
 use super::{App, Target};
 use crate::compositor::rendering::{HearthspaceRenderElement, TranslatedHearthspaceRenderElement};
 use hearthspace_common::frame_layout::{Point, Rect};
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::renderer::{
         element::utils::{Relocate, RelocateRenderElement},
@@ -15,7 +16,7 @@ use std::{
 };
 
 impl App {
-    fn move_pending_layout_turn(&mut self, renderer: &GlesRenderer, key: &str, scale: i32) {
+    fn move_pending_layout_turn(&mut self, renderer: &GlesRenderer, key: &str, scale: OutputScale) {
         let Some(turn) = self
             .layout_editor
             .turn
@@ -126,7 +127,7 @@ impl App {
                     && candidate.logical_width == output.size.w
                     && candidate.logical_height == output.size.h
             })
-            .map_or(1, |candidate| candidate.scale);
+            .map_or(OutputScale::ONE, |candidate| candidate.scale);
         let mut replaced = HashSet::new();
         let mut replacements = HashMap::new();
         let now = self.layout_editor.motion.sampled_at;

@@ -599,19 +599,19 @@ impl FractionalScaleHandler for App {
 }
 
 impl App {
-    /// The fractional scale to advertise for `surface`: the integer scale of the
+    /// The fractional scale to advertise for `surface`: the scale of the
     /// output its window sits on, or the primary output's scale when the surface
     /// is not (yet) a managed window.
     pub(super) fn preferred_fractional_scale(&self, surface: &WlSurface) -> f64 {
         self.window_index_for_surface(surface)
             .map(|index| self.window_fractional_scale(index))
-            .unwrap_or_else(|| f64::from(self.primary_output_scale().max(1)))
+            .unwrap_or_else(|| f64::from(self.primary_output_scale()))
     }
 
     /// The scale of the output the window at `index` currently sits on.
     fn window_fractional_scale(&self, index: usize) -> f64 {
         let screen = self.window_surface_screen_origin(index);
-        f64::from(self.output_scale_at(screen).max(1))
+        f64::from(self.output_scale_at(screen))
     }
 
     /// Re-advertise the preferred fractional scale for every managed window whose

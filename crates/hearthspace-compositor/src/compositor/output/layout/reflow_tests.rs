@@ -6,7 +6,7 @@ fn stacked(top_height: i32) -> OutputLayout {
         name: id.into(),
         width,
         height,
-        scale: 1,
+        scale: 1.into(),
         x,
         y,
     };
@@ -19,7 +19,7 @@ fn output(name: &str, width: i32, height: i32) -> OutputGeometry {
     OutputGeometry {
         name: name.into(),
         size: (width, height).into(),
-        scale: 1,
+        scale: 1.into(),
     }
 }
 #[test]
@@ -67,7 +67,7 @@ fn lower_primary_does_not_change_relative_attachment_after_upper_mode_grows() {
 #[test]
 fn mode_shrink_on_scaled_upper_monitor_does_not_reinterpret_logical_offsets_as_physical() {
     let mut layout = stacked(2160);
-    layout.monitors[0].scale = 2;
+    layout.monitors[0].scale = 2.into();
     layout.monitors[1].y = 1080;
     let plan = output_locations_for_layout(
         output("HDMI-A-2", 1920, 1080),
@@ -80,10 +80,10 @@ fn mode_shrink_on_scaled_upper_monitor_does_not_reinterpret_logical_offsets_as_p
 
 #[test]
 fn saved_geometry_uses_overflow_safe_logical_dimensions() {
-    assert_eq!(scaled_dimension(i32::MAX, 4), 536_870_912);
+    assert_eq!(scaled_dimension(i32::MAX, 4.into()), 536_870_912);
     let mut layout = stacked(2160);
     layout.monitors[0].width = i32::MAX;
-    layout.monitors[0].scale = 4;
+    layout.monitors[0].scale = 4.into();
     layout.monitors[1].y = 540;
     assert!(repair::saved_geometry_connected(&layout));
 }

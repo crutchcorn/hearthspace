@@ -192,6 +192,7 @@ fn canvas_frame_output_moves_preserve_identity_and_preferences() {
     let preferences = Preferences {
         hide_when_unavailable: false,
         expanded_details: true,
+        clock_time_format: None,
         clock_date_format: Some("%F".to_owned()),
     };
     desktop

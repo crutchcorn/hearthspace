@@ -11,7 +11,7 @@ fn third_monitor() -> MonitorConfig {
         name: "Third #3 \"虹\"".into(),
         width: 2560,
         height: 1440,
-        scale: 2,
+        scale: 2.into(),
         x: 3840,
         y: 80,
     }
@@ -55,7 +55,7 @@ fn partly_invalid_layout_rejects_every_change_without_migrating_legacy_file() {
     fs::write(&config, legacy).unwrap();
     let mut monitors = Settings::default().monitors;
     monitors[0].x = -3000;
-    monitors[1].scale = 0;
+    monitors[1].scale = 0.into();
     // Bypass the client validator to exercise the daemon's trust boundary.
     let payload = serde_json::to_string(&monitors).unwrap();
     let response = round_trip(
@@ -109,4 +109,22 @@ fn path_with_quotes_hash_unicode_and_newline_survives_two_ipc_requests() {
     );
     assert_eq!(settings.background_mode, BackgroundMode::Contains);
     assert!(round_trip("get\n", &config).contains("%2Ftmp%2F%22%E8%99%B9%22%20%23%0A.png"));
+}
+
+#[test]
+fn fractional_scale_round_trips_and_rejects_overlapping_logical_edges() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join("config.toml");
+    let mut monitors = Settings::default().monitors;
+    monitors[0].width = 2560;
+    monitors[0].height = 1600;
+    monitors[0].scale = "1.5".parse().unwrap();
+    monitors[1].x = 1706;
+    assert!(display_layout_request(&monitors).is_err());
+    monitors[1].x = 1707;
+    let response = round_trip(&display_layout_request(&monitors).unwrap(), &config);
+    assert!(response.starts_with("ok "), "{response}");
+    assert_eq!(load_settings_from_path(&config).unwrap().monitors, monitors);
+    assert!(round_trip("set monitor-scale primary 1.33\n", &config).starts_with("err "));
+    assert_eq!(load_settings_from_path(&config).unwrap().monitors, monitors);
 }

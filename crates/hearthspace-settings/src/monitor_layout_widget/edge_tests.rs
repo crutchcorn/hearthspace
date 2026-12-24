@@ -97,6 +97,6 @@ fn scaled_displays_at_negative_coordinates_use_the_full_preview_without_moving_n
     monitors[1].y = -1080;
     monitors[1].width = 3840;
     monitors[1].height = 2160;
-    monitors[1].scale = 2;
+    monitors[1].scale = 2.into();
     exercise_all_edges_and_resizes(monitors, 1);
 }

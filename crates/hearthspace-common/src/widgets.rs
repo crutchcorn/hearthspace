@@ -5,7 +5,7 @@ mod preferences;
 mod store;
 
 pub use identity::InstanceId;
-pub use preferences::{MAX_DATE_FORMAT_BYTES, Preferences};
+pub use preferences::{ClockTimeFormat, MAX_DATE_FORMAT_BYTES, Preferences};
 pub use store::{MAX_INSTANCES, MAX_SNAPSHOT_BYTES, WidgetInstance, WidgetStore};
 
 /// The complete catalog of addable tools; membership never creates an instance.

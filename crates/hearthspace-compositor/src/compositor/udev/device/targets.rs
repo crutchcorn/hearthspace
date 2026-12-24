@@ -51,7 +51,7 @@ impl KmsOutputTarget {
                 serial_number: self.connector_name.clone(),
             },
             size: self.output_size(),
-            scale: 1,
+            scale: 1.into(),
             refresh: self.refresh_millihz(),
         }
     }

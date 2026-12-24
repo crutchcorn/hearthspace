@@ -1,6 +1,9 @@
 //! Private bus fixtures for serialized integration tests. Accessibility services
 //! inherit their own runtime directory, so they cannot replace the host socket.
 
+#[path = "../../../waydriver-hearthspace/tests/support/private_accessibility.rs"]
+mod private_accessibility;
+use private_accessibility::PrivateAccessibility;
 use std::{
     ffi::OsString,
     io::BufRead,
@@ -13,7 +16,9 @@ pub struct PrivateSessionBus {
     previous_address: Option<OsString>,
     previous_atspi: Option<OsString>,
     child: Child,
-    _runtime: tempfile::TempDir,
+    runtime: tempfile::TempDir,
+    accessibility: Option<PrivateAccessibility>,
+    address: String,
 }
 
 impl PrivateSessionBus {
@@ -50,14 +55,16 @@ impl PrivateSessionBus {
         // SAFETY: each integration target serializes its tests with a lock held
         // through this guard's Drop, including all child-process creation.
         unsafe {
-            std::env::set_var("DBUS_SESSION_BUS_ADDRESS", address);
+            std::env::set_var("DBUS_SESSION_BUS_ADDRESS", &address);
             std::env::remove_var("AT_SPI_BUS_ADDRESS");
         }
         Ok(Self {
             previous_address,
             previous_atspi,
             child,
-            _runtime: runtime,
+            runtime,
+            address,
+            accessibility: None,
         })
     }
 }
@@ -76,14 +83,16 @@ impl Drop for PrivateSessionBus {
                 }
             }
         }
+        drop(self.accessibility.take());
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
 }
 
-pub async fn enable_accessibility() -> Result<(), Box<dyn std::error::Error>> {
-    let connection = atspi::zbus::Connection::session().await?;
-    let status = atspi::proxy::bus::StatusProxy::new(&connection).await?;
-    status.set_screen_reader_enabled(true).await?;
-    Ok(())
+impl PrivateSessionBus {
+    pub async fn enable_accessibility(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.accessibility =
+            Some(PrivateAccessibility::start(self.runtime.path(), &self.address).await?);
+        Ok(())
+    }
 }

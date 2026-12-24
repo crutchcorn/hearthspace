@@ -1,5 +1,6 @@
 //! Immutable cursor artwork for the presentation thread. No Wayland resources or
 //! renderer objects cross the thread boundary, and motion never re-reads pixels.
+use hearthspace_ipc::OutputScale;
 use std::sync::Mutex;
 
 use smithay::{
@@ -40,8 +41,8 @@ pub(super) struct CursorSnapshot {
 
 #[derive(PartialEq)]
 enum ImageKey {
-    Named(CursorIcon, i32),
-    Surface(ObjectId, i32, Vec<tree::SurfaceKey>),
+    Named(CursorIcon, OutputScale),
+    Surface(ObjectId, OutputScale, Vec<tree::SurfaceKey>),
 }
 
 struct CachedImage {
@@ -87,7 +88,7 @@ impl SnapshotBuilder {
         {
             return Ok(None);
         }
-        if view.scale <= 0 {
+        if view.scale < OutputScale::ONE {
             return Err("cursor output scale must be positive".into());
         }
         let pointer =
@@ -136,13 +137,15 @@ impl SnapshotBuilder {
             .expect("successful cursor image construction");
         let location = pixels::position(
             pointer,
-            hotspot.to_f64().to_physical(f64::from(view.scale)),
+            hotspot
+                .to_physical_precise_round::<f64, i32>(f64::from(view.scale))
+                .to_f64(),
             cached.offset,
         )?;
         let hotspot = pixels::position(
             (0.0, 0.0).into(),
             cached.offset.to_f64(),
-            hotspot.to_physical(view.scale),
+            hotspot.to_physical_precise_round(f64::from(view.scale)),
         )?;
         Ok(Some(CursorSnapshot {
             image_id: self.image_id.clone(),

@@ -1,4 +1,5 @@
 //! Bounded capture requests. Native pixels are released only on their page flip.
+use hearthspace_ipc::OutputScale;
 use std::{
     collections::HashMap,
     sync::mpsc,
@@ -32,7 +33,7 @@ pub(super) struct OutputMetadata {
     pub name: String,
     pub width: i32,
     pub height: i32,
-    pub scale: i32,
+    pub scale: OutputScale,
     pub logical_x: i32,
     pub logical_y: i32,
     pub logical_width: i32,

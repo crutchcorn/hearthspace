@@ -92,7 +92,7 @@ fn competing_processes_preserve_appearance_display_and_notify_other_daemon() {
     });
     let barrier = Arc::new(Barrier::new(3));
     let mut layout = hearthspace_ipc::Settings::default().monitors;
-    layout[0].scale = 2;
+    layout[0].scale = 2.into();
     layout[1].x = 960;
     let request = hearthspace_ipc::display_layout_request(&layout).unwrap();
     let workers: Vec<_> = [(&first, request), (&second, "set color-mode dark\n".into())]
@@ -261,7 +261,7 @@ fn accumulated_percent_encoded_layouts_are_rejected_before_commit_or_revision_ch
             name: "#".repeat(2500),
             width: 1,
             height: 1,
-            scale: 1,
+            scale: 1.into(),
             x: index * 10,
             y: 0,
         };

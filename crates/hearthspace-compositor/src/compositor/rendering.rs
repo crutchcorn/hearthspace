@@ -1,3 +1,4 @@
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::renderer::{
         Color32F, RendererSuper,
@@ -148,11 +149,11 @@ impl App {
         damage_tracker: &mut OutputDamageTracker,
         age: usize,
         output_rect: Rectangle<i32, Logical>,
-        output_scale: i32,
+        output_scale: OutputScale,
     ) -> RenderFrameResult {
         let output_location = output_rect.loc;
         let output_offset = Point::<i32, Physical>::from((-output_location.x, -output_location.y));
-        let output_scale = output_scale.max(1);
+        let output_scale = output_scale.max(OutputScale::ONE);
         let render_scale = f64::from(output_scale);
         let scene = self.collect_render_elements(renderer, output_rect);
         let mut elements = scene

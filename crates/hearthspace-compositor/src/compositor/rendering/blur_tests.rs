@@ -69,7 +69,12 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
             source(&background, (0, 0), output, scale),
         ]
     };
-    let first = cache.render(&mut renderer, &[corner], scale, &scene(&stripe, &distant));
+    let first = cache.render(
+        &mut renderer,
+        &[corner],
+        scale.into(),
+        &scene(&stripe, &distant),
+    );
     assert_eq!(first.len(), 1, "GPU blur must be available");
     let mut target = renderer.bind(&mut framebuffer).unwrap();
     assert!(
@@ -83,7 +88,12 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
         crate::compositor::capture::read_pixels(&mut renderer, &target, size, false).unwrap();
     drop(target);
 
-    let same = cache.render(&mut renderer, &[corner], scale, &scene(&stripe, &distant));
+    let same = cache.render(
+        &mut renderer,
+        &[corner],
+        scale.into(),
+        &scene(&stripe, &distant),
+    );
     assert_eq!(first[0].current_commit(), same[0].current_commit());
     let mut target = renderer.bind(&mut framebuffer).unwrap();
     assert!(
@@ -97,7 +107,12 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
     drop(target);
 
     distant.set_color([0.0, 0.0, 1.0, 1.0]);
-    let unchanged = cache.render(&mut renderer, &[corner], scale, &scene(&stripe, &distant));
+    let unchanged = cache.render(
+        &mut renderer,
+        &[corner],
+        scale.into(),
+        &scene(&stripe, &distant),
+    );
     assert_eq!(
         same[0].current_commit(),
         unchanged[0].current_commit(),
@@ -105,7 +120,12 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
     );
 
     stripe.set_color([0.0, 0.0, 0.0, 1.0]);
-    let changed = cache.render(&mut renderer, &[corner], scale, &scene(&stripe, &distant));
+    let changed = cache.render(
+        &mut renderer,
+        &[corner],
+        scale.into(),
+        &scene(&stripe, &distant),
+    );
     assert_ne!(
         unchanged[0].current_commit(),
         changed[0].current_commit(),
@@ -140,7 +160,12 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
         radius: corner.radius / 2.0,
         ..corner
     };
-    let reshaped = cache.render(&mut renderer, &[rounded], scale, &scene(&stripe, &distant));
+    let reshaped = cache.render(
+        &mut renderer,
+        &[rounded],
+        scale.into(),
+        &scene(&stripe, &distant),
+    );
     assert_ne!(changed[0].current_commit(), reshaped[0].current_commit());
     let faded = cache.render(
         &mut renderer,
@@ -148,7 +173,7 @@ fn incremental_blur(scale: i32, output: Point<i32, Physical>) {
             alpha: 0.25,
             ..rounded
         }],
-        scale,
+        scale.into(),
         &scene(&stripe, &distant),
     );
     assert_eq!(reshaped[0].current_commit(), faded[0].current_commit());
@@ -237,7 +262,7 @@ fn glass_smooths_fine_repeating_content_at_each_physical_pixel(
         ),
     };
     let mut cache = CornerBlurCache::default();
-    let blurred = cache.render(&mut renderer, &[corner], scale, &[source]);
+    let blurred = cache.render(&mut renderer, &[corner], scale.into(), &[source]);
     assert_eq!(blurred.len(), 1, "GPU blur must be available");
     let mut framebuffer: GlesRenderbuffer = renderer
         .create_buffer(Fourcc::Abgr8888, (size.w, size.h).into())

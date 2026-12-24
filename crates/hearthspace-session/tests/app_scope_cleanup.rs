@@ -212,6 +212,21 @@ fn cleanup_helper_waits_for_recorded_and_bound_scopes_after_owner_stop() {
 }
 
 #[test]
+fn collection_between_show_and_stop_preserves_the_bound_scope_barrier() {
+    let mut fixture = Fixture::new();
+    fixture.record();
+    fs::write(fixture.root.join("collect-during-stop"), "").unwrap();
+    fixture.spawn(true);
+    fixture.observed(RECORDED);
+    fixture.observed(BOUND);
+    fixture.release(RECORDED);
+    fixture.release(BOUND);
+    assert!(fixture.wait().success(), "{}", fixture.output());
+    assert!(fixture.commands().contains(&format!("stop {OWNER}")));
+    fixture.assert_records_retained();
+}
+
+#[test]
 fn collected_owner_still_waits_for_recorded_scope() {
     let mut fixture = Fixture::new();
     fixture.record();

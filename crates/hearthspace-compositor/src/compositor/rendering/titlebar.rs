@@ -59,7 +59,10 @@ impl App {
         // on high-density outputs. Zoom is still applied by the scene transform.
         // One density for all intersecting outputs prevents cache churn when a
         // window straddles monitors with different scales.
-        let raster_scale = (f64::from(self.titlebar_output_scale(screen)) * projection.scale)
+        // A pinch or scroll can cross an integer density on every frame. Keep
+        // canvas strips ready for the whole zoom range and scale them on the GPU.
+        let zoom = if pinned { 1.0 } else { crate::config::MAX_ZOOM };
+        let raster_scale = (f64::from(self.titlebar_output_scale(screen)) * zoom)
             .ceil()
             .clamp(1.0, 8.0) as i32;
         if let Some(cache) = &mut self.windows[index].titlebar {

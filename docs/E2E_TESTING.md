@@ -412,15 +412,17 @@ Tests that need reliable accessibility discovery should create a private session
 bus and avoid using the developer's host bus.
 
 The Xilem shell is a Wayland client. Masonry emits an AccessKit tree, and
-AccessKit's Unix bridge exposes that tree on AT-SPI. On Unix, AccessKit registers
-with AT-SPI only while `org.a11y.Status.ScreenReaderEnabled` is active, so tests
-that validate shell accessibility should enable that status on a private bus.
+AccessKit's Unix bridge observes `org.a11y.Status.IsEnabled` on the session
+bus. The compositor fixtures enable it on their private bus. If D-Bus cannot
+execute the AT-SPI service, the fixture starts the launcher and registry as
+owned children in its private runtime and waits for both names with `gdbus`.
+This works with systems that omit the older `ScreenReaderEnabled` property.
 
 For an existing Hearthspace session, read `dbus_session_bus_address` from the
 launcher's `session.json` and construct
 `waydriver_hearthspace::accessibility::SessionAccessibility` with that explicit
 address. Call `enable(timeout).await` before discovery; this sets
-`ScreenReaderEnabled` on the selected private bus. The helper's `snapshot`,
+`IsEnabled` on the selected private bus. The helper's `snapshot`,
 `find`, and `activate` operations also take deadlines and never consult the host
 session environment. `activate` requires exactly one XPath match. An accepted
 accessibility action still needs an application-specific assertion or fresh

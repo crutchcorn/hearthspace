@@ -90,10 +90,11 @@ provide its own network scanning or connection controls.
 [Brightness and Sound](AUDIO_AND_BRIGHTNESS.md) open separate slider dropdowns
 using the existing hardware readings. Battery details appear in the Battery
 dropdown. Missing hardware has an explicit unavailable state. The clock dropdown
-shows the current month. Its **Date format** menu offers Time only, Weekday,
-Short date, Numeric date and Long date, with live previews. Choosing a format
-returns to the calendar and saves that clock instance's preference. Time remains
-24-hour; the same choices are available in Change layout.
+shows the current month. To configure a clock, open **Change layout** and
+select that clock. Choose **24-hour** (the default) or **12-hour (AM/PM)**.
+Under **Date format**, choose Time only, Weekday, Short date, Numeric date or
+Long date. The previews use the selected time format. Each clock saves its
+two choices independently.
 
 ## Canvas tools
 

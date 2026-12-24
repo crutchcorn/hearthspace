@@ -1,9 +1,11 @@
 """Login cleanup must never select a foreign desktop or remove mounted data."""
 
+import concurrent.futures
 import importlib.machinery
 import importlib.util
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,6 +18,79 @@ LOADER.exec_module(guard)
 
 
 class LoginGuardTests(unittest.TestCase):
+    def test_graphical_service_exits_on_supervisor_death_without_cleanup(self):
+        with (
+            subprocess.Popen(["sleep", "30"]) as supervisor,
+            concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor,
+            patch.object(guard, "retire_display_portal") as retire,
+            patch.object(guard, "terminate") as terminate,
+            patch.object(guard, "cleanup_runtime") as cleanup,
+        ):
+            identity = guard.process_identity(supervisor.pid)
+            checked = threading.Event()
+
+            def identify(pid):
+                self.assertEqual(pid, supervisor.pid)
+                checked.set()
+                return identity
+
+            with patch.object(guard, "process_identity", side_effect=identify):
+                watcher = executor.submit(
+                    guard.run,
+                    [
+                        "--watch-supervisor",
+                        str(supervisor.pid),
+                        identity[0],
+                        "/session",
+                    ],
+                )
+                try:
+                    self.assertTrue(checked.wait(2))
+                    with self.assertRaises(TimeoutError):
+                        watcher.result(timeout=0.05)
+                finally:
+                    supervisor.kill()
+                # No reap or cleanup guard exit is needed to wake the pidfd.
+                watcher.result(timeout=2)
+            retire.assert_called_once_with("/session")
+            terminate.assert_not_called()
+            cleanup.assert_not_called()
+
+    def test_graphical_service_does_not_follow_reused_pid(self):
+        with (
+            patch.object(guard.os, "pidfd_open", return_value=77),
+            patch.object(guard.os, "close") as close,
+            patch.object(guard, "process_identity", return_value=("124", "", 1000)),
+            patch.object(guard.select, "poll") as poll,
+        ):
+            guard.run(["--watch-supervisor", "42", "123", "/session"])
+            poll.assert_not_called()
+            close.assert_called_once_with(77)
+
+    def test_only_the_exiting_sessions_requisite_portal_is_retired(self):
+        unit = "Requisite=graphical-session.target\nMainPID=42\nInvocationID=abc"
+        env = b"INVOCATION_ID=abc\0XDG_CURRENT_DESKTOP=Hearthspace\0HEARTHSPACE_SESSION_DIR=/session\0"
+        for properties, environment, expected in [
+            (unit, env, True),
+            (unit, env.replace(b"/session", b"/session-new"), False),
+            (unit, env.replace(b"abc", b"xyz"), False),
+            (unit, env.replace(b"Hearthspace", b"GNOME"), False),
+            (unit.replace("Requisite=", "After="), env, False),
+        ]:
+            with (
+                self.subTest(properties=properties, environment=environment),
+                patch.object(guard, "command", return_value=properties),
+                patch.object(guard.os, "pidfd_open", return_value=77),
+                patch.object(guard.os, "close"),
+                patch.object(Path, "read_bytes", return_value=environment),
+                patch.object(guard.signal, "pidfd_send_signal") as send,
+            ):
+                guard.retire_display_portal("/session")
+                if expected:
+                    send.assert_called_once_with(77, guard.signal.SIGTERM)
+                else:
+                    send.assert_not_called()
+
     def test_loginctl_properties_use_separate_options(self):
         # loginctl accepts repeated -p options but silently ignores a comma list.
         with patch.object(

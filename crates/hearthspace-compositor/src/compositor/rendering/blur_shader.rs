@@ -1,4 +1,5 @@
 //! GPU-only blur of the desktop pixels behind a shell corner.
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::renderer::{
         Bind, Color32F, Frame, Renderer, Texture, TextureFilter,
@@ -18,11 +19,11 @@ pub(super) struct CornerBlurShader {
 }
 
 impl CornerBlurShader {
-    pub(super) fn new(renderer: &mut GlesRenderer, scale: i32) -> Result<Self, GlesError> {
+    pub(super) fn new(renderer: &mut GlesRenderer, scale: OutputScale) -> Result<Self, GlesError> {
         Self::with_kernel(
             renderer,
-            BLUR_PADDING as usize * scale.max(1) as usize,
-            6.0 * f64::from(scale.max(1)),
+            scale.pixels(BLUR_PADDING) as usize,
+            6.0 * f64::from(scale.max(OutputScale::ONE)),
         )
     }
 

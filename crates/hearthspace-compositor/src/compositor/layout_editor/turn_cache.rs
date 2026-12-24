@@ -2,6 +2,7 @@
 use super::turn_element::{self, TurnElement};
 use crate::compositor::rendering::TranslatedHearthspaceRenderElement;
 use hearthspace_common::frame_layout::{Point, Rect};
+use hearthspace_ipc::OutputScale;
 use smithay::{
     backend::{
         allocator::Fourcc,
@@ -24,7 +25,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 #[derive(Default)]
 pub(super) struct TurnCache {
-    renderers: HashMap<(ContextId<GlesTexture>, i32), RendererCache>,
+    renderers: HashMap<(ContextId<GlesTexture>, OutputScale), RendererCache>,
 }
 
 struct RendererCache {
@@ -52,7 +53,7 @@ impl TurnCache {
         &mut self,
         renderer: &GlesRenderer,
         key: &str,
-        scale: i32,
+        scale: OutputScale,
         delta: Point,
     ) {
         if let Some(capture) = self
@@ -72,7 +73,7 @@ impl TurnCache {
         &self,
         renderer: &GlesRenderer,
         key: &str,
-        scale: i32,
+        scale: OutputScale,
     ) -> Option<TurnElement> {
         let cache = self.renderers.get(&(renderer.context_id(), scale))?;
         let capture = cache.groups.get(key)?;
@@ -108,7 +109,7 @@ impl TurnCache {
         bounds: Rect,
         pivot: Point,
         angle: f64,
-        scale: i32,
+        scale: OutputScale,
     ) -> Result<Option<TurnElement>> {
         let cache = self
             .renderers

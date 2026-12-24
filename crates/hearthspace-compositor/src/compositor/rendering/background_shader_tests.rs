@@ -73,7 +73,7 @@ fn glsl_dots_keep_theme_pixels_and_logical_spacing_at_both_densities() {
                     None,
                     ShaderView {
                         output: view((0, 0)),
-                        density,
+                        density: density.into(),
                         camera: CanvasPoint { x: 0, y: 0 },
                         zoom: 1.,
                         mode,
@@ -120,7 +120,7 @@ fn dots_remain_canvas_anchored_on_offset_outputs_and_large_negative_pans() {
             None,
             ShaderView {
                 output: view(origin),
-                density: 2,
+                density: 2.into(),
                 camera,
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -137,7 +137,7 @@ fn dots_remain_canvas_anchored_on_offset_outputs_and_large_negative_pans() {
             None,
             ShaderView {
                 output: view(origin),
-                density: 2,
+                density: 2.into(),
                 camera: CanvasPoint {
                     x: camera.x + 1,
                     y: camera.y,
@@ -158,7 +158,7 @@ fn dots_remain_canvas_anchored_on_offset_outputs_and_large_negative_pans() {
             None,
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 2.,
                 mode: ColorMode::Light,
@@ -181,7 +181,7 @@ fn a_static_shader_reuses_identity_and_commit_until_its_view_or_theme_changes() 
             None,
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -194,7 +194,7 @@ fn a_static_shader_reuses_identity_and_commit_until_its_view_or_theme_changes() 
             None,
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -209,7 +209,7 @@ fn a_static_shader_reuses_identity_and_commit_until_its_view_or_theme_changes() 
             None,
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 1, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -279,7 +279,7 @@ fn invalid_glsl_falls_back_to_dots_then_a_reload_recovers_and_enforces_opacity()
             Some(file.to_str().unwrap()),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -303,7 +303,7 @@ fn invalid_glsl_falls_back_to_dots_then_a_reload_recovers_and_enforces_opacity()
             Some(file.to_str().unwrap()),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -330,7 +330,7 @@ fn time_uniform_changes_real_shader_pixels_and_context_replacement_recompiles() 
             Some(file.to_str().unwrap()),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -346,7 +346,7 @@ fn time_uniform_changes_real_shader_pixels_and_context_replacement_recompiles() 
             Some(file.to_str().unwrap()),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
@@ -361,7 +361,7 @@ fn time_uniform_changes_real_shader_pixels_and_context_replacement_recompiles() 
             Some(file.to_str().unwrap()),
             ShaderView {
                 output: view((0, 0)),
-                density: 1,
+                density: 1.into(),
                 camera: CanvasPoint { x: 0, y: 0 },
                 zoom: 1.,
                 mode: ColorMode::Light,
