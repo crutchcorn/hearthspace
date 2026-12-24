@@ -1,5 +1,6 @@
 """Exercise the native docked keyboard against real GTK editors and a PTY."""
 
+import json
 import subprocess
 import sys
 import time
@@ -7,6 +8,8 @@ from contextlib import ExitStack
 
 from .clipboard import ClipboardRun, stop_client
 from .control import ControlError
+from .daily_checks import read_line
+from .keyboard_apps import check
 from .viewport_fixture import set_viewport
 
 
@@ -25,6 +28,7 @@ def targets(output):
         "a": (width * 0.10, top + 51 + row * 1.5),
         "c": (width * 0.40, top + 51 + row * 2.5),
         "v": (width * 0.50, top + 51 + row * 2.5),
+        "Shift": (width * 0.08, top + 51 + row * 2.5),
         "Back": (width * 0.92, top + 51 + row * 2.5),
         "Ctrl": (width * 0.045, top + 51 + row * 3.5),
         "Emoji": (width - 73, top + 27),
@@ -59,7 +63,11 @@ def editor(run, keys, backend):
         tap(run.control, window["x"] + 80, window["y"] + 120)
     else:
         run.control.request("toggle-keyboard")
-    time.sleep(1)
+    panel = run.smoke.until(
+        "mapped keyboard", lambda: run.control.status().get("soft_keyboard")
+    )
+    if panel["automatic"] != (backend == "wayland"):
+        raise ControlError(f"unexpected activation for {backend}")
     run.smoke.capture(f"{backend}-open")
     keys("q")
     run.wait(client, "keyboard letter", lambda s: s.get("text") == "q")
@@ -80,6 +88,14 @@ def editor(run, keys, backend):
         run.smoke.record(
             "unsupported", backend=backend, feature="emoji keysym", observed=text
         )
+    if backend == "x11":
+        # The explicit GTK sequence must work even when the keysym path fails.
+        before = state["clipboard_revision"]
+        keys("Emoji", "Ctrl", "Shift", "😀", "Emoji", "a")
+        text += "😀a"
+        state = run.wait(client, "GTK Unicode entry", lambda s: s.get("text") == text)
+        if state["clipboard_revision"] != before:
+            raise ControlError("Unicode entry replaced the clipboard")
     run.smoke.capture(f"{backend}-typed")
     keys("Ctrl", "a", "Ctrl", "c")
     run.wait(
@@ -108,6 +124,9 @@ def editor(run, keys, backend):
     # Leave the automatic keyboard visible when the Wayland client exits.
     stop_client(client["process"])
     run.smoke.until("editor exit", lambda: run.window(client) is None)
+    run.smoke.until(
+        "keyboard dismissed", lambda: not run.control.status().get("soft_keyboard")
+    )
 
 
 INTERRUPT = """
@@ -154,22 +173,63 @@ def terminal(smoke, env, keys):
 
             smoke.until("foreground terminal", focused)
             smoke.control.request("toggle-keyboard")
-            time.sleep(1)
+            smoke.until(
+                "mapped keyboard", lambda: smoke.control.status().get("soft_keyboard")
+            )
             smoke.capture("terminal-open")
             if signal.exists():
                 raise ControlError("unexpected signal before keyboard input")
             keys("Ctrl", "c")
             smoke.until("terminal SIGINT", signal.exists)
             smoke.record("keyboard-interrupt", client="foot", signal="SIGINT")
+            keys("Hide")
         finally:
             stop_client(process)
 
 
-def run_keyboard(smoke, env, fixture):
+def scaled_output(smoke, manifest, output, scale):
+    if manifest.get("isolated_profile") is not True:
+        raise ControlError("scale tests require an isolated profile")
+    name = output["name"]
+    monitor = {
+        "id": name,
+        "name": name,
+        "width": output["width"],
+        "height": output["height"],
+        "scale": scale,
+        "x": 0,
+        "y": 0,
+    }
+    payload = json.dumps({"version": 1, "monitors": [monitor]})
+    reply = read_line(
+        manifest["settings_socket"],
+        f"set display-layout {payload}\n".encode(),
+        smoke.control.deadline,
+    )
+    if not reply.startswith("ok "):
+        raise ControlError(reply)
+    return smoke.until(
+        "isolated display scale",
+        lambda: next(
+            (
+                o
+                for o in smoke.control.status()["outputs"]
+                if o["name"] == name and o["scale"] == scale
+            ),
+            None,
+        ),
+    )
+
+
+def run_keyboard(smoke, env, fixture, manifest):
     outputs = smoke.control.status()["outputs"]
     if len(outputs) != 1:
         raise ControlError("keyboard smoke currently requires one output")
-    points = targets(outputs[0])
+    output = outputs[0]
+    if smoke.args.keyboard_scale:
+        output = scaled_output(smoke, manifest, output, smoke.args.keyboard_scale)
+    smoke.record("keyboard-output", output=output)
+    points = targets(output)
     set_viewport(smoke, x=0, y=0, scale=1)
 
     def keys(*names):
@@ -180,8 +240,13 @@ def run_keyboard(smoke, env, fixture):
                 tap(smoke.control, *points[name])
             time.sleep(0.10)
 
-    with ExitStack() as resources:
-        run = ClipboardRun(smoke, env, fixture, resources)
-        for backend in ("wayland", "x11"):
-            editor(run, keys, backend)
-        terminal(smoke, env, keys)
+    for name in smoke.args.keyboard_apps or ("gtk", "foot"):
+        if name == "gtk":
+            with ExitStack() as resources:
+                run = ClipboardRun(smoke, env, fixture, resources)
+                for backend in ("wayland", "x11"):
+                    editor(run, keys, backend)
+        elif name == "foot":
+            terminal(smoke, env, keys)
+        else:
+            check(smoke, env, name, keys, tap)

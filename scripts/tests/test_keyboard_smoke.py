@@ -3,14 +3,31 @@
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agentlib.control import ControlError
-from agentlib.keyboard_smoke import tap, targets
+from agentlib.keyboard_smoke import scaled_output, tap, targets
 
 
 class KeyboardSmokeTests(unittest.TestCase):
+    @patch("agentlib.keyboard_smoke.read_line")
+    def test_scale_requires_isolation_and_a_confirmed_change(self, request):
+        smoke = Mock()
+        output = {"name": "panel", "width": 1920, "height": 1200}
+        with self.assertRaisesRegex(ControlError, "isolated"):
+            scaled_output(smoke, {}, output, 1.5)
+        request.assert_not_called()
+        manifest = {"isolated_profile": True, "settings_socket": "private"}
+        request.return_value = "err invalid display layout"
+        with self.assertRaisesRegex(ControlError, "invalid display layout"):
+            scaled_output(smoke, manifest, output, 1.5)
+        smoke.until.assert_not_called()
+        request.return_value = "ok test false"
+        smoke.control.status.return_value = {"outputs": [{**output, "scale": 1.5}]}
+        smoke.until.side_effect = lambda _, condition: condition()
+        self.assertEqual(scaled_output(smoke, manifest, output, 1.5)["scale"], 1.5)
+
     def test_logical_output_origin_moves_all_targets(self):
         for width, height in [(1024, 720), (1280, 800), (2560, 1600)]:
             output = {

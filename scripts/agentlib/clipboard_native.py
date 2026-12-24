@@ -50,7 +50,7 @@ def run(args):
         }
         env.pop("DBUS_SESSION_BUS_PID", None)
         if args.keyboard:
-            run_keyboard(smoke, env, fixture)
+            run_keyboard(smoke, env, fixture, manifest)
         else:
             run_clipboard(smoke, env, fixture)
     except BaseException as failure:
@@ -79,7 +79,21 @@ def main():
         action="store_true",
         help="exercise on-screen input in GTK and foot in an isolated profile",
     )
+    parser.add_argument(
+        "--keyboard-apps",
+        nargs="+",
+        choices=("gtk", "foot", "qt", "firefox", "electron", "game"),
+        help="run selected on-screen keyboard checks",
+    )
+    parser.add_argument(
+        "--keyboard-scale",
+        type=float,
+        choices=(1, 1.25, 1.5, 1.75, 2),
+        help="set the isolated test output scale",
+    )
     args = parser.parse_args()
+    if args.keyboard_apps or args.keyboard_scale:
+        args.keyboard = True
     try:
         run(args)
         return 0
