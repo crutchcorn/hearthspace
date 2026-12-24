@@ -203,6 +203,15 @@ impl App {
             && !self.session_locked()
             && window_app_id(&self.windows[index].surface).as_deref() == Some(&self.soft.panel.id)
     }
+    pub(super) fn keyboard_status(&self) -> Option<serde_json::Value> {
+        self.keyboard_ready().then(|| {
+            serde_json::json!({
+                "automatic": self.soft.automatic, "output":self.soft.output,
+                "x":self.soft.origin.x,"y":self.soft.origin.y,
+                "width":self.soft.panel.width,"height":self.soft.panel.height,
+            })
+        })
+    }
     fn keyboard_ready(&self) -> bool {
         self.windows.iter().enumerate().any(|(i, w)| {
             w.mapped && w.kind == ManagedWindowKind::SoftKeyboard && self.keyboard_surface(i)
@@ -258,41 +267,8 @@ impl App {
                 self.soft.cursor = self.editor_cursor();
             }
             let outputs = self.capture_outputs();
-            let at = |point| {
-                outputs.iter().find(|o| {
-                    Rectangle::new(
-                        (o.logical_x, o.logical_y).into(),
-                        (o.logical_width, o.logical_height).into(),
-                    )
-                    .contains(point)
-                })
-            };
-            let target = self
-                .soft
-                .cursor
-                .and_then(|rect| at(rect.loc))
-                .or_else(|| {
-                    outputs
-                        .iter()
-                        .find(|o| self.soft.output.as_ref() == Some(&o.name))
-                })
-                .or_else(|| {
-                    at(self
-                        .soft
-                        .anchor
-                        .unwrap_or_else(|| self.pointer_location.to_i32_round()))
-                })
-                .or_else(|| outputs.first());
-            if let Some(o) = target {
-                self.soft.output = Some(o.name.clone());
-                self.soft.place(
-                    (o.logical_x, o.logical_y).into(),
-                    o.logical_width,
-                    o.logical_height,
-                );
-            } else {
-                self.soft.hide();
-            }
+            self.soft
+                .place_on_output(&outputs, self.pointer_location.to_i32_round());
             if !self.keyboard_ready() && self.soft.held.values().any(|held| *held) {
                 self.soft.cancel();
             }
