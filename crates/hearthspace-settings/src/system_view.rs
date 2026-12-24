@@ -45,6 +45,7 @@ pub(crate) fn view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
             .gap(8.0.px()),
         ),
         state.frame_settings.message().map(|message| note(palette, message)),
+        crate::camera::view(state),
     ))
     .cross_axis_alignment(CrossAxisAlignment::Stretch)
     .gap(27.0.px())

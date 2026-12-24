@@ -9,6 +9,7 @@ mod background_preview;
 mod background_shader_status;
 mod background_thumbnail;
 mod background_view;
+mod camera;
 mod cli;
 mod display_mode_dialog;
 mod display_modes;

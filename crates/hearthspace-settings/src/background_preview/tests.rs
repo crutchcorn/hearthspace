@@ -111,6 +111,7 @@ fn category_navigation_works_while_loading_and_reentry_keeps_the_cached_preview(
         preferences: Default::default(),
         appearance_theme: Default::default(),
         navigation: Default::default(),
+        camera: Default::default(),
         frame_settings: Default::default(),
         display_layout: Default::default(),
         activation_listener: None,

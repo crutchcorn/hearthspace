@@ -38,6 +38,7 @@ fn state() -> (tempfile::TempDir, SettingsApp) {
         activation_listener: None,
         ai: Default::default(),
         favorites,
+        camera: Default::default(),
         frame_settings: Default::default(),
         display_layout: Default::default(),
         saved_monitors: settings.monitors.clone(),

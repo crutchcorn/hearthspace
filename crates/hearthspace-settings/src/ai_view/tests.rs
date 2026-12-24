@@ -31,6 +31,7 @@ fn state() -> (tempfile::TempDir, SettingsApp) {
             preferences: Default::default(),
             appearance_theme: Default::default(),
             navigation: Default::default(),
+            camera: Default::default(),
             frame_settings: Default::default(),
             display_layout: Default::default(),
             activation_listener: None,
