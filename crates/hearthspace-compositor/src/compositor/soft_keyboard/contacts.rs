@@ -79,7 +79,7 @@ impl App {
             Action::Layout(mode) => {
                 self.soft.panel.mode = mode;
                 self.soft.dirty = true;
-                self.soft.cancel();
+                self.soft.cancel_touches();
             }
             Action::Stroke(code, mods) if code <= 127 && mods <= 15 => self.stroke(code, mods),
             Action::Text(value) => {

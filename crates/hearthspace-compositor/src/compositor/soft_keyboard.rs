@@ -94,10 +94,17 @@ impl Keyboard {
         }
         None
     }
-    fn cancel(&mut self) {
+    fn retire_contacts(&mut self) {
         self.epoch = self.epoch.wrapping_add(1);
         self.held.values_mut().for_each(|held| *held = false);
         self.pending.clear();
+    }
+    fn cancel_touches(&mut self) {
+        self.retire_contacts();
+        self.pending.push(Input::CancelTouches);
+    }
+    fn cancel(&mut self) {
+        self.retire_contacts();
         self.pending.push(Input::Cancel);
     }
     pub(super) fn focus_changed(&mut self) {
@@ -157,7 +164,9 @@ impl Keyboard {
             );
         }
         if (width, height) != (self.panel.width, self.panel.height) || pos != self.origin {
-            self.cancel();
+            // The ensuing Show cancels timers and touches. Placement does
+            // not invalidate the surrounding text received before opening.
+            self.cancel_touches();
             self.dirty = true;
             self.origin = pos;
             if (width, height) != (self.panel.width, self.panel.height) {
@@ -310,7 +319,9 @@ impl App {
 impl TextInputActivation for App {
     fn activated(&mut self, _: Option<(ContentHint, ContentPurpose)>) {
         if self.soft.visible {
-            self.soft.cancel();
+            // Activate already reset the IME. This commit can also contain
+            // the new field's only surrounding-text snapshot.
+            self.soft.cancel_touches();
         }
     }
 

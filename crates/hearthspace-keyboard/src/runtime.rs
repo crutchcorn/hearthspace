@@ -16,6 +16,7 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
     let mut keyboard = Controller::default();
     let mut player = Player::default();
     let mut visible = false;
+    let mut checked_encoder = false;
     let mut bytes = [0; 4096];
     let mut epoch = 0;
     let mut modified = false;
@@ -44,7 +45,15 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
             modified = request.modified;
             match request.input {
                 Input::Hide => visible = false,
-                Input::Show { .. } => visible = true,
+                Input::Show { .. } => {
+                    visible = true;
+                    if !checked_encoder {
+                        checked_encoder = true;
+                        if let Some(worker) = futo::Worker::configured() {
+                            keyboard.install_encoder(Box::new(worker));
+                        }
+                    }
+                }
                 _ => {}
             }
             (request.serial, request.input)

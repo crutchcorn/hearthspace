@@ -37,6 +37,10 @@ impl MapClient {
     pub(in super::super) fn context(&mut self, private: bool) {
         self.typing_context("ae\u{301}", private);
     }
+    pub(in super::super) fn reactivate_with_context(&mut self, text: &str) {
+        self.state.text.input.as_ref().unwrap().enable();
+        self.typing_context(text, false);
+    }
     pub(in super::super) fn typing_context(&mut self, text: &str, private: bool) {
         self.set_editor(text, private, false);
     }

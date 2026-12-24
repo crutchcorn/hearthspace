@@ -1,4 +1,5 @@
 //! Client-side keyboard logic. No compositor or shell state lives here.
+pub mod futo;
 mod ime;
 use hearthspace_keyboard_engine::{Action, Input};
 pub use ime::KeyboardIme;

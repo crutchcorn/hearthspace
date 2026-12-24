@@ -128,3 +128,62 @@ fn predictive_edges_require_public_touch_and_unmodified_input() {
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }
+
+#[test]
+fn swipe_commits_one_word_and_replaces_it_only_after_the_editor_echoes_it() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    client.typing_context("", false);
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id.clone(), (1280, 344), (0, 0), GREEN);
+
+    let gesture = || {
+        for (i, ch) in "helo".chars().enumerate() {
+            let k = panel
+                .cells()
+                .into_iter()
+                .find(|c| c.key == ch.to_string())
+                .unwrap();
+            let x = (k.x + k.w * 0.5) as i32;
+            let y = (456. + k.y + k.h * 0.5) as i32;
+            let event = if i == 0 { "touch-down" } else { "touch-motion" };
+            action(&compositor, format!("{event} test 0 {x} {y}"));
+        }
+        action(&compositor, "touch-up test 0");
+    };
+    gesture();
+    assert_eq!(client.commits(), &["hello"]);
+    client.typing_context("hello", false);
+    let choices = loop {
+        let p = next_panel(&events).unwrap();
+        if !p.suggestions.is_empty() && p.trail.is_empty() {
+            break p;
+        }
+    };
+    let choice = &choices.suggestions[0];
+    let k = choices
+        .cells()
+        .into_iter()
+        .find(|c| c.key == format!("Suggest:{choice}"))
+        .unwrap();
+    click(&compositor, k.x + k.w / 2., 456. + k.y + k.h / 2.);
+    assert_eq!(client.commits(), &["hello", choice.as_str()]);
+    assert_eq!(client.deletions().0, &[(5, 0)]);
+    client.reactivate_with_context("");
+    gesture();
+    assert_eq!(client.commits().last().unwrap(), "hello");
+    client.set_editor("", false, true);
+    gesture();
+    assert_eq!(client.commits().len(), 3);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}

@@ -288,6 +288,60 @@ pub(super) fn window(id: WindowId, panel: &Panel, p: Palette) -> WindowView<Stat
     }
     let w = panel.width as f64;
     let h = panel.height as f64;
+    if !panel.trail.is_empty() {
+        use xilem::masonry::{
+            imaging::Painter,
+            kurbo::{BezPath, Cap, Circle, Join, Stroke},
+        };
+        let points = panel.trail.clone();
+        let trail = xilem::view::canvas(move |_: &mut State, _, scene, _| {
+            let mut path = BezPath::new();
+            for (i, &[x, y]) in points.iter().enumerate() {
+                let pt = (x as f64, y as f64);
+                if i == 0 {
+                    path.move_to(pt)
+                } else {
+                    path.line_to(pt)
+                }
+            }
+            let mut painter = Painter::new(scene);
+            let stroke = Stroke::new(7.).with_caps(Cap::Round).with_join(Join::Round);
+            painter
+                .stroke(&path, &stroke, p.accent_base.with_alpha(0.75))
+                .draw();
+            if let Some(&[x, y]) = points.last() {
+                painter
+                    .fill(Circle::new((x as f64, y as f64), 10.), p.accent_base)
+                    .draw();
+            }
+        });
+        layers.push(
+            sized_box(trail)
+                .fixed_width(w.px())
+                .fixed_height(h.px())
+                .boxed(),
+        );
+    }
+    if panel.futo && panel.menu {
+        let top = if h < 240. { 39. } else { 54. };
+        let item = ((h - top - 12.) / 5.).min(40.);
+        let mw = (panel.key_width() - 100.).clamp(90., 210.);
+        let x = panel
+            .cells()
+            .into_iter()
+            .find(|c| c.key == "Dock")
+            .unwrap()
+            .x;
+        layers.push(
+            transformed(
+                label("Powered by FUTO Swipe")
+                    .text_size(((mw - 10.) / 13.).min(13.) as f32)
+                    .color(p.text),
+            )
+            .translate((x, top + 4.5 * item))
+            .boxed(),
+        );
+    }
     let content = sized_box(zstack(layers).alignment(UnitPoint::TOP_LEFT))
         .fixed_width(w.px())
         .fixed_height(h.px());

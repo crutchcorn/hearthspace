@@ -265,6 +265,12 @@ impl KeyboardIme {
                 self.state.prediction.forget();
                 None
             }
+            Action::Swipe(words) => {
+                if !modified && let Some(edit) = self.state.prediction.swipe(words) {
+                    self.submit(Edit::Replace(edit));
+                }
+                None
+            }
             Action::Suggest(word) => {
                 if !modified && let Some(edit) = self.state.prediction.choose(&word) {
                     self.submit(Edit::Replace(edit));
