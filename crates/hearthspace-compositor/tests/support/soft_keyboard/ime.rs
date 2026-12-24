@@ -35,6 +35,18 @@ fn backspace_consumes_one_fresh_public_grapheme_and_shortcuts_stay_physical() {
     action(&compositor, "key-up 29");
     assert_eq!(&client.keys()[10..], &[29, 46, 46, 29]);
     assert!(client.commits().is_empty());
+    client.typing_context("é teh", false);
+    tap("Space");
+    assert_eq!(client.commits(), &["the "]);
+    assert_eq!(client.deletions().0, &[(3, 0), (3, 0)]);
+    client.typing_context("é the ", false);
+    tap("Back");
+    assert_eq!(client.commits(), &["the ", "teh"]);
+    assert_eq!(client.deletions().0, &[(3, 0), (3, 0), (4, 0)]);
+    client.typing_context("teh", true);
+    tap("Space");
+    assert_eq!(client.commits(), &["the ", "teh", " "]);
+    assert_eq!(client.deletions().0.len(), 3);
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }

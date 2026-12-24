@@ -1,4 +1,7 @@
-use hearthspace_keyboard_engine::{Action, Field};
+use hearthspace_keyboard_engine::{
+    Action, Controller, Field,
+    prediction::{Predictor, Replacement},
+};
 use std::os::unix::net::UnixStream;
 use wayland_client::{
     Connection, Dispatch, EventQueue, QueueHandle, delegate_noop,
@@ -30,6 +33,10 @@ struct State {
     reset: bool,
     field: Field,
     composing: bool,
+    prediction: Predictor,
+    context_changed: bool,
+    pending: Option<(String, u32, u32)>,
+    hints: Option<ContentHint>,
 }
 
 delegate_noop!(State: ignore WlSeat);
@@ -76,18 +83,28 @@ impl Dispatch<ZwpInputMethodV2, ()> for State {
 
 impl State {
     fn update(&mut self, event: Event) {
+        self.context_changed |= matches!(
+            event,
+            Event::ContentType { .. }
+                | Event::SurroundingText { .. }
+                | Event::TextChangeCause { .. }
+        );
         match event {
             Event::Activate | Event::Deactivate | Event::Unavailable => {
                 self.reset = true;
                 self.active = matches!(event, Event::Activate);
                 self.composing = false;
                 self.field = Field::default();
+                self.pending = None;
+                self.hints = None;
+                self.prediction.clear();
             }
             Event::ContentType { hint, purpose } => {
                 let ordinary = matches!(
                     purpose.into_result(),
                     Ok(ContentPurpose::Normal | ContentPurpose::Alpha)
                 );
+                self.hints = hint.into_result().ok();
                 let sensitive = !hint.into_result().is_ok_and(|h| {
                     !h.intersects(ContentHint::SensitiveData | ContentHint::HiddenText)
                 });
@@ -97,10 +114,35 @@ impl State {
                 text,
                 cursor,
                 anchor,
-            } => self.field.surrounding(&text, cursor, anchor),
+            } => {
+                self.field.surrounding(&text, cursor, anchor);
+                self.pending = Some((text, cursor, anchor));
+            }
             Event::Done => {
                 self.serial = self.serial.wrapping_add(1);
+                // GTK follows a text commit with a rectangle-only commit.
+                // It advances the serial without replacing editor state.
+                if !std::mem::take(&mut self.context_changed) {
+                    return;
+                }
                 self.field.done();
+                if let Some((text, cursor, anchor)) = self
+                    .pending
+                    .take()
+                    .filter(|_| self.active && self.field.allows_context())
+                {
+                    self.prediction.update(
+                        text,
+                        cursor,
+                        anchor,
+                        self.hints
+                            .is_some_and(|h| h.contains(ContentHint::Completion)),
+                        self.hints
+                            .is_some_and(|h| h.contains(ContentHint::Spellcheck)),
+                    );
+                } else {
+                    self.prediction.clear();
+                }
             }
             _ => {}
         }
@@ -152,13 +194,28 @@ impl KeyboardIme {
         Ok(())
     }
 
+    pub fn refresh(&self, controller: &mut Controller) {
+        controller.refresh_predictions(&self.state.prediction);
+    }
+    pub fn clear_predictions(&mut self) {
+        self.state.prediction.clear();
+        self.state.field.take_previous();
+    }
     fn submit(&mut self, edit: Edit<'_>) -> bool {
         let s = &mut self.state;
         let Some(method) = s.method.as_ref().filter(|_| s.active) else {
             return false;
         };
         match edit {
+            Edit::Replace(edit) => {
+                if edit.before > 0 {
+                    method.delete_surrounding_text(edit.before, 0);
+                }
+                method.commit_string(edit.text);
+                s.composing = false;
+            }
             Edit::Commit(text) => {
+                s.prediction.clear();
                 method.commit_string(text.to_owned());
                 s.composing = false;
             }
@@ -166,6 +223,7 @@ impl KeyboardIme {
                 if text.is_empty() && !s.composing {
                     return false;
                 }
+                s.prediction.clear();
                 let end = text.len() as i32;
                 method.set_preedit_string(text.to_owned(), end, end);
                 s.composing = !text.is_empty();
@@ -187,6 +245,7 @@ impl KeyboardIme {
 }
 
 enum Edit<'a> {
+    Replace(Replacement),
     Commit(&'a str),
     Preedit(&'a str),
     Back,
@@ -198,10 +257,45 @@ impl KeyboardIme {
             return None;
         }
         match action {
-            Action::Printable(text, code, mods) => (modified || !self.submit(Edit::Commit(&text)))
-                .then_some(Action::Stroke(code, mods)),
+            Action::Learn => {
+                self.state.prediction.toggle_learning();
+                None
+            }
+            Action::Forget => {
+                self.state.prediction.forget();
+                None
+            }
+            Action::Suggest(word) => {
+                if !modified && let Some(edit) = self.state.prediction.choose(&word) {
+                    self.submit(Edit::Replace(edit));
+                }
+                None
+            }
+            Action::Printable(text, code, mods) => {
+                if modified {
+                    self.clear_predictions();
+                    return Some(Action::Stroke(code, mods));
+                }
+                let edit = self.state.prediction.printable(&text);
+                (!self.submit(Edit::Replace(edit))).then_some(Action::Stroke(code, mods))
+            }
+            Action::Stroke(..) => {
+                self.clear_predictions();
+                Some(action)
+            }
             Action::Text(text) => (!self.submit(Edit::Commit(&text))).then_some(Action::Text(text)),
-            Action::Back => (modified || !self.submit(Edit::Back)).then_some(Action::Stroke(14, 0)),
+            Action::Back => {
+                if modified {
+                    self.clear_predictions();
+                    return Some(Action::Stroke(14, 0));
+                }
+                let edit = self
+                    .state
+                    .prediction
+                    .undo()
+                    .map_or(Edit::Back, Edit::Replace);
+                (!self.submit(edit)).then_some(Action::Stroke(14, 0))
+            }
             Action::Preedit(text) => {
                 self.submit(Edit::Preedit(&text));
                 None
@@ -214,6 +308,45 @@ impl KeyboardIme {
 mod tests {
     use super::*;
     use wayland_client::WEnum;
+    #[test]
+    fn permission_is_applied_before_predicting_even_when_text_arrives_first() {
+        let mut s = State::default();
+        s.update(Event::Activate);
+        s.prediction.toggle_learning();
+        for (purpose, hint, allowed) in [
+            (ContentPurpose::Normal, ContentHint::empty(), true),
+            (ContentPurpose::Normal, ContentHint::SensitiveData, false),
+            (ContentPurpose::Alpha, ContentHint::empty(), true),
+            (ContentPurpose::Normal, ContentHint::HiddenText, false),
+            (ContentPurpose::Password, ContentHint::empty(), false),
+            (ContentPurpose::Pin, ContentHint::empty(), false),
+            (ContentPurpose::Terminal, ContentHint::empty(), false),
+        ] {
+            s.update(Event::SurroundingText {
+                text: "teh".into(),
+                cursor: 3,
+                anchor: 3,
+            });
+            s.update(Event::ContentType {
+                hint: WEnum::Value(hint | ContentHint::Spellcheck | ContentHint::Completion),
+                purpose: WEnum::Value(purpose),
+            });
+            s.update(Event::Done);
+            let serial = s.serial;
+            s.update(Event::Done);
+            assert_eq!(s.serial, serial + 1);
+            assert!(s.pending.is_none());
+            assert_eq!(!s.prediction.suggestions().is_empty(), allowed);
+            assert_eq!(
+                s.prediction.printable(" ").before,
+                if allowed { 3 } else { 0 }
+            );
+        }
+        s.update(Event::Deactivate);
+        assert!(s.prediction.suggestions().is_empty());
+        assert!(s.prediction.undo().is_none());
+    }
+
     #[test]
     fn context_requires_explicit_public_field_and_valid_cursor() {
         let mut state = State::default();

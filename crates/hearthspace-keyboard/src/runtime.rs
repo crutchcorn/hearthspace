@@ -51,6 +51,9 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
         } else {
             (ime.serial(), Input::Tick)
         };
+        if matches!(input, Input::Hide | Input::Cancel) {
+            ime.clear_predictions();
+        }
         for action in keyboard.process(input) {
             if let Action::Media(key) = action {
                 player.play(match key.as_str() {
@@ -64,6 +67,7 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
                     .await?;
             }
         }
+        ime.refresh(&mut keyboard);
         let panel = &mut keyboard.panel;
         if visible && panel.page == Page::Media {
             let capabilities = player.poll();

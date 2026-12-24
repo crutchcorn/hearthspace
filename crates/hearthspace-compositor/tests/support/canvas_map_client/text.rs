@@ -35,16 +35,20 @@ impl MapClient {
         self.sync();
     }
     pub(in super::super) fn context(&mut self, private: bool) {
+        self.typing_context("ae\u{301}", private);
+    }
+    pub(in super::super) fn typing_context(&mut self, text: &str, private: bool) {
         use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
             ContentHint, ContentPurpose,
         };
         let input = self.state.text.input.as_ref().unwrap();
-        input.set_surrounding_text("ae\u{301}".into(), 4, 4);
+        let n = text.len() as i32;
+        input.set_surrounding_text(text.into(), n, n);
         input.set_content_type(
             if private {
                 ContentHint::SensitiveData
             } else {
-                ContentHint::Completion
+                ContentHint::Completion | ContentHint::Spellcheck
             },
             ContentPurpose::Normal,
         );

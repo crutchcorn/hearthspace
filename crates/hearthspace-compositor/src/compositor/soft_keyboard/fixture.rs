@@ -40,10 +40,14 @@ impl App {
             .flush(Some(f.client.clone()))
             .unwrap();
         f.ime.receive().unwrap();
+        f.ime.refresh(&mut f.engine);
     }
     pub(super) fn fixture_input(&mut self, request: Request) {
         self.sync_fixture();
         let f = self.soft.fixture.as_mut().unwrap();
+        if matches!(request.input, Input::Hide | Input::Cancel) {
+            f.ime.clear_predictions();
+        }
         let actions = f
             .engine
             .process(request.input)

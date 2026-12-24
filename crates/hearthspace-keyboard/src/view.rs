@@ -21,7 +21,12 @@ use xilem::{
 type View = Box<AnyWidgetView<State>>;
 
 fn caption(panel: &Panel, key: &str) -> String {
+    if let Some(word) = key.strip_prefix("Suggest:") {
+        return word.to_owned();
+    }
     match key {
+        "Learn" if panel.learning => "Learn on",
+        "Learn" => "Learn off",
         "Dock" => "Docked",
         "Float" => "Floating",
         "Enter" => "↵",
@@ -105,7 +110,10 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         p.accent_soft
     } else if special
         || c.role == Role::Switch
-        || matches!(key, "Edit" | "Done" | "Paste" | "Gap+" | "Gap−")
+        || matches!(
+            key,
+            "Edit" | "Done" | "Paste" | "Gap+" | "Gap−" | "Learn" | "Forget"
+        )
     {
         p.utility_key()
     } else if matches!(c.role, Role::Key | Role::Backdrop) {
@@ -139,6 +147,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
     };
     let title = caption(panel, key);
     let size = match key {
+        _ if key.starts_with("Suggest:") => (c.w * 1.4 / title.len() as f64).clamp(9., 16.),
         "Space" if compact => 10.,
         "Shift" | "Back" | "Super" | "Emoji" => 21.,
         "Enter" => 20.,
@@ -202,7 +211,10 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         "Hand" => "Move keyboard to the left",
         "Clear" => "Clear emoji search",
         "Hide" => "Hide keyboard",
-        k => k,
+        "Learn" if panel.learning => "Disable learning and forget learned words",
+        "Learn" => "Learn words until the keyboard exits",
+        "Forget" => "Forget learned words",
+        k => k.strip_prefix("Suggest:").unwrap_or(k),
     };
     let control = button_surface(
         semantic_button(
