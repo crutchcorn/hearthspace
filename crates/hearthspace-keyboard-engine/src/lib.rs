@@ -2,6 +2,7 @@
 mod controller;
 mod gestures;
 mod keys;
+mod targets;
 pub use controller::*;
 mod layout;
 pub use layout::{Cell, Role};
@@ -62,6 +63,8 @@ pub struct Panel {
     pub suggestions: Vec<String>,
     #[serde(default)]
     pub learning: bool,
+    #[serde(default)]
+    pub fixed_targets: bool,
     pub media: [bool; 3],
 }
 impl Default for Panel {
@@ -88,6 +91,7 @@ impl Default for Panel {
             strip: 0,
             suggestions: vec![],
             learning: false,
+            fixed_targets: false,
             media: [false; 3],
         }
     }

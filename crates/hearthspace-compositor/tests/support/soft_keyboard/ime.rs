@@ -86,3 +86,45 @@ fn long_press_cancels_on_lift_away_or_new_field() {
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }
+
+#[test]
+fn predictive_edges_require_public_touch_and_unmodified_input() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id.clone(), (1280, 344), (0, 0), GREEN);
+
+    let r = panel.cells().into_iter().find(|k| k.key == "r").unwrap();
+    let x = r.x.ceil() as i32;
+    let y = (456. + r.y + r.h / 2.) as i32;
+    let touch = || {
+        action(&compositor, format!("touch-down test 0 {x} {y}"));
+        action(&compositor, "touch-up test 0");
+    };
+    client.typing_context("th", false);
+    touch();
+    assert_eq!(client.commits(), &["e"]);
+    client.set_editor("th", false, true);
+    touch();
+    client.typing_context("th", true);
+    touch();
+    client.typing_context("th", false);
+    click(&compositor, x.into(), y.into());
+    assert_eq!(client.commits(), &["e", "r", "r", "r"]);
+    client.typing_context("th", false);
+    action(&compositor, "key-down 29");
+    touch();
+    action(&compositor, "key-up 29");
+    assert_eq!(client.keys(), &[29, 19, 19, 29]);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}

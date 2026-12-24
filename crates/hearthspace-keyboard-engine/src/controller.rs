@@ -9,6 +9,7 @@ use unicode_segmentation::UnicodeSegmentation;
 pub(crate) type Contact = (String, i32);
 pub(crate) struct Press {
     pub(crate) key: String,
+    pub(crate) target: Option<char>,
     pub(crate) start: Location,
     pub(crate) last: Location,
     pub(crate) next: Instant,
@@ -58,11 +59,18 @@ pub struct Controller {
     pub dirty: bool,
     pub(crate) held: HashMap<Contact, Press>,
     pub(crate) sticky: u8,
+    pub(crate) letters: [f64; 26],
     pub(crate) actions: Vec<Action>,
 }
 
 impl Controller {
     pub fn refresh_predictions(&mut self, predictor: &prediction::Predictor) {
+        if self.letters != predictor.letters {
+            self.letters = predictor.letters;
+            for press in self.held.values_mut() {
+                press.target = None;
+            }
+        }
         if self.panel.suggestions != predictor.suggestions()
             || self.panel.learning != predictor.learning()
         {
@@ -72,6 +80,14 @@ impl Controller {
         }
     }
     pub fn process(&mut self, input: Input) -> Vec<Action> {
+        self.process_with_modifiers(input, false)
+    }
+    pub fn process_with_modifiers(&mut self, input: Input, modified: bool) -> Vec<Action> {
+        if modified {
+            for press in self.held.values_mut() {
+                press.target = None;
+            }
+        }
         match input {
             Input::Show {
                 id,
@@ -91,13 +107,14 @@ impl Controller {
                     mode: self.panel.mode,
                     left: self.panel.left,
                     gap: self.panel.gap,
+                    fixed_targets: self.panel.fixed_targets,
                     ..Panel::default()
                 };
             }
             Input::Cancel => self.cancel(),
             Input::CancelContact(device, slot) => self.cancel_contact(&device, slot),
             Input::CancelDevice(device) => self.cancel_device(&device),
-            Input::Down(device, slot, pos) => self.down((device, slot), pos.into()),
+            Input::Down(device, slot, pos) => self.down((device, slot), pos.into(), modified),
             Input::Motion(device, slot, pos) => self.motion(&device, slot, pos.into()),
             Input::Up(device, slot) => self.up(&device, slot),
             Input::Tick => self.repeat_keyboard(Instant::now()),

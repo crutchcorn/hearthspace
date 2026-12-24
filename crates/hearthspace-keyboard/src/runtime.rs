@@ -54,7 +54,8 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
         if matches!(input, Input::Hide | Input::Cancel) {
             ime.clear_predictions();
         }
-        for action in keyboard.process(input) {
+        ime.refresh(&mut keyboard);
+        for action in keyboard.process_with_modifiers(input, modified) {
             if let Action::Media(key) = action {
                 player.play(match key.as_str() {
                     "Previous" => Transport::Previous,

@@ -25,6 +25,8 @@ fn caption(panel: &Panel, key: &str) -> String {
         return word.to_owned();
     }
     match key {
+        "Targets" if panel.fixed_targets => "Fixed taps",
+        "Targets" => "Smart taps",
         "Learn" if panel.learning => "Learn on",
         "Learn" => "Learn off",
         "Dock" => "Docked",
@@ -112,7 +114,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         || c.role == Role::Switch
         || matches!(
             key,
-            "Edit" | "Done" | "Paste" | "Gap+" | "Gap−" | "Learn" | "Forget"
+            "Edit" | "Done" | "Paste" | "Gap+" | "Gap−" | "Learn" | "Forget" | "Targets"
         )
     {
         p.utility_key()
@@ -214,6 +216,8 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         "Learn" if panel.learning => "Disable learning and forget learned words",
         "Learn" => "Learn words until the keyboard exits",
         "Forget" => "Forget learned words",
+        "Targets" if panel.fixed_targets => "Enable predictive touch targets",
+        "Targets" => "Disable predictive touch targets",
         k => k.strip_prefix("Suggest:").unwrap_or(k),
     };
     let control = button_surface(

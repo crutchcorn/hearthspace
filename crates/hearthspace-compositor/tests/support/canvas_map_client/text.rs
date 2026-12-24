@@ -38,6 +38,9 @@ impl MapClient {
         self.typing_context("ae\u{301}", private);
     }
     pub(in super::super) fn typing_context(&mut self, text: &str, private: bool) {
+        self.set_editor(text, private, false);
+    }
+    pub(in super::super) fn set_editor(&mut self, text: &str, private: bool, password: bool) {
         use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
             ContentHint, ContentPurpose,
         };
@@ -50,7 +53,11 @@ impl MapClient {
             } else {
                 ContentHint::Completion | ContentHint::Spellcheck
             },
-            ContentPurpose::Normal,
+            if password {
+                ContentPurpose::Password
+            } else {
+                ContentPurpose::Normal
+            },
         );
         input.commit();
         self.sync();

@@ -190,7 +190,7 @@ impl Panel {
             }
         }
         if self.menu {
-            let item = ((h - top - 12.) / 4.).min(40.);
+            let item = ((h - top - 12.) / 5.).min(40.);
             let mw = (w - 100.).clamp(90., 210.);
             cells.push(Cell::new(
                 "",
@@ -198,7 +198,7 @@ impl Panel {
                 x,
                 top,
                 mw + 100.,
-                item * 4. + 10.,
+                item * 5. + 10.,
             ));
             for (i, name) in ["Dock", "Float", "Split", "One-handed"].iter().enumerate() {
                 cells.push(Cell::new(
@@ -210,7 +210,10 @@ impl Panel {
                     item,
                 ));
             }
-            for (i, key) in ["Gap−", "Gap+", "Learn", "Forget"].iter().enumerate() {
+            for (i, key) in ["Gap−", "Gap+", "Learn", "Forget", "Targets"]
+                .iter()
+                .enumerate()
+            {
                 if i < 2 && self.mode != Mode::Split {
                     continue;
                 }

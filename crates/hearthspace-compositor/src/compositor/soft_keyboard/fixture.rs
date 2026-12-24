@@ -50,7 +50,7 @@ impl App {
         }
         let actions = f
             .engine
-            .process(request.input)
+            .process_with_modifiers(request.input, request.modified)
             .into_iter()
             .filter_map(|a| f.ime.route(a, request.modified, request.serial))
             .collect::<Vec<_>>();

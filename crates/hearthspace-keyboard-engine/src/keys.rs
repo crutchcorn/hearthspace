@@ -115,6 +115,11 @@ impl Controller {
             return;
         }
         match key {
+            "Targets" => {
+                panel.fixed_targets = !panel.fixed_targets;
+                k.cancel();
+                return;
+            }
             "Track" => return,
             "Dots" => {
                 let page = match panel.page {

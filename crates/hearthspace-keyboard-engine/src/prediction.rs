@@ -7,6 +7,7 @@ pub struct Predictor {
     current: Option<Context>,
     expected: Option<Echo>,
     suggestions: Vec<String>,
+    pub(crate) letters: [f64; 26],
     learning: bool,
     personal: HashMap<String, u32>,
 }
@@ -118,6 +119,7 @@ impl Predictor {
         self.current = None;
         self.expected = None;
         self.suggestions.clear();
+        self.letters = [0.; 26];
     }
     pub fn update(&mut self, text: String, cursor: u32, anchor: u32, complete: bool, spell: bool) {
         let expected = self.expected.take();
@@ -161,6 +163,15 @@ impl Predictor {
             return;
         }
         let lower = word.to_ascii_lowercase();
+        self.letters = if c.complete
+            && word.len() >= 2
+            && word == lower
+            && !matches!(c.history, History::Rejected)
+        {
+            ENGLISH.letters(&prior.to_ascii_lowercase(), word)
+        } else {
+            [0.; 26]
+        };
         let mut results = ENGLISH.rank(
             &prior.to_ascii_lowercase(),
             &lower,
@@ -220,6 +231,7 @@ impl Predictor {
         };
         self.expected = Some(c.echo(&edit, History::Undo(original.into(), word.len() as u32)));
         self.current = None;
+        self.letters = [0.; 26];
         self.suggestions.clear();
         Some(edit)
     }

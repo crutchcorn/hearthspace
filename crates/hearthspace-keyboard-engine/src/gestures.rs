@@ -27,7 +27,14 @@ impl Controller {
     fn hit(&self, pos: Location) -> Option<String> {
         self.panel.hit(pos.x, pos.y)
     }
-    fn begin(&mut self, id: Contact, key: String, pos: Location, now: Instant) {
+    fn begin(
+        &mut self,
+        id: Contact,
+        key: String,
+        pos: Location,
+        now: Instant,
+        target: Option<char>,
+    ) {
         if modifier(&key).is_none() {
             for p in self.held.values_mut() {
                 if modifier(&p.key).is_some() {
@@ -39,6 +46,7 @@ impl Controller {
             id,
             Press {
                 key,
+                target,
                 start: pos,
                 last: pos,
                 next: now + Duration::from_millis(420),
@@ -51,13 +59,18 @@ impl Controller {
     }
 }
 impl Controller {
-    pub(crate) fn down(&mut self, id: Contact, pos: Location) {
+    pub(crate) fn down(&mut self, id: Contact, pos: Location, modified: bool) {
         if !self.panel.choices.is_empty() {
             return;
         }
         let key = self.hit(pos).unwrap_or_default();
         self.panel.hover = None;
-        self.begin(id, key, pos, Instant::now());
+        let target = if modified || id.0.is_empty() {
+            None
+        } else {
+            self.touch_target(&key, pos)
+        };
+        self.begin(id, key, pos, Instant::now(), target);
     }
     pub(crate) fn motion(&mut self, device: &str, slot: i32, at: Location) {
         let id = (device.to_owned(), slot);
@@ -163,7 +176,16 @@ impl Controller {
                 .hit(p.last)
                 .is_some_and(|name| name.eq_ignore_ascii_case(&p.key))
         {
-            self.key_action(&p.key, p.mods);
+            // Retain the physical key for long presses, drags and shortcuts.
+            if let Some(target) = p.target
+                && p.mods == 0
+                && Instant::now() < p.next
+                && (p.start == p.last || self.touch_target(&p.key, p.last) == Some(target))
+            {
+                self.key_action(&target.to_string(), 0);
+            } else {
+                self.key_action(&p.key, p.mods);
+            }
         }
         self.refresh_mods();
     }
@@ -174,6 +196,7 @@ impl Controller {
             if now < p.next {
                 continue;
             }
+            p.target = None;
             p.next = now + Duration::from_millis(85);
             if matches!(p.key.as_str(), "Back" | "Vol+" | "Vol−" | "Bright" | "Dim") {
                 let at = p.last;

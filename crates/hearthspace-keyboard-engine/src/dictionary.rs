@@ -43,6 +43,37 @@ impl Dictionary {
         self.words.contains_key(word)
     }
 
+    fn completions<'a>(
+        &'a self,
+        prefix: &'a str,
+    ) -> impl Iterator<Item = (&'static str, u32)> + 'a {
+        self.words
+            .range::<str, _>((
+                std::ops::Bound::Included(prefix),
+                std::ops::Bound::Unbounded,
+            ))
+            .take_while(move |(w, _)| w.starts_with(prefix))
+            .map(|(&w, &n)| (w, n))
+    }
+
+    // Count all matching continuations, including words outside the toolbar.
+    pub fn letters(&self, previous: &str, prefix: &str) -> [f64; 26] {
+        let mut counts = [0.; 26];
+        let context = self.next.get(previous);
+        for (word, n) in self.completions(prefix) {
+            if let Some(&letter) = word.as_bytes().get(prefix.len()) {
+                let pair = context
+                    .and_then(|c| c.get(word))
+                    .copied()
+                    .unwrap_or_default();
+                counts[(letter - b'a') as usize] += f64::from(n + 100 * pair);
+            }
+        }
+        let total = counts.iter().sum::<f64>();
+        // Discount rare prefixes instead of treating a single obscure match as certain.
+        counts.map(|n| n / (total + 25.))
+    }
+
     pub fn rank(
         &self,
         previous: &str,
@@ -79,14 +110,7 @@ impl Dictionary {
                     add(word, true);
                 }
             } else {
-                for (&word, _) in self
-                    .words
-                    .range::<str, _>((
-                        std::ops::Bound::Included(prefix),
-                        std::ops::Bound::Unbounded,
-                    ))
-                    .take_while(|(w, _)| w.starts_with(prefix))
-                {
+                for (word, _) in self.completions(prefix) {
                     add(word, true);
                 }
                 for (word, n) in personal {
