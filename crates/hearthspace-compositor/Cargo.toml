@@ -69,6 +69,8 @@ png = "0.18.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 rustix = { version = "1.1.6", features = ["process", "fs"] }
+memmap2 = "0.9.12"
+zeroize = "1.9.2"
 smithay = { git = "https://github.com/Smithay/smithay", rev = "5c2ba4132556a08abc70ae1771d275ec2cfc031f", default-features = false, features = ["desktop", "renderer_gl", "wayland_frontend"] }
 tiny-skia = "0.12.0"
 tracing = "0.1.44"

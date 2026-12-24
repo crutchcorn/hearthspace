@@ -2827,6 +2827,7 @@ dependencies = [
  "imaging_vello",
  "masonry",
  "masonry_winit",
+ "memmap2",
  "pkg-config",
  "png 0.18.1",
  "proptest",
@@ -2853,6 +2854,7 @@ dependencies = [
  "x11rb",
  "xcursor",
  "xilem",
+ "zeroize",
 ]
 
 [[package]]

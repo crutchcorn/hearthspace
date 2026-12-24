@@ -2,19 +2,22 @@
 use super::App;
 use smithay::wayland::selection::data_device::request_data_device_client_selection;
 use std::{
-    io::{self, Read},
+    io,
     os::unix::net::UnixStream,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
 mod clean;
+mod locked;
+use locked::LockedBuffer;
 
 const LIMIT: usize = 20;
 const MAX: usize = 16 * 1024;
 #[derive(Default)]
 pub(in crate::compositor) struct History {
     next: u64,
-    entries: Vec<(u64, String)>,
+    entries: Vec<(u64, Arc<LockedBuffer>)>,
     offered: Option<String>,
     current_mime: Option<String>,
     clean: Option<clean::Job>,
@@ -25,18 +28,19 @@ pub(in crate::compositor) struct History {
 struct Transfer {
     id: u64,
     reader: UnixStream,
-    bytes: Vec<u8>,
+    bytes: LockedBuffer,
     deadline: Instant,
 }
 impl Transfer {
     fn request(app: &App, mime: String, id: u64) -> Option<Self> {
+        let bytes = LockedBuffer::transfer().ok()?;
         let (reader, writer) = UnixStream::pair().ok()?;
         reader.set_nonblocking(true).ok()?;
         request_data_device_client_selection(&app._seat, mime, writer.into()).ok()?;
         Some(Self {
             id,
             reader,
-            bytes: vec![],
+            bytes,
             deadline: Instant::now() + Duration::from_secs(2),
         })
     }
@@ -44,16 +48,7 @@ impl Transfer {
         if Instant::now() >= self.deadline {
             return Err(io::ErrorKind::TimedOut.into());
         }
-        let mut buf = [0; 4096];
-        loop {
-            match self.reader.read(&mut buf) {
-                Ok(0) => return Ok(true),
-                Ok(n) if self.bytes.len() + n <= MAX => self.bytes.extend_from_slice(&buf[..n]),
-                Ok(_) => return Err(io::ErrorKind::InvalidData.into()),
-                Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(false),
-                Err(e) => return Err(e),
-            }
-        }
+        self.bytes.read_from(&mut self.reader)
     }
 }
 
@@ -110,42 +105,40 @@ impl History {
         self.current_mime = None;
         self.offered = None;
         self.next += 1;
-        self.insert(self.next, bytes);
+        if let Some(buffer) = LockedBuffer::copy(bytes) {
+            self.insert(self.next, buffer);
+        }
     }
-    fn insert(&mut self, id: u64, bytes: &[u8]) {
-        if bytes.is_empty() || bytes.len() > MAX || bytes.contains(&0) {
+    fn insert(&mut self, id: u64, buffer: LockedBuffer) {
+        let bytes = buffer.bytes();
+        if bytes.is_empty() || bytes.contains(&0) || buffer.text().is_none() {
             return;
         }
-        let Ok(text) = std::str::from_utf8(bytes) else {
-            return;
-        };
         if self
             .entries
             .iter()
-            .any(|(newer, value)| *newer > id && value == text)
+            .any(|(newer, value)| *newer > id && value.bytes() == bytes)
         {
             return;
         }
-        self.entries.retain(|(_, value)| value != text);
+        self.entries.retain(|(_, value)| value.bytes() != bytes);
         let pos = self.entries.partition_point(|(other, _)| *other > id);
-        self.entries.insert(pos, (id, text.to_owned()));
+        self.entries.insert(pos, (id, Arc::new(buffer)));
         self.entries.truncate(LIMIT);
         self.changed = true;
     }
-    pub(in crate::compositor) fn entries(&self) -> &[(u64, String)] {
+    pub(in crate::compositor) fn entries(&self) -> &[(u64, Arc<LockedBuffer>)] {
         &self.entries
     }
     fn poll(&mut self) {
-        let mut pending = std::mem::take(&mut self.transfers);
-        pending.retain_mut(|t| match t.poll() {
-            Ok(true) => {
-                self.insert(t.id, &t.bytes);
-                false
+        let pending = std::mem::take(&mut self.transfers);
+        for mut t in pending {
+            match t.poll() {
+                Ok(true) => self.insert(t.id, t.bytes),
+                Ok(false) => self.transfers.push(t),
+                Err(_) => {}
             }
-            Ok(false) => true,
-            Err(_) => false,
-        });
-        self.transfers = pending;
+        }
     }
 }
 impl App {
@@ -181,16 +174,19 @@ mod tests {
             h.record(n.to_string().as_bytes());
         }
         assert_eq!(h.entries.len(), LIMIT);
-        assert_eq!(h.entries.last().unwrap().1, "1");
+        assert_eq!(h.entries.last().unwrap().1.text().unwrap(), "1");
         h.record(b"1");
         h.record("🦀\n  ".as_bytes());
         for bytes in [&b""[..], &[255], b"secret\0", &vec![b'x'; MAX + 1]] {
             h.record(bytes);
         }
         assert_eq!(h.entries.len(), LIMIT);
-        assert_eq!(h.entries[0].1, "🦀\n  ");
-        assert_eq!(h.entries[1].1, "1");
-        assert_eq!(h.entries.iter().filter(|e| e.1 == "1").count(), 1);
+        assert_eq!(h.entries[0].1.text().unwrap(), "🦀\n  ");
+        assert_eq!(h.entries[1].1.text().unwrap(), "1");
+        assert_eq!(
+            h.entries.iter().filter(|e| e.1.text() == Some("1")).count(),
+            1
+        );
     }
 
     #[test]
@@ -221,7 +217,7 @@ mod tests {
         h.transfers.push(Transfer {
             id: h.next,
             reader,
-            bytes: Vec::new(),
+            bytes: LockedBuffer::transfer().unwrap(),
             deadline: Instant::now() + Duration::from_secs(2),
         });
         writer
@@ -237,7 +233,13 @@ mod tests {
         slow.write_all(b"lier").unwrap();
         drop(slow);
         h.poll();
-        assert_eq!(h.entries, [(2, "later".into()), (1, "earlier".into())]);
+        assert_eq!(
+            h.entries
+                .iter()
+                .map(|(id, b)| (*id, b.text().unwrap()))
+                .collect::<Vec<_>>(),
+            [(2, "later"), (1, "earlier")]
+        );
         let mut stalled = transfer(&mut h);
         stalled.write_all(b"private").unwrap();
         h.clear();

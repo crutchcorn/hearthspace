@@ -50,6 +50,17 @@ recognized password-manager markers and fields identified as sensitive
 when Wayland text input activates. Apps can copy secrets without marking
 them. Clear history after copying sensitive data from such apps.
 
+The compositor reads history directly into locked memory and wipes each
+buffer before releasing it, including canceled transfers and evicted entries.
+Linux excludes these pages from swap, core dumps and forked children.
+If the compositor cannot secure a new buffer, it skips that entry. Clean
+Copy and Clean Paste also need a protected buffer to read from another
+app. Ordinary copy and paste remain available.
+
+History is still plaintext in memory. These protections apply to the
+compositor’s history buffers. The live clipboard, picker previews, apps
+and system hibernation images can contain separate copies.
+
 The compositor requests plain text asynchronously without taking ownership.
 Once saved, a copy can be selected even if the original app exits. A source
 that closes too early or takes more than two seconds to finish can be

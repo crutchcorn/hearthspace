@@ -86,14 +86,14 @@ impl App {
                 let Some((_, text)) = entries.get(index) else {
                     return;
                 };
-                let text = text.clone();
+                let buffer = text.clone();
+                let Some(text) = buffer.text() else { return };
                 let mods = self.keyboard.modifier_state();
                 if mods.logo || mods.alt || mods.ctrl || mods.shift {
                     return;
                 }
                 self.close_history();
-                if self.copy_clipboard_text(&text).is_ok()
-                    && self.keyboard.current_focus().is_some()
+                if self.copy_clipboard_text(text).is_ok() && self.keyboard.current_focus().is_some()
                 {
                     self.stroke(47, 1);
                 }
@@ -118,7 +118,11 @@ impl App {
             .skip(start)
             .take(HISTORY_ROWS)
             .map(|(id, text)| {
-                let mut chars = text.chars().map(|c| if c.is_control() { ' ' } else { c });
+                let mut chars = text
+                    .text()
+                    .unwrap_or_default()
+                    .chars()
+                    .map(|c| if c.is_control() { ' ' } else { c });
                 let mut preview: String = chars.by_ref().take(64).collect();
                 if chars.next().is_some() {
                     preview.push('…')

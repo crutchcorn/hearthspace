@@ -80,7 +80,7 @@ impl App {
                                 .map(|value| value.clone());
                             if let Some(owned) = owned {
                                 if let SelectionData::Text(bytes) = owned {
-                                    self.finish_clean(&job, &bytes)
+                                    self.finish_clean(job.operation, &job.target, &bytes)
                                 }
                                 return;
                             }
@@ -109,8 +109,7 @@ impl App {
             }
             Phase::Reading(reader) => match reader.poll() {
                 Ok(true) => {
-                    let bytes = std::mem::take(&mut reader.bytes);
-                    self.finish_clean(&job, &bytes);
+                    self.finish_clean(job.operation, &job.target, reader.bytes.bytes());
                     return;
                 }
                 Ok(false) => {}
@@ -120,7 +119,12 @@ impl App {
         self.history.clean = Some(job);
     }
 
-    fn finish_clean(&mut self, job: &Job, bytes: &[u8]) {
+    fn finish_clean(
+        &mut self,
+        operation: CleanClipboard,
+        target_surface: &WlSurface,
+        bytes: &[u8],
+    ) {
         let Ok(text) = std::str::from_utf8(bytes) else {
             return;
         };
@@ -128,11 +132,11 @@ impl App {
             return;
         }
         let clean = hearthspace_common::clean_text::strip_tracking(text);
-        if job.operation == CleanClipboard::Paste && clean.len() <= 4000 {
+        if operation == CleanClipboard::Paste && clean.len() <= 4000 {
             let input = self._seat.text_input();
             let mut committed = false;
             input.with_active_text_input(|editor, target| {
-                if *target == job.target {
+                if target == target_surface {
                     editor.commit_string(Some(clean.clone()));
                     committed = true;
                 }
@@ -142,7 +146,7 @@ impl App {
                 return;
             }
         }
-        if self.copy_clipboard_text(&clean).is_ok() && job.operation == CleanClipboard::Paste {
+        if self.copy_clipboard_text(&clean).is_ok() && operation == CleanClipboard::Paste {
             self.stroke(47, 1);
         }
     }
