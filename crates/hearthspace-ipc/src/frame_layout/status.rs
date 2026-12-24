@@ -110,7 +110,7 @@ pub struct Snapshot {
     pub confirmation: Option<Confirmation>,
     #[serde(default = "confirm_width")]
     pub confirmation_max_width: f64,
-    #[serde(default = "editor_height")]
+    #[serde(default = "confirm_height")]
     pub confirmation_max_height: f64,
     pub outputs: Vec<Output>,
     pub pinned_windows: Vec<PinnedWindow>,
@@ -125,6 +125,9 @@ fn editor_width() -> f64 {
     260.0
 }
 fn editor_height() -> f64 {
+    496.0
+}
+fn confirm_height() -> f64 {
     452.0
 }
 fn confirm_width() -> f64 {

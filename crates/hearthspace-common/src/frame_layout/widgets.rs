@@ -1,5 +1,8 @@
 //! Widget lifetime and mixed-object placement change together under one writer.
-use super::{ClockDateFormat, FrameLayout, LayoutTarget, ObjectPlacement, TargetKind};
+use super::{
+    ClockDateFormat, ClockDisplay, ClockTimeFormat, FrameLayout, LayoutTarget, ObjectPlacement,
+    TargetKind,
+};
 use crate::widgets::{InstanceId, Preferences, WidgetKind, WidgetStore};
 use std::collections::BTreeMap;
 
@@ -43,6 +46,7 @@ impl FrameLayout {
             hide_when_unavailable: false,
             expanded_details: matches!(kind, WidgetKind::Clock | WidgetKind::Notifications),
             clock_date_format: None,
+            clock_time_format: None,
         };
         let id = self
             .widgets
@@ -121,28 +125,60 @@ impl FrameLayout {
             .expect("valid preferences");
     }
 
-    pub fn widget_clock_date_format(&self, id: &str) -> ClockDateFormat {
+    pub fn widget_clock_display(&self, id: &str) -> ClockDisplay {
         let Some(instance) = id
             .parse::<InstanceId>()
             .ok()
             .and_then(|id| self.widgets.get(id))
         else {
-            return self.clock_date_format;
+            return ClockDisplay {
+                date: self.clock_date_format,
+                ..Default::default()
+            };
         };
-        instance
+        let date = instance
             .preferences()
             .clock_date_format
             .as_ref()
             .and_then(|format| {
                 serde_json::from_value(serde_json::Value::String(format.clone())).ok()
             })
-            .unwrap_or(self.clock_date_format)
+            .unwrap_or(self.clock_date_format);
+        ClockDisplay {
+            date,
+            time: instance.preferences().clock_time_format.unwrap_or_default(),
+        }
+    }
+
+    pub fn widget_clock_date_format(&self, id: &str) -> ClockDateFormat {
+        self.widget_clock_display(id).date
     }
 
     pub fn set_widget_clock_date_format(
         &mut self,
         id: &str,
         value: ClockDateFormat,
+    ) -> Result<(), &'static str> {
+        self.update_clock(id, |preferences| {
+            let value = serde_json::to_value(value).expect("serializable date format");
+            preferences.clock_date_format = Some(value.as_str().expect("date format name").into());
+        })
+    }
+
+    pub fn set_widget_clock_time_format(
+        &mut self,
+        id: &str,
+        value: ClockTimeFormat,
+    ) -> Result<(), &'static str> {
+        self.update_clock(id, |preferences| {
+            preferences.clock_time_format = Some(value)
+        })
+    }
+
+    fn update_clock(
+        &mut self,
+        id: &str,
+        update: impl FnOnce(&mut Preferences),
     ) -> Result<(), &'static str> {
         let id = id
             .parse::<InstanceId>()
@@ -152,8 +188,7 @@ impl FrameLayout {
             return Err("widget is not a clock");
         }
         let mut preferences = instance.preferences().clone();
-        let value = serde_json::to_value(value).expect("serializable date format");
-        preferences.clock_date_format = Some(value.as_str().expect("date format name").into());
+        update(&mut preferences);
         self.widgets
             .set_preferences(id, preferences)
             .map_err(|_| "invalid widget preferences")

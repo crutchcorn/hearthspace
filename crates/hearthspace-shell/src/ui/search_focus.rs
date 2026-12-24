@@ -45,7 +45,6 @@ pub(super) fn focus_on_activation<V>(
         target,
         output_key,
         dismiss: ShellState::dismiss_search,
-        back: None,
         cancel_editor: true,
         recover_focus: false,
         navigation: Vec::new(),
@@ -57,18 +56,12 @@ pub(super) struct FocusOnActivation<V> {
     target: FocusTarget,
     output_key: String,
     dismiss: fn(&mut ShellState, &str),
-    back: Option<fn(&mut ShellState, &str)>,
     cancel_editor: bool,
     recover_focus: bool,
     navigation: Vec<FocusTarget>,
 }
 
 impl<V> FocusOnActivation<V> {
-    pub(super) fn with_back(mut self, back: Option<fn(&mut ShellState, &str)>) -> Self {
-        self.back = back;
-        self
-    }
-
     pub(super) fn with_arrow_navigation(mut self, targets: Vec<FocusTarget>) -> Self {
         self.navigation = targets;
         self
@@ -110,7 +103,6 @@ where
             target: self.target.clone(),
             cancel_editor: self.cancel_editor,
             recover_focus: self.recover_focus,
-            back: self.back.is_some(),
             navigation: self.navigation.clone(),
         };
         let pod = Pod::new_with_props(widget, Dimensions::MAX);
@@ -133,7 +125,6 @@ where
         element.widget.target = self.target.clone();
         element.widget.cancel_editor = self.cancel_editor;
         element.widget.recover_focus = self.recover_focus;
-        element.widget.back = self.back.is_some();
         element.widget.navigation.clone_from(&self.navigation);
         ctx.with_id(CONTENT, |ctx| {
             self.inner.rebuild(
@@ -189,12 +180,6 @@ where
                 (self.dismiss)(state, &self.output_key);
                 MessageResult::Action(())
             }
-            None if message.take_message::<GoBack>().is_some() => {
-                if let Some(back) = self.back {
-                    back(state, &self.output_key);
-                }
-                MessageResult::Action(())
-            }
             _ => MessageResult::Stale,
         }
     }
@@ -205,7 +190,6 @@ pub(super) struct SearchFocus {
     target: FocusTarget,
     cancel_editor: bool,
     recover_focus: bool,
-    back: bool,
     navigation: Vec<FocusTarget>,
 }
 
@@ -215,8 +199,6 @@ struct InitializeSearchFocus;
 struct RecoverSearchFocus;
 #[derive(Debug)]
 struct DismissLauncher;
-#[derive(Debug)]
-struct GoBack;
 
 impl SearchFocus {
     fn child_mut<'a>(this: &'a mut WidgetMut<'_, Self>) -> WidgetMut<'a, dyn Widget> {
@@ -282,7 +264,7 @@ impl Widget for SearchFocus {
         _props: &mut xilem::masonry::core::PropertiesMut<'_>,
         event: &TextEvent,
     ) {
-        if navigation::handle(ctx, event, &self.navigation, self.back) {
+        if navigation::handle(ctx, event, &self.navigation) {
             return;
         }
         if matches!(event, TextEvent::WindowFocusChange(true))
@@ -379,7 +361,6 @@ mod tests {
             target: Arc::new(Mutex::new(Some(search_id))),
             cancel_editor: true,
             recover_focus: false,
-            back: false,
             navigation: Vec::new(),
         }
         .prepare()

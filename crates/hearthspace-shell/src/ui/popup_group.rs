@@ -25,6 +25,7 @@ pub(super) fn group<V: WidgetView<ShellState>>(label: impl Into<String>, inner: 
     GroupView {
         label: label.into(),
         inner,
+        focusable: false,
         reset_focus_on_deactivation: false,
         accessibility_bounds: true,
         status: false,
@@ -36,6 +37,7 @@ pub(super) fn group<V: WidgetView<ShellState>>(label: impl Into<String>, inner: 
 pub(super) struct GroupView<V> {
     label: String,
     inner: V,
+    focusable: bool,
     reset_focus_on_deactivation: bool,
     accessibility_bounds: bool,
     status: bool,
@@ -44,6 +46,10 @@ pub(super) struct GroupView<V> {
     heading: Option<usize>,
 }
 impl<V> GroupView<V> {
+    pub(super) fn focusable(mut self) -> Self {
+        self.focusable = true;
+        self
+    }
     pub(super) fn heading(mut self, level: usize) -> Self {
         self.heading = Some(level);
         self
@@ -89,6 +95,7 @@ impl<V: WidgetView<ShellState>> View<ShellState, (), ViewCtx> for GroupView<V> {
             ctx.create_pod(PopupGroup {
                 label: self.label.clone(),
                 inner: inner.new_widget.erased().to_pod(),
+                focusable: self.focusable,
                 reset_focus_on_deactivation: self.reset_focus_on_deactivation,
                 accessibility_bounds: self.accessibility_bounds,
                 status: self.status,
@@ -111,6 +118,7 @@ impl<V: WidgetView<ShellState>> View<ShellState, (), ViewCtx> for GroupView<V> {
             element.widget.label.clone_from(&self.label);
             element.ctx.request_accessibility_update();
         }
+        element.widget.focusable = self.focusable;
         element.widget.reset_focus_on_deactivation = self.reset_focus_on_deactivation;
         if self.heading != previous.heading {
             element.widget.heading = self.heading;
@@ -178,6 +186,7 @@ impl<V: WidgetView<ShellState>> View<ShellState, (), ViewCtx> for GroupView<V> {
 pub(super) struct PopupGroup {
     label: String,
     inner: WidgetPod<dyn Widget>,
+    focusable: bool,
     reset_focus_on_deactivation: bool,
     accessibility_bounds: bool,
     status: bool,
@@ -192,6 +201,9 @@ impl PopupGroup {
 }
 impl Widget for PopupGroup {
     type Action = NoAction;
+    fn accepts_focus(&self) -> bool {
+        self.focusable
+    }
     fn register_children(&mut self, ctx: &mut RegisterCtx<'_>) {
         ctx.register_child(&mut self.inner);
     }

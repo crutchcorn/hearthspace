@@ -8,6 +8,7 @@ fn clock_preferences(format: &str) -> Preferences {
     Preferences {
         hide_when_unavailable: false,
         expanded_details: true,
+        clock_time_format: None,
         clock_date_format: Some(format.to_owned()),
     }
 }

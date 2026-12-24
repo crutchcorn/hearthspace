@@ -13,7 +13,7 @@ impl App {
             confirmation_max_width: 420.,
             confirmation_max_height: 452.,
             editor_max_width: 260.,
-            editor_max_height: 452.,
+            editor_max_height: 496.,
             ..Snapshot::default()
         };
         if !available {

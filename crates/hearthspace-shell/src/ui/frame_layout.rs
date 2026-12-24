@@ -338,18 +338,3 @@ pub(super) fn reconcile(state: &ShellState) {
         });
     }
 }
-
-pub(super) fn popup_widget(state: &ShellState, output: &str, kind: &str) -> Option<String> {
-    let origin = state
-        .frame_layout
-        .popup_origin
-        .as_ref()
-        .filter(|origin| origin.output == output)?;
-    let layout = state
-        .frame_layout
-        .snapshot
-        .outputs
-        .iter()
-        .find(|layout| layout.output == output)?;
-    (layout.layout.widget_kind(&origin.target.id) == Some(kind)).then(|| origin.target.id.clone())
-}
