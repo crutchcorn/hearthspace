@@ -22,6 +22,7 @@ fn state() -> (tempfile::TempDir, SettingsApp) {
         ai: Default::default(),
         favorites,
         frame_settings: Default::default(),
+        keyboard: Default::default(),
         display_layout: Default::default(),
         saved_monitors: Settings::default().monitors,
         settings: Settings::default(),

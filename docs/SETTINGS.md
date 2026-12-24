@@ -14,6 +14,8 @@ Open **Hearthspace Settings** from Apps List to adjust the desktop:
   whole image, and Cover fills it while cropping. The latter three stay still
   while the canvas moves. A photo does not change window positions or grid snapping.
 - **Gestures:** record [drawn app shortcuts](FAVORITE_APPS.md).
+- **Keyboard** controls [on-screen typing](ON_SCREEN_KEYBOARD.md), including
+  smart taps and session-only word learning.
 - **Keyboard shortcuts:** look up the fixed canvas-tool bindings and pointer gestures.
 - **AI:** explicitly enable or remove the local model for
   [gathering similar windows](WINDOW_GROUPS.md#optional-local-model).
@@ -25,6 +27,20 @@ daemon and update connected consumers. Errors remain visible in Settings; a loca
 preview is not proof that a change was saved. Disconnected monitor preferences
 are retained for their return. Narrow windows expose categories through the
 **Settings categories** button.
+
+## Keyboard
+
+Open this page directly with `hearthspace-settings --page keyboard`.
+**Smart taps** starts on. **Learn words** starts off. **Forget learned
+words** clears the current vocabulary while leaving learning on. Turning
+learning off also clears it. Layout, hand and split gap remain available
+on the keyboard. The swipe section identifies the optional FUTO model.
+
+The keyboard process owns these choices even when hidden. Restarting it
+restores defaults. Settings reads the confirmed state while this page is
+open and disables changes if the keyboard disconnects. A same-user Unix
+socket scoped to the session accepts only preference changes, a clear
+command and a status query. No words or gesture paths go to Settings.
 
 ## Keyboard shortcuts
 

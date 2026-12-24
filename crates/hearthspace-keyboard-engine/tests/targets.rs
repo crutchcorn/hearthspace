@@ -100,9 +100,7 @@ fn toggle_survives_hide_without_changing_key_geometry() {
     let mut c = Controller::default();
     let edge = point(&c, "r", 0.);
     for fixed in [true, false] {
-        c.panel.menu = true;
-        let button = point(&c, "Targets", 0.5);
-        tap(&mut c, "test", button);
+        c.set_smart_taps(!fixed);
         c.process(Input::Hide);
         assert_eq!(c.panel.fixed_targets, fixed);
         context(&mut c, "th", true);
@@ -112,4 +110,14 @@ fn toggle_survives_hide_without_changing_key_geometry() {
             if fixed { "r" } else { "e" }
         );
     }
+}
+
+#[test]
+fn changing_target_policy_drops_a_pending_prediction() {
+    let mut c = Controller::default();
+    context(&mut c, "th", true);
+    let edge = point(&c, "r", 0.);
+    c.process(Input::Down("test".into(), 0, edge));
+    c.set_smart_taps(false);
+    assert_eq!(typed(c.process(Input::Up("test".into(), 0))), "r");
 }

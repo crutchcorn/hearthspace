@@ -84,6 +84,7 @@ fn keyboard_navigation_opens_read_only_shortcuts_and_scrolls_to_pointer_shortcut
                 ui.dispatch(&view);
             }
             ui.harness.focus_on_id(Some(ui.button("Gestures")));
+            assert_eq!(next_button(&mut ui, false), ui.button("Keyboard"));
             assert_eq!(next_button(&mut ui, false), ui.button("Keyboard shortcuts"));
             key(&mut ui, NamedKey::Enter);
             ui.dispatch(&view);

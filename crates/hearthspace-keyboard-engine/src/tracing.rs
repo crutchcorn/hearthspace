@@ -121,7 +121,6 @@ impl Controller {
             previous,
             self.encoder.as_deref_mut(),
         );
-        self.panel.futo = self.encoder.as_ref().is_some_and(|model| model.active());
         if !result.is_empty() {
             self.actions.push(Action::Swipe(result));
         }

@@ -194,6 +194,13 @@ impl KeyboardIme {
         Ok(())
     }
 
+    pub(super) fn configure(
+        &mut self,
+        controller: &mut Controller,
+        operation: hearthspace_ipc::keyboard::Operation,
+    ) -> hearthspace_ipc::keyboard::Snapshot {
+        super::preferences::apply(controller, &mut self.state.prediction, operation)
+    }
     pub fn refresh(&self, controller: &mut Controller) {
         controller.refresh_predictions(&self.state.prediction);
     }
@@ -257,14 +264,6 @@ impl KeyboardIme {
             return None;
         }
         match action {
-            Action::Learn => {
-                self.state.prediction.toggle_learning();
-                None
-            }
-            Action::Forget => {
-                self.state.prediction.forget();
-                None
-            }
             Action::Swipe(words) => {
                 if !modified && let Some(edit) = self.state.prediction.swipe(words) {
                     self.submit(Edit::Replace(edit));

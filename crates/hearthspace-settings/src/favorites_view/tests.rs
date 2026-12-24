@@ -25,6 +25,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
             appearance_theme: Default::default(),
             navigation: Default::default(),
             frame_settings: Default::default(),
+            keyboard: Default::default(),
             display_layout: Default::default(),
             activation_listener: None,
             ai: crate::ai::AiSettings::default(),

@@ -197,8 +197,12 @@ impl Panel {
                 Role::Backdrop,
                 x,
                 top,
-                mw + 100.,
-                item * 5. + 10.,
+                if self.mode == Mode::Split {
+                    mw + 100.
+                } else {
+                    mw
+                },
+                item * 4. + 10.,
             ));
             for (i, name) in ["Dock", "Float", "Split", "One-handed"].iter().enumerate() {
                 cells.push(Cell::new(
@@ -210,11 +214,8 @@ impl Panel {
                     item,
                 ));
             }
-            for (i, key) in ["Gap−", "Gap+", "Learn", "Forget", "Targets"]
-                .iter()
-                .enumerate()
-            {
-                if i < 2 && self.mode != Mode::Split {
+            for (i, key) in ["Gap−", "Gap+"].iter().enumerate() {
+                if self.mode != Mode::Split {
                     continue;
                 }
                 cells.push(Cell::new(

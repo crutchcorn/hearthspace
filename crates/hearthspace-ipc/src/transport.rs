@@ -42,7 +42,10 @@ pub fn request_line(path: &Path, request: &str, timeout: Duration) -> io::Result
 
 /// Even connecting must be nonblocking: a full AF_UNIX backlog otherwise blocks.
 pub fn connect_until(path: &Path, deadline: Instant) -> io::Result<UnixStream> {
-    let address = UnixAddr::new(path)?;
+    connect_addr_until(UnixAddr::new(path)?, deadline)
+}
+
+pub(crate) fn connect_addr_until(address: UnixAddr, deadline: Instant) -> io::Result<UnixStream> {
     loop {
         remaining(deadline)?;
         let fd = socket(

@@ -81,16 +81,16 @@ on Space or punctuation. Press Back immediately to restore the original text,
 including after a manual choice. Pressing Space again keeps the rejected spelling.
 Undo requires an editor that confirms the exact replacement and caret position.
 
-To personalize completions, open **Keyboard layout** and tap **Learn off**
-to switch it on. This remembers up to 512 lowercase words typed entirely on
-this keyboard in fields requesting completion. **Forget** clears them while
-keeping learning enabled. Switching learning off or restarting the keyboard
+To personalize completions, turn on **Learn words** in **Settings → Keyboard**.
+This remembers up to 512 lowercase words typed entirely on this keyboard
+in fields requesting completion. **Forget learned words** clears them
+while keeping learning enabled. Switching learning off or restarting the keyboard
 also clears them. The keyboard starts with learning off.
 
 ## Predictive touch targets
 
-**Smart taps** is on by default. Open **Keyboard layout** and tap **Smart taps**
-to switch to **Fixed taps**. The choice lasts until the keyboard exits. This
+**Smart taps** is on by default. Turn it off in **Settings → Keyboard**
+to use fixed targets. The choice lasts until the keyboard exits. This
 setting leaves word suggestions, correction and learning unchanged.
 
 After two or more lowercase letters in a field requesting completion, a tap
@@ -123,14 +123,26 @@ Swipe typing requires a public text or alphabetic field with a fresh
 text-input-v3 surrounding-text update, the completion hint and no selection.
 It works at the end of text or before a word boundary. It currently targets
 lowercase English. Use individual taps for names and words outside the
-dictionary. **Fixed taps** changes tap targeting independently of swiping.
+dictionary. Turning off **Smart taps** leaves swipe typing enabled.
 
 The built-in decoder works offline. For better recognition and a larger
 vocabulary, install the [optional FUTO Swipe encoder](DEPENDENCIES.md#optional-swipe-encoder).
-After a successful model-assisted swipe, the layout menu shows **Powered by
-FUTO Swipe**. The keyboard uses the built-in decoder while the model starts
+**Settings → Keyboard** shows **Powered by FUTO Swipe** after the first
+model-assisted swipe. The keyboard uses the built-in decoder while the model starts
 or if it fails. The local model process receives only normalized coordinates
 and key centers. Text context stays in the Rust engine.
+
+The keyboard starts the optional worker in the background on first show.
+The native worker loads an ExecuTorch program and uses one XNNPACK thread.
+It accepts 64 touch points and 26 key centers over a private socket and
+returns 32 frames of letter and blank scores. Older Python installations
+use the same protocol. The Rust decoder handles word ranking in both cases.
+
+[Window grouping](WINDOW_GROUPS.md#optional-local-model) sends titles to a
+D1 GGUF model through Ollama. Its decision API does not expose the tensor
+inputs and outputs that the swipe model needs. The two features share
+streaming SHA-256 hashing in `hearthspace-common` and load independently.
+Swipe typing never starts Ollama or sends it a gesture.
 
 See the [recorded gesture replay](../crates/hearthspace-keyboard-engine/data/README.md#swipe-replay)
 for accuracy, latency and limitations.

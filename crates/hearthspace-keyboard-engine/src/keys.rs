@@ -46,15 +46,6 @@ impl Controller {
             }
             return;
         }
-        if matches!(key, "Learn" | "Forget") {
-            k.actions.push(if key == "Learn" {
-                Action::Learn
-            } else {
-                Action::Forget
-            });
-            k.cancel();
-            return;
-        }
         let layer = match key {
             "123" => Some(Layer::Numbers),
             "#+=" => Some(Layer::Symbols),
@@ -115,11 +106,6 @@ impl Controller {
             return;
         }
         match key {
-            "Targets" => {
-                panel.fixed_targets = !panel.fixed_targets;
-                k.cancel();
-                return;
-            }
             "Track" => return,
             "Dots" => {
                 let page = match panel.page {

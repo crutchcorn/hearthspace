@@ -260,7 +260,7 @@ No display settings, driver parameters, or kernel modules need changing.
 [Swipe typing](ON_SCREEN_KEYBOARD.md#swipe-typing) includes an offline Rust
 decoder. To add the [FUTO Swipe Model](https://huggingface.co/futo-org/futo-swipe),
 review the [model terms](https://huggingface.co/futo-org/futo-swipe/blob/main/LICENSE.md).
-The weights require visible attribution. Keep the layout menu notice in builds
+The weights require visible attribution. Keep the Settings → Keyboard notice in builds
 using the encoder. The repository contains neither weights nor Android code.
 
 The recommended Linux x86-64 worker links ExecuTorch and XNNPACK into a
@@ -288,9 +288,8 @@ without arguments. Allow about 1.1 GiB plus download caches for that option.
 The installer creates `$XDG_DATA_HOME/hearthspace/swipe` (normally
 `~/.local/share/hearthspace/swipe`) and refuses to replace an existing
 directory. It checks the model, vocabulary and license against pinned hashes.
-The keyboard
-checks for this installation when first shown. Restart the keyboard or start
-a new session after installing.
+The keyboard checks for this installation when first shown. Restart the
+keyboard or start a new session after installing.
 
 To revert, move that directory outside the lookup path and restart the
 keyboard. Remove the moved directory when no longer needed. A failed install

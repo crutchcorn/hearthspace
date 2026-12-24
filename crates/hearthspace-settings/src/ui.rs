@@ -31,6 +31,10 @@ pub(crate) fn app_logic(state: &mut SettingsApp) -> impl WidgetView<SettingsApp>
         .synchronize_path(state.settings.background_shader_path.as_deref());
     let content = settings_view(state);
     let content = fork(content, crate::background_shader_status::task());
+    let content = fork(
+        content,
+        (state.selected_category == SettingsCategory::Keyboard).then(crate::keyboard::task),
+    );
     let content = fork(content, crate::frame_settings::task());
     let content = fork(content, crate::settings_backend::task());
     let content = fork(content, crate::display_modes::task());
@@ -142,22 +146,24 @@ pub(crate) fn settings_view(state: &SettingsApp) -> impl WidgetView<SettingsApp>
     )
 }
 
+const CATEGORIES: [(SettingsCategory, Icon); 8] = [
+    (SettingsCategory::Appearance, Icon::Appearance),
+    (SettingsCategory::Displays, Icon::Monitor),
+    (SettingsCategory::Background, Icon::Photo),
+    (SettingsCategory::Gestures, Icon::GestureStroke),
+    (SettingsCategory::Keyboard, Icon::Backspace),
+    (SettingsCategory::KeyboardShortcuts, Icon::List),
+    (SettingsCategory::Ai, Icon::Processor),
+    (SettingsCategory::System, Icon::Sliders),
+];
+
 fn sidebar_view(state: &SettingsApp) -> impl WidgetView<SettingsApp> + use<> {
     let palette = state.palette();
     let mut navigation_palette = palette;
     if state.navigation.compact() {
         navigation_palette.button_hover = palette.raised_button_hover;
     }
-    let items = [
-        (SettingsCategory::Appearance, Icon::Appearance),
-        (SettingsCategory::Displays, Icon::Monitor),
-        (SettingsCategory::Background, Icon::Photo),
-        (SettingsCategory::Gestures, Icon::GestureStroke),
-        (SettingsCategory::KeyboardShortcuts, Icon::List),
-        (SettingsCategory::Ai, Icon::Processor),
-        (SettingsCategory::System, Icon::Sliders),
-    ]
-    .map(|(category, glyph)| {
+    let items = CATEGORIES.map(|(category, glyph)| {
         let selected = state.selected_category == category;
         let tint = if selected {
             palette.accent_decorative
@@ -259,6 +265,7 @@ fn selected_category_view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>
         SettingsCategory::Displays => crate::display_view::view(state),
         SettingsCategory::Background => crate::background_view::view(state),
         SettingsCategory::Gestures => crate::favorites_view::view(state),
+        SettingsCategory::Keyboard => crate::keyboard::view(state),
         SettingsCategory::KeyboardShortcuts => crate::shortcuts_view::view(state),
         SettingsCategory::Ai => crate::ai_view::view(state),
         SettingsCategory::System => crate::system_view::view(state),

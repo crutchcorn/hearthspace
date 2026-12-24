@@ -25,10 +25,6 @@ fn caption(panel: &Panel, key: &str) -> String {
         return word.to_owned();
     }
     match key {
-        "Targets" if panel.fixed_targets => "Fixed taps",
-        "Targets" => "Smart taps",
-        "Learn" if panel.learning => "Learn on",
-        "Learn" => "Learn off",
         "Dock" => "Docked",
         "Float" => "Floating",
         "Enter" => "↵",
@@ -112,10 +108,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         p.accent_soft
     } else if special
         || c.role == Role::Switch
-        || matches!(
-            key,
-            "Edit" | "Done" | "Paste" | "Gap+" | "Gap−" | "Learn" | "Forget" | "Targets"
-        )
+        || matches!(key, "Edit" | "Done" | "Paste" | "Gap+" | "Gap−")
     {
         p.utility_key()
     } else if matches!(c.role, Role::Key | Role::Backdrop) {
@@ -213,11 +206,6 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         "Hand" => "Move keyboard to the left",
         "Clear" => "Clear emoji search",
         "Hide" => "Hide keyboard",
-        "Learn" if panel.learning => "Disable learning and forget learned words",
-        "Learn" => "Learn words until the keyboard exits",
-        "Forget" => "Forget learned words",
-        "Targets" if panel.fixed_targets => "Enable predictive touch targets",
-        "Targets" => "Disable predictive touch targets",
         k => k.strip_prefix("Suggest:").unwrap_or(k),
     };
     let control = button_surface(
@@ -320,26 +308,6 @@ pub(super) fn window(id: WindowId, panel: &Panel, p: Palette) -> WindowView<Stat
                 .fixed_width(w.px())
                 .fixed_height(h.px())
                 .boxed(),
-        );
-    }
-    if panel.futo && panel.menu {
-        let top = if h < 240. { 39. } else { 54. };
-        let item = ((h - top - 12.) / 5.).min(40.);
-        let mw = (panel.key_width() - 100.).clamp(90., 210.);
-        let x = panel
-            .cells()
-            .into_iter()
-            .find(|c| c.key == "Dock")
-            .unwrap()
-            .x;
-        layers.push(
-            transformed(
-                label("Powered by FUTO Swipe")
-                    .text_size(((mw - 10.) / 13.).min(13.) as f32)
-                    .color(p.text),
-            )
-            .translate((x, top + 4.5 * item))
-            .boxed(),
         );
     }
     let content = sized_box(zstack(layers).alignment(UnitPoint::TOP_LEFT))

@@ -14,6 +14,7 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
     let events = unsafe { AsyncFd::register_with_interest(fd, tokio::io::Interest::READABLE) }
         .map_err(io::Error::from)?;
     let mut keyboard = Controller::default();
+    let mut preferences = preferences::listen();
     let mut player = Player::default();
     let mut visible = false;
 
@@ -25,6 +26,12 @@ pub(super) async fn drive(proxy: MessageProxy<Option<Panel>>) -> io::Result<()> 
     loop {
         let timeout = keyboard.timeout();
         let packet = tokio::select! {
+            Some((operation,reply))=preferences.recv()=>{
+                if reply.is_closed(){continue;}
+                let _=reply.send(ime.configure(&mut keyboard,operation));
+                if operation==hearthspace_ipc::keyboard::Operation::Read{continue;}
+                None
+            }
             Ok(Some(worker))=&mut encoder, if loader.is_none() && !encoder.is_terminated()=> {
                 keyboard.install_encoder(Box::new(worker));
                 continue;

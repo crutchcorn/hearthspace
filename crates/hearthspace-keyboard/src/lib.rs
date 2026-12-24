@@ -17,6 +17,7 @@ pub struct Reply {
     pub epoch: u64,
     pub action: Action,
 }
+mod preferences;
 mod runtime;
 pub mod transport;
 mod view;

@@ -50,8 +50,6 @@ pub enum Action {
     Back,
     Swipe(Vec<String>),
     Suggest(String),
-    Learn,
-    Forget,
     Printable(String, u32, u8),
 }
 
@@ -69,6 +67,15 @@ pub struct Controller {
 }
 
 impl Controller {
+    pub fn encoder_active(&self) -> bool {
+        self.encoder.as_ref().is_some_and(|model| model.active())
+    }
+    pub fn set_smart_taps(&mut self, enabled: bool) {
+        self.panel.fixed_targets = !enabled;
+        for press in self.held.values_mut() {
+            press.target = None;
+        }
+    }
     pub fn refresh_predictions(&mut self, predictor: &prediction::Predictor) {
         let context = predictor.swipe_context();
         if self.swipe_context != context {
@@ -81,11 +88,8 @@ impl Controller {
                 press.target = None;
             }
         }
-        if self.panel.suggestions != predictor.suggestions()
-            || self.panel.learning != predictor.learning()
-        {
+        if self.panel.suggestions != predictor.suggestions() {
             self.panel.suggestions = predictor.suggestions().to_vec();
-            self.panel.learning = predictor.learning();
             self.dirty = true;
         }
     }
@@ -118,7 +122,6 @@ impl Controller {
                     mode: self.panel.mode,
                     left: self.panel.left,
                     gap: self.panel.gap,
-                    futo: self.panel.futo,
                     fixed_targets: self.panel.fixed_targets,
                     ..Panel::default()
                 };

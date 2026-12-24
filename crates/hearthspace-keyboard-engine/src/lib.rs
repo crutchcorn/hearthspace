@@ -64,13 +64,9 @@ pub struct Panel {
     #[serde(default)]
     pub suggestions: Vec<String>,
     #[serde(default)]
-    pub learning: bool,
-    #[serde(default)]
     pub fixed_targets: bool,
     #[serde(default)]
     pub trail: Vec<[i32; 2]>,
-    #[serde(default)]
-    pub futo: bool,
     pub media: [bool; 3],
 }
 impl Default for Panel {
@@ -96,10 +92,8 @@ impl Default for Panel {
             playing: false,
             strip: 0,
             suggestions: vec![],
-            learning: false,
             fixed_targets: false,
             trail: vec![],
-            futo: false,
             media: [false; 3],
         }
     }
