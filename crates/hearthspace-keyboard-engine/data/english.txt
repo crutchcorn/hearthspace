@@ -1,0 +1,9461 @@
+a 7141
+abandoned 3
+abhorrence 6
+abilities 6
+able 96
+abode 9
+abominable 7
+abominably 4
+about 422
+above 55
+abroad 6
+abruptly 4
+absence 32
+absent 5
+absolute 19
+absolutely 42
+abstracted 4
+absurd 11
+abundantly 3
+abuse 3
+abusing 3
+abusive 3
+accent 6
+accept 20
+acceptable 6
+acceptance 6
+accepted 19
+accepting 4
+accident 14
+accidental 4
+accidentally 6
+accompanied 9
+accompany 4
+accompanying 3
+accomplished 14
+accomplishment 4
+accomplishments 7
+according 10
+accordingly 5
+account 62
+accounting 4
+accounts 8
+accusations 3
+accuse 4
+accused 6
+accustomed 9
+acknowledge 9
+acknowledged 20
+acknowledgment 4
+acquaintance 73
+acquainted 24
+acquired 3
+across 59
+act 18
+acted 13
+acting 8
+action 15
+actions 11
+active 6
+activity 5
+actual 8
+actually 21
+acute 5
+acutely 5
+adapted 4
+add 17
+added 107
+adding 7
+addition 12
+address 344
+addressed 21
+addresses 6
+addressing 6
+adds 4
+adieu 3
+adjusted 3
+admirable 7
+admirably 4
+admiration 28
+admire 20
+admired 12
+admirer 3
+admires 3
+admiring 4
+admit 14
+admitted 12
+adopt 3
+adopted 3
+adorned 3
+advance 12
+advanced 9
+advantage 43
+advantageously 3
+advantages 12
+adventure 11
+adventures 10
+advertised 4
+advertisement 20
+advice 38
+advisable 8
+advise 17
+advised 4
+affability 4
+affair 35
+affairs 16
+affect 6
+affectation 3
+affected 22
+affection 63
+affectionate 22
+affectionately 5
+affections 5
+affinity 3
+afford 11
+afforded 7
+affront 4
+afraid 99
+after 353
+afternoon 324
+afterwards 53
+again 413
+against 121
+age 35
+aged 4
+agency 4
+agent 8
+agitated 6
+agitation 11
+ago 61
+agony 5
+agree 11
+agreeable 49
+agreeably 3
+agreed 17
+agreeing 3
+agreement 3
+aid 8
+air 107
+akin 3
+alacrity 5
+alarm 26
+alarmed 9
+alarming 5
+alas 7
+alike 3
+alive 26
+all 1416
+alliance 4
+allow 42
+allowance 7
+allowed 37
+allowing 7
+alluded 8
+allusion 9
+almost 93
+alone 70
+along 63
+aloud 18
+already 79
+also 117
+altar 7
+alteration 7
+altered 9
+alternately 3
+alternative 3
+although 29
+altogether 17
+always 215
+am 622
+amazed 4
+amazement 13
+amazing 3
+amends 5
+amiable 42
+amid 14
+amidst 4
+amiss 3
+among 82
+amongst 12
+amount 8
+amply 3
+amuse 8
+amused 9
+amusement 14
+amusements 3
+amusing 7
+an 783
+analysis 4
+ancient 3
+and 8839
+angel 3
+anger 24
+angle 7
+angrily 12
+angry 42
+anguish 3
+animal 13
+animals 13
+animated 7
+animation 4
+announce 6
+announced 10
+announcement 3
+annoyance 3
+annoyed 4
+another 147
+answer 97
+answered 172
+answering 7
+answers 4
+anticipated 4
+anxiety 23
+anxious 44
+anxiously 25
+any 491
+anybody 32
+anyone 59
+anything 167
+anywhere 6
+apartment 8
+aperture 3
+apiece 4
+apologize 5
+apologizing 4
+apology 15
+apothecary 3
+apparent 4
+apparently 7
+appeal 3
+appear 41
+appearance 50
+appeared 69
+appearing 7
+appears 24
+application 12
+applied 13
+apply 9
+applying 5
+appointment 10
+apprehension 12
+approach 12
+approached 14
+approaching 16
+approbation 7
+approve 6
+approved 3
+apron 3
+arches 4
+are 1156
+argument 11
+arguments 6
+arise 8
+arisen 5
+arising 6
+aristocratic 3
+arm 35
+armchair 15
+armed 3
+arms 55
+army 7
+arose 7
+around 50
+aroused 4
+arranged 8
+arrangement 8
+arrangements 4
+arrest 5
+arrested 11
+arrival 34
+arrive 5
+arrived 32
+art 12
+article 7
+articles 6
+arts 6
+as 2490
+ascended 6
+ascertain 3
+ascertaining 4
+ashamed 26
+ashes 4
+aside 11
+ask 104
+asked 259
+asking 25
+asleep 30
+aspect 8
+assembled 9
+assembly 9
+assert 6
+assertion 4
+assertions 3
+assist 9
+assistance 23
+assistant 16
+assisted 5
+assisting 4
+associate 4
+associated 4
+assume 5
+assumed 3
+assurance 15
+assurances 9
+assure 48
+assured 33
+assuring 5
+astonished 19
+astonishment 38
+at 2534
+ate 17
+atone 3
+attach 3
+attached 13
+attachment 27
+attack 6
+attacked 5
+attacks 4
+attempt 36
+attempted 9
+attempting 5
+attempts 6
+attend 8
+attendance 4
+attendant 4
+attended 27
+attending 12
+attention 93
+attentions 30
+attentive 10
+attentively 3
+attic 4
+attitude 3
+attorney 3
+attracted 8
+attractions 6
+attribute 4
+attributed 5
+audience 3
+aunt 95
+author 6
+authoritative 3
+authorities 3
+authority 13
+authorized 3
+avail 3
+available 300
+avenue 3
+average 3
+averse 5
+aversion 3
+avert 3
+avoid 22
+avoided 3
+avoiding 3
+avowal 3
+avowed 3
+awake 7
+awakened 12
+aware 24
+away 315
+awe 4
+awful 6
+awfully 3
+awkward 15
+awkwardness 4
+awoke 5
+axe 28
+baboon 4
+baby 19
+bachelor 6
+back 621
+backed 5
+backgammon 3
+backward 9
+bad 42
+bade 10
+badly 12
+baffled 3
+bag 13
+balanced 3
+bald 3
+ball 45
+balloon 24
+balls 10
+band 23
+bands 3
+banish 3
+banished 3
+bank 16
+banker 12
+banking 3
+banks 6
+bar 11
+bare 5
+barely 3
+bark 10
+barked 4
+barking 5
+barmaid 3
+barred 7
+bars 5
+basin 3
+basket 27
+bat 3
+bath 3
+bathing 4
+bats 4
+battered 5
+battle 4
+be 2204
+bear 39
+beard 5
+bearing 11
+bears 10
+beast 17
+beasts 18
+beat 15
+beaten 7
+beating 6
+beauties 7
+beautiful 71
+beautifully 10
+beauty 39
+became 68
+because 404
+become 29
+becomes 11
+becoming 5
+bed 68
+bedroom 18
+bedrooms 3
+beds 5
+beeches 3
+beef 3
+been 1028
+beer 3
+bees 9
+befall 4
+before 490
+beg 40
+began 170
+beggar 6
+begged 14
+begging 6
+begin 32
+beginning 34
+begins 10
+begun 15
+behalf 4
+behaved 8
+behaviour 55
+beheaded 3
+behind 94
+beholding 3
+being 271
+belief 21
+believe 140
+believed 41
+believing 13
+bell 35
+belong 7
+belonged 8
+belonging 3
+belongs 9
+beloved 4
+below 15
+belt 3
+bend 6
+bending 4
+beneath 16
+benefactor 3
+benefit 5
+benefited 4
+benevolence 3
+bent 22
+beryls 4
+beside 48
+besides 21
+best 101
+bestow 9
+bestowed 8
+bet 3
+betray 4
+betrayed 5
+better 173
+between 134
+bewilderment 3
+beyond 47
+bidding 5
+big 54
+bigger 9
+biggest 6
+bill 8
+bills 3
+bird 29
+birds 28
+birth 6
+birthday 301
+bit 34
+bite 12
+bitten 4
+bitter 7
+bitterly 6
+bitterness 6
+bizarre 4
+black 59
+blame 19
+blaming 3
+blandly 3
+bless 7
+blessed 4
+blessing 4
+blew 9
+blind 12
+blinded 3
+blinds 6
+block 5
+blocked 3
+blood 18
+blow 19
+blowing 3
+blown 3
+blows 4
+blue 47
+blunt 4
+blush 5
+blushed 7
+board 4
+boards 5
+boast 11
+boat 4
+bodies 6
+body 43
+bold 3
+boldly 5
+bondage 5
+bone 4
+bones 3
+bonnet 8
+book 45
+books 28
+boot 5
+boots 20
+border 3
+bordered 5
+bordering 3
+bore 15
+born 9
+borne 9
+borrow 3
+borrowed 3
+bosom 3
+both 136
+bother 3
+bottle 14
+bottom 21
+bought 10
+bound 10
+boundary 3
+bounded 4
+bouquet 3
+bow 21
+bowed 27
+bowing 6
+box 36
+boxes 5
+boy 29
+boys 4
+brain 9
+brains 59
+branch 11
+branches 21
+brandy 7
+brass 5
+brave 13
+breach 4
+bread 17
+break 319
+breakfast 57
+breaking 11
+breast 13
+breath 17
+breathe 5
+breathed 3
+breathing 9
+bred 8
+breeding 7
+brick 18
+bricks 8
+bride 13
+bridegroom 8
+bridge 8
+bridges 3
+briefly 5
+bright 40
+brightened 3
+brighter 4
+brightest 5
+brightly 10
+brightness 3
+brilliancy 4
+brilliant 8
+brimmed 4
+bring 48
+bringing 22
+brings 6
+brisk 5
+briskly 3
+broad 22
+broadened 3
+broke 21
+broken 32
+brook 4
+brother 86
+brothers 3
+brougham 4
+brought 105
+brow 7
+brown 21
+brows 3
+brushed 3
+brute 3
+bucket 4
+build 7
+building 18
+built 18
+bulky 4
+bundle 6
+bureau 9
+buried 6
+burn 3
+burned 8
+burning 8
+burst 12
+bushes 6
+bushy 3
+busily 7
+business 128
+busy 13
+but 1492
+butler 3
+butter 10
+buttoned 5
+buttons 4
+buy 11
+by 1151
+bye 35
+cab 26
+cabman 5
+cake 6
+cakes 4
+calculated 3
+call 391
+called 108
+calling 23
+calls 3
+calm 5
+calmly 8
+calmness 4
+came 384
+camp 9
+can 523
+candle 6
+candour 3
+cane 3
+cannot 204
+canvas 3
+cap 9
+capable 23
+capacity 3
+capital 14
+caprice 4
+caps 3
+carbuncle 5
+card 17
+cardboard 3
+cards 13
+care 64
+cared 11
+careful 18
+carefully 33
+careless 4
+carelessly 3
+cares 5
+carpet 5
+carriage 66
+carriages 6
+carried 65
+carries 4
+carry 45
+carrying 15
+cart 8
+carved 4
+case 157
+cases 30
+cast 8
+castle 16
+cat 16
+catastrophe 3
+catch 16
+catching 4
+cats 13
+caught 48
+cause 43
+caused 19
+causes 8
+causing 3
+caution 4
+cautious 4
+cautiously 3
+cease 4
+ceased 14
+ceiling 15
+celebrated 4
+cellar 18
+censure 5
+center 4
+central 4
+centre 17
+century 5
+ceremonious 3
+ceremony 10
+certain 76
+certainly 126
+certainty 14
+chagrin 3
+chain 12
+chair 75
+chairs 5
+chaise 11
+chalk 4
+chamber 17
+chambers 3
+chance 50
+chanced 3
+change 54
+changed 24
+changes 4
+changing 6
+character 90
+characteristic 7
+characteristics 5
+characters 7
+charge 23
+charged 5
+charm 26
+charming 24
+charms 5
+chase 9
+chasing 4
+chattering 4
+cheap 4
+check 307
+checked 9
+cheeks 18
+cheer 3
+cheered 3
+cheerful 10
+cheerfully 5
+cheerfulness 7
+cheetah 6
+chemical 4
+cherished 4
+chest 7
+chief 20
+chiefly 10
+child 63
+childhood 3
+children 49
+chill 4
+chimney 10
+chimneys 3
+chin 21
+china 19
+choice 18
+choked 7
+choose 22
+chooses 8
+choosing 3
+chop 6
+chopped 10
+chorus 5
+chose 21
+chosen 11
+chronicle 3
+chuckled 8
+church 23
+cigar 12
+cigarette 4
+cigars 5
+circle 18
+circles 3
+circulation 3
+circumstance 19
+circumstances 38
+circus 3
+city 13
+civil 23
+civilities 7
+civility 44
+civilized 3
+civilly 3
+clad 7
+claim 23
+claimed 3
+claims 6
+clang 4
+clapped 5
+class 4
+clatter 3
+claws 10
+clay 8
+clean 16
+cleaned 3
+clear 58
+cleared 20
+clearer 5
+clearing 9
+clearly 17
+clergyman 15
+clerks 4
+clever 18
+client 31
+clients 3
+climb 6
+climbed 9
+climbing 3
+cloak 8
+clock 51
+close 54
+closed 33
+closely 10
+closer 3
+closing 7
+cloth 10
+clothes 47
+cloud 6
+clouds 10
+club 7
+clue 14
+clues 3
+clump 5
+clumsy 5
+clutched 4
+co 3
+coach 11
+coachman 5
+coarse 4
+coat 35
+coaxing 3
+cocaine 3
+cocked 5
+coffee 316
+cold 45
+coldly 5
+collar 8
+colleague 4
+collected 6
+collecting 3
+collection 6
+colonel 16
+color 14
+colour 32
+coloured 16
+colouring 3
+column 9
+come 315
+comes 37
+comfort 35
+comfortable 21
+comfortably 4
+comforted 4
+comforts 4
+comical 3
+coming 106
+command 22
+commanded 3
+commands 4
+commence 4
+commencement 4
+commendation 7
+commission 13
+commissionaire 4
+committed 7
+common 41
+commonplace 8
+communicate 8
+communicated 5
+communication 14
+companion 51
+companions 18
+company 45
+comparative 3
+comparatively 5
+compared 5
+comparing 3
+comparison 15
+compass 3
+compassion 14
+compelled 6
+competition 5
+complacency 5
+complain 6
+complained 4
+complaint 3
+complaints 4
+complaisance 5
+complete 22
+completed 6
+completely 14
+complexion 9
+complied 3
+compliment 28
+complimented 4
+compliments 12
+comply 4
+complying 3
+compose 4
+composed 6
+composedly 3
+composition 3
+composure 16
+comprehend 19
+comprehended 3
+compunction 3
+computer 300
+comrade 6
+comrades 5
+conceal 17
+concealed 10
+concealment 3
+conceit 6
+conceited 6
+conceive 5
+conception 3
+concern 28
+concerned 27
+concerning 6
+concerns 8
+concert 3
+concisely 3
+conclude 6
+concluded 14
+conclusion 18
+conclusions 8
+condemn 4
+condemned 3
+condescend 3
+condescended 5
+condescension 7
+condition 7
+conditions 7
+conduct 36
+conducted 3
+confederate 3
+conference 4
+confess 32
+confessed 8
+confession 7
+confide 3
+confidence 17
+confident 3
+confidential 3
+confined 9
+confirm 4
+confirmation 4
+confirmed 4
+confused 10
+confusing 3
+confusion 18
+congratulate 11
+congratulated 3
+congratulations 12
+conjecture 12
+conjectured 5
+conjectures 3
+connected 23
+connection 331
+connections 19
+conquest 4
+conscience 7
+conscious 5
+consciousness 7
+consent 13
+consented 4
+consequence 33
+consequences 3
+consequently 10
+consider 40
+considerable 31
+considerably 11
+consideration 20
+considered 29
+considering 19
+consisted 4
+consistent 4
+consolation 11
+console 8
+consoling 3
+constables 3
+constant 14
+constantly 4
+construction 5
+consult 11
+consulted 4
+consulting 5
+contain 8
+contained 10
+containing 3
+contains 3
+contemplation 6
+contempt 14
+contemptuously 3
+content 3
+contented 7
+contentment 3
+contents 14
+continual 3
+continually 11
+continuance 3
+continue 19
+continued 88
+contracted 3
+contraction 3
+contradict 3
+contrary 21
+contrast 9
+contrivance 4
+contrive 3
+contrived 3
+control 4
+convenience 5
+convenient 6
+conversation 81
+conversations 4
+converse 6
+conversing 3
+conveyed 8
+conviction 21
+convince 5
+convinced 48
+convincing 3
+cook 14
+cool 8
+coolly 4
+copper 4
+copse 4
+copying 3
+cord 5
+cordial 3
+cordiality 4
+cordially 4
+corn 5
+corner 50
+corners 3
+cornfield 7
+coroner 10
+coronet 25
+corps 6
+correct 12
+correspondence 7
+correspondent 4
+corridor 10
+cost 9
+costume 4
+cottage 7
+couch 6
+cough 3
+could 999
+couldn 12
+counted 3
+countenance 30
+country 142
+county 12
+couple 20
+couples 3
+courage 43
+course 159
+courses 3
+court 34
+courtesy 7
+courtyard 3
+cousin 53
+cousins 12
+cover 7
+covered 24
+covering 5
+cow 8
+coward 13
+cows 4
+crack 4
+cracked 4
+crackling 3
+cracks 4
+crammed 3
+crash 9
+crate 3
+crawled 3
+cream 3
+creases 3
+created 6
+creature 39
+creatures 18
+credit 33
+creditable 3
+crept 4
+cried 207
+crime 31
+crimes 4
+criminal 9
+criminals 4
+cripple 5
+crisis 3
+crisp 3
+critical 5
+crop 10
+croquet 8
+cross 29
+crossed 15
+crouched 3
+crow 5
+crowd 16
+crowded 12
+crown 7
+crows 12
+cruel 9
+cruelly 6
+cruelty 9
+crumbs 4
+crumpled 3
+crushed 4
+cry 43
+crying 7
+cucumber 3
+culprit 3
+cunning 10
+cup 10
+cupboard 12
+curiosity 41
+curious 38
+curled 10
+curling 3
+current 4
+curtain 4
+cushion 3
+custody 6
+custom 8
+cut 52
+cutting 3
+cyclone 14
+cynicism 3
+dad 6
+daily 5
+daisies 3
+damp 4
+dance 46
+danced 13
+dances 11
+dancing 28
+danger 47
+dangerous 10
+dangers 5
+dangling 3
+dare 56
+dared 15
+daresay 5
+daring 7
+dark 60
+darkness 16
+dashed 13
+data 9
+date 12
+dated 6
+dates 5
+daughter 108
+daughters 50
+day 622
+daylight 5
+days 86
+dazed 3
+dazzled 3
+de 38
+dead 41
+deadly 13
+deal 65
+dear 247
+dearest 16
+dearly 7
+dears 3
+death 43
+debt 7
+debts 14
+decease 3
+deceased 4
+deceive 6
+deceived 17
+decent 3
+deception 3
+decide 7
+decided 23
+decidedly 10
+declaration 5
+declare 11
+declared 32
+decline 5
+declined 6
+decorum 4
+decoyed 3
+deduce 13
+deduced 6
+deduction 6
+deductions 4
+deed 6
+deep 47
+deeper 7
+deepest 8
+deeply 21
+defect 5
+defects 6
+defence 4
+defend 4
+defer 3
+deference 8
+defiance 3
+deficient 5
+defined 4
+definite 8
+defy 4
+degree 27
+degrees 3
+deigned 3
+dejection 3
+delay 11
+delayed 7
+deliberation 4
+delicacy 17
+delicate 15
+delicious 5
+delight 36
+delighted 31
+delightful 27
+delightfully 4
+delivered 4
+demand 6
+den 14
+denial 8
+denied 8
+dense 4
+deny 11
+denying 3
+depart 4
+departed 4
+departure 8
+depend 28
+depended 5
+dependence 7
+dependent 4
+depends 3
+deposit 4
+depressed 3
+deprived 5
+derived 3
+descended 5
+descending 5
+descent 4
+describe 11
+described 11
+description 16
+desert 15
+deserted 7
+deserts 4
+deserve 10
+deserved 11
+deserves 4
+design 22
+designed 6
+designs 4
+desirable 11
+desire 32
+desired 9
+desirous 8
+desk 5
+despair 9
+despaired 4
+despatched 4
+desperate 7
+despise 3
+despised 3
+destined 5
+destitute 3
+destroy 9
+destroyed 12
+detail 6
+detailed 3
+details 19
+detain 3
+detained 4
+detected 3
+detective 7
+determination 4
+determine 17
+determined 51
+determining 3
+detest 3
+devil 8
+devised 3
+devoid 3
+devote 3
+devoted 7
+dia 5
+dialogue 4
+diamonds 4
+did 541
+didn 35
+die 8
+died 22
+difference 16
+different 62
+differently 9
+difficult 32
+difficulties 4
+difficulty 21
+diffidence 5
+dignified 4
+dignity 9
+dim 5
+dimly 6
+dine 17
+dined 8
+dining 20
+dinner 41
+dinnertime 4
+dipped 3
+direct 11
+directed 15
+direction 37
+directions 17
+directly 27
+director 3
+directors 3
+dirt 3
+dirty 10
+disadvantage 6
+disadvantages 3
+disagreeable 19
+disappearance 10
+disappeared 13
+disappoint 3
+disappointed 17
+disappointing 3
+disappointment 24
+disapprobation 7
+discharged 3
+discoloured 5
+discomposure 3
+disconcerted 3
+discourage 3
+discourse 7
+discover 12
+discovered 18
+discovering 4
+discovery 10
+discretion 8
+discuss 7
+discussed 3
+discussion 5
+disdain 6
+disdained 3
+disease 5
+disengaged 3
+disgrace 13
+disgraceful 7
+disguise 10
+disgust 9
+disgusted 3
+dish 13
+dishes 5
+dishonourable 3
+dishonoured 3
+disinterested 3
+dislike 25
+disliked 5
+dismay 5
+dismissed 5
+display 6
+displayed 6
+displaying 3
+displeased 4
+displeasure 6
+disposal 4
+disposed 15
+disposition 34
+dispute 4
+disreputable 3
+dissatisfied 7
+distance 38
+distant 8
+distinct 7
+distinction 8
+distinctly 8
+distinguish 6
+distinguished 7
+distress 16
+distressed 13
+distressing 6
+district 3
+distrust 3
+disturb 5
+disturbance 5
+disturbed 7
+ditch 7
+diversion 3
+diverted 4
+divide 3
+divided 6
+division 3
+do 761
+doctor 14
+doctors 3
+document 301
+does 135
+doesn 22
+dog 37
+dogs 4
+doing 357
+doings 4
+dome 3
+domestic 7
+don 102
+done 193
+door 237
+doors 18
+doorway 6
+doth 3
+double 19
+doubled 3
+doubt 110
+doubted 10
+doubtful 4
+doubting 3
+doubtless 9
+doubts 7
+down 499
+download 300
+downstairs 9
+downward 3
+dowry 3
+dozen 15
+drab 3
+dragged 6
+dramatic 3
+drank 4
+draught 4
+draughts 3
+draw 26
+drawer 6
+drawers 4
+drawing 35
+drawn 32
+dread 7
+dreaded 7
+dreadful 35
+dreadfully 11
+dream 14
+dreamed 3
+dress 39
+dressed 48
+dressing 25
+drew 45
+dried 18
+drink 20
+drinking 3
+drive 27
+driven 14
+driver 5
+driving 11
+drooping 4
+drop 13
+dropped 32
+dropping 3
+drove 37
+drug 5
+drunk 6
+drunken 4
+dry 15
+due 19
+dull 15
+dummy 3
+during 64
+dust 8
+duties 9
+duty 25
+dwell 4
+dwelling 9
+dwelt 7
+dying 12
+each 122
+eager 21
+eagerly 30
+eagerness 10
+ear 17
+earl 3
+earlier 5
+earliest 7
+early 46
+earn 9
+earnest 18
+earnestly 25
+ears 24
+earth 28
+ease 21
+easier 6
+easily 53
+easiness 3
+east 8
+easy 57
+eat 35
+eaten 7
+eating 5
+eccentric 3
+economy 5
+edge 27
+edged 4
+edges 3
+editions 3
+educated 3
+education 16
+effect 39
+effects 9
+effectually 3
+effort 10
+efforts 7
+egg 6
+eggs 7
+eight 22
+eighteenth 4
+either 107
+ejaculated 4
+ejaculation 3
+elaborate 3
+elapsed 5
+elastic 4
+elbow 8
+elbows 3
+elder 11
+elderly 5
+eldest 22
+electric 3
+elegance 9
+elegant 15
+elephant 3
+elevation 3
+eleven 8
+eligible 9
+elopement 11
+eloquence 3
+else 91
+elsewhere 6
+em 3
+email 300
+embarrassed 8
+embarrassment 10
+emerald 4
+emeralds 7
+emerged 8
+emotion 10
+employ 6
+employed 11
+employer 3
+employing 3
+employment 7
+employments 4
+empty 16
+enable 4
+enabled 4
+enclosure 3
+encounter 4
+encourage 8
+encouraged 9
+encouragement 10
+encouraging 7
+end 126
+endeavour 21
+endeavoured 19
+endeavouring 11
+endeavours 7
+ended 10
+ending 4
+endless 4
+endured 5
+enemies 3
+enemy 14
+energetic 6
+energy 12
+engage 6
+engaged 53
+engagement 24
+engagements 12
+engaging 8
+engine 3
+engineer 7
+engrossed 5
+enjoy 10
+enjoyed 3
+enjoying 5
+enjoyment 13
+enormous 6
+enough 201
+ensued 3
+entail 10
+entailed 7
+entangled 4
+enter 19
+entered 83
+entering 15
+entertain 5
+entertained 7
+entertainment 7
+enthusiasm 3
+entire 3
+entirely 51
+entitled 4
+entrance 17
+entreat 6
+entreated 3
+entreaties 8
+entreaty 7
+enumerating 5
+envelope 17
+envy 3
+epistle 3
+equal 34
+equally 26
+ere 3
+err 3
+errand 7
+error 10
+errors 3
+escape 23
+escaped 10
+especially 29
+essential 9
+est 3
+establish 4
+established 9
+establishment 7
+estate 29
+estates 5
+esteem 11
+esteemed 7
+estimation 5
+etc 15
+even 192
+evening 118
+evenings 6
+event 26
+events 21
+eventually 5
+ever 272
+every 286
+everybody 43
+everyone 18
+everything 105
+everywhere 10
+evidence 22
+evident 24
+evidently 21
+evil 25
+evils 8
+ex 3
+exact 10
+exactly 49
+exalted 3
+examination 14
+examine 10
+examined 20
+examining 11
+example 18
+exceeded 3
+exceedingly 38
+excellence 3
+excellent 36
+except 44
+excepting 3
+exception 3
+exceptional 4
+excessive 5
+excessively 10
+exchanged 3
+excite 3
+excited 15
+excitement 6
+exclaimed 30
+exclaiming 4
+exclamation 5
+exclamations 3
+excuse 28
+excuses 3
+executed 8
+execution 8
+executioner 6
+exercise 9
+exercising 3
+exert 3
+exertion 9
+exhausted 3
+exhibited 3
+exhibition 3
+existed 3
+existence 9
+existing 3
+expect 47
+expectation 19
+expectations 7
+expected 63
+expecting 9
+expedition 5
+expense 13
+expenses 6
+expensive 4
+experience 23
+experienced 5
+explain 31
+explained 24
+explaining 5
+explanation 19
+explanations 5
+expose 7
+exposed 5
+exposing 5
+exposure 5
+express 25
+expressed 29
+expressing 9
+expression 32
+expressions 13
+expressive 4
+expressly 3
+exquisite 3
+extend 3
+extended 8
+extensive 4
+extent 9
+extra 4
+extracts 3
+extraordinary 37
+extravagance 4
+extravagant 4
+extreme 14
+extremely 23
+eye 54
+eyebrows 3
+eyed 3
+eyes 220
+face 195
+faced 14
+faces 12
+facing 3
+fact 49
+factor 3
+facts 37
+faculties 4
+faded 6
+fail 13
+failed 13
+failing 4
+failure 3
+faint 8
+fainted 6
+fainting 3
+faintly 3
+fair 31
+fairly 12
+fairy 6
+faith 3
+faithful 3
+faithfully 4
+fall 39
+fallen 22
+falling 11
+falls 4
+false 21
+falsehood 7
+familiar 12
+familiarly 3
+families 12
+family 184
+fan 10
+fancied 9
+fancies 5
+fancy 41
+fancying 5
+fantastic 10
+far 150
+fare 5
+farewell 4
+farm 6
+farmer 18
+farmhouse 3
+farms 3
+farther 39
+fascinating 4
+fashion 32
+fast 36
+fastened 18
+faster 5
+fat 9
+fatal 4
+fate 12
+father 221
+fatigue 4
+fatigued 4
+fault 12
+faults 6
+faulty 3
+favour 31
+favourable 13
+favourably 4
+favoured 4
+favourite 23
+fear 65
+feared 22
+fearful 5
+fearing 5
+fears 17
+feather 6
+feathers 3
+feature 8
+features 22
+fed 3
+fee 5
+feeble 3
+feel 79
+feeling 65
+feelings 95
+feels 4
+feet 71
+felicity 18
+fell 52
+fellow 51
+fellows 4
+felony 3
+felt 176
+female 9
+fence 5
+fences 5
+fetch 11
+few 173
+fewer 7
+field 22
+fields 16
+fierce 16
+fiercely 6
+fifteen 8
+fifth 3
+fifty 18
+fight 16
+fighting 3
+figure 35
+figures 8
+file 300
+filial 3
+fill 9
+filled 18
+final 5
+finally 26
+find 192
+finding 26
+finds 6
+fine 52
+finer 8
+finest 3
+finger 24
+fingers 15
+finish 11
+finished 41
+fire 64
+fireplace 7
+firm 15
+firmly 3
+first 335
+fish 13
+fishes 3
+fishing 5
+fists 4
+fit 21
+fits 3
+fitted 17
+five 72
+fix 5
+fixed 33
+flame 3
+flames 3
+flaming 3
+flamingo 5
+flap 3
+flashed 4
+flat 8
+flattened 3
+flatter 12
+flattered 10
+flattering 4
+fled 3
+flesh 8
+flew 33
+flight 13
+flirt 4
+flirting 5
+float 4
+floating 3
+flock 5
+floor 46
+flow 4
+flower 4
+flowers 26
+flowing 6
+fluffy 3
+flung 5
+flush 4
+flushed 4
+flutter 3
+fluttered 7
+fly 15
+flying 13
+folded 9
+folding 3
+folk 9
+follies 3
+follow 29
+followed 74
+following 37
+follows 13
+folly 13
+fond 27
+fonder 3
+food 7
+fool 15
+foolish 16
+foot 35
+footing 6
+footman 5
+footmarks 3
+footsteps 4
+for 2825
+forbearance 6
+forbid 5
+forbidding 3
+force 24
+forced 29
+forcibly 4
+forefinger 4
+forehead 16
+foresaw 3
+foresee 4
+foreseen 4
+foresight 6
+forest 44
+forever 14
+forget 27
+forgetting 5
+forgive 13
+forgiveness 4
+forgot 12
+forgotten 24
+form 29
+formal 9
+formality 4
+formed 27
+former 42
+formerly 12
+formidable 11
+forming 8
+forms 4
+forth 10
+fortnight 26
+fortunate 25
+fortunately 6
+fortune 53
+fortunes 4
+forty 10
+forward 67
+forwarded 3
+foul 7
+found 252
+foundation 4
+founded 9
+four 95
+fourteen 5
+fourth 9
+fowls 3
+frame 4
+frankness 4
+free 32
+freedom 8
+freely 12
+frequent 15
+frequently 32
+fresh 34
+fret 3
+friend 211
+friendly 16
+friends 104
+friendship 11
+fright 5
+frighten 7
+frightened 42
+fringe 4
+frivolous 3
+fro 3
+frock 10
+from 1422
+front 62
+frost 6
+frowning 5
+fruit 9
+fruits 6
+full 58
+fuller 7
+fully 10
+fun 14
+funny 14
+fur 5
+furiously 5
+furnish 5
+furnished 9
+furniture 20
+further 38
+fuss 3
+future 25
+gain 8
+gained 21
+gaining 4
+gaiters 4
+gale 4
+gallantry 8
+gallery 7
+game 27
+gang 6
+gaol 3
+gaped 3
+garden 43
+gardeners 8
+garments 4
+gas 11
+gasped 6
+gate 26
+gates 6
+gather 8
+gathered 11
+gathering 3
+gaunt 3
+gave 146
+gay 4
+gaze 6
+gazed 9
+gazing 8
+geese 17
+gems 14
+general 63
+generally 30
+generation 3
+generations 4
+generous 13
+genius 6
+genteel 4
+gentle 12
+gentleman 85
+gentlemanlike 8
+gentlemen 47
+gentleness 4
+gently 16
+gesture 5
+get 239
+gets 7
+getting 40
+giant 3
+gift 4
+gigantic 5
+gipsies 7
+girl 166
+girls 52
+give 227
+given 100
+gives 19
+giving 35
+glad 84
+gladly 4
+glance 25
+glanced 24
+glances 5
+glancing 28
+glare 4
+glaring 4
+glass 27
+glasses 11
+glimmered 3
+glimpse 10
+glistened 3
+gloom 12
+gloomy 7
+glove 5
+gloves 14
+glow 6
+glowing 4
+go 318
+goes 20
+going 142
+gold 23
+golden 18
+gone 130
+good 1314
+goodness 20
+goose 29
+gorgeous 3
+got 139
+governess 11
+gown 16
+gowns 5
+grace 4
+graceful 3
+graces 3
+gracious 13
+gradually 9
+grain 5
+grand 7
+grandeur 4
+grandfather 9
+grant 7
+grasp 7
+grasped 5
+grass 33
+grateful 20
+gratefully 6
+gratified 14
+gratifying 6
+gratitude 25
+grave 15
+gravel 7
+gravely 17
+gravity 7
+gray 15
+great 643
+greater 35
+greatest 33
+greatly 31
+greatness 3
+green 113
+greeting 4
+grew 32
+grey 25
+grief 9
+grieve 4
+grieved 16
+grievous 5
+grin 8
+grinned 4
+grinning 4
+grip 6
+grizzled 6
+groan 6
+groaned 3
+groom 5
+gross 3
+ground 56
+grounds 16
+group 7
+grove 4
+grow 19
+growing 19
+growl 8
+growling 3
+grown 22
+grunted 4
+guard 16
+guarded 11
+guardianship 4
+guardsmen 3
+guess 14
+guessed 8
+guest 5
+guests 5
+guidance 3
+guide 7
+guilt 8
+guilty 5
+guinea 11
+guineas 3
+gulf 5
+gun 6
+ha 4
+habit 16
+habits 13
+hackney 3
+had 2422
+hadn 10
+hair 64
+half 156
+halfway 3
+hall 37
+hand 175
+handed 19
+handkerchief 10
+handle 5
+hands 106
+handsome 45
+handsomer 3
+handsomest 4
+handwriting 3
+handy 3
+hang 3
+hanged 3
+hanging 15
+hansom 6
+happen 26
+happened 67
+happening 4
+happens 13
+happier 3
+happiest 11
+happily 9
+happiness 76
+happy 415
+hard 73
+hardened 5
+harder 4
+hardly 114
+harm 24
+harness 5
+harshly 4
+has 577
+haste 12
+hastened 8
+hastening 4
+hastily 26
+hasty 5
+hat 56
+hate 11
+hated 6
+hats 6
+haughty 3
+have 2309
+haven 12
+having 170
+he 2797
+head 228
+headache 3
+headed 22
+heading 3
+heads 31
+headstrong 5
+health 23
+healthy 4
+heap 4
+heaps 3
+hear 124
+heard 252
+hearing 31
+hears 3
+heart 140
+hearted 8
+heartily 19
+hearts 7
+hearty 10
+heaven 5
+heavens 8
+heavier 3
+heavily 14
+heavy 44
+hedge 5
+hedgehog 7
+hedgehogs 3
+hedges 3
+heel 3
+heels 10
+height 13
+heightened 8
+heiress 3
+held 42
+hello 600
+help 434
+helped 13
+helpless 6
+hence 4
+her 3260
+here 243
+hereafter 4
+hereditary 4
+heroines 3
+hers 13
+herself 348
+hesitate 4
+hesitated 7
+hesitating 3
+hesitation 7
+hid 5
+hidden 3
+hide 7
+hideous 4
+high 71
+higher 11
+highest 18
+highly 32
+hill 17
+hills 5
+him 1436
+himself 239
+hinges 4
+hint 18
+hints 4
+his 2628
+history 16
+hit 6
+hither 3
+hoarse 5
+hold 27
+holder 5
+holding 17
+hole 19
+holes 5
+holiday 4
+hollow 5
+home 738
+homely 4
+homeward 3
+honest 4
+honestly 4
+honour 58
+honourable 7
+honoured 9
+hookah 5
+hope 167
+hoped 26
+hopeless 10
+hopes 30
+hoping 8
+horrible 15
+horribly 4
+horrid 6
+horror 18
+horse 21
+horses 17
+hospitality 4
+hot 26
+hotel 10
+hotels 3
+hour 80
+hours 54
+house 268
+household 9
+housekeeper 19
+housekeeping 3
+housemaid 4
+houses 27
+how 647
+however 243
+howled 3
+howling 4
+huddled 3
+huge 12
+hugged 3
+human 19
+humanity 6
+humble 12
+humbled 4
+humbug 7
+humiliation 4
+humility 5
+humour 30
+humoured 8
+hundred 29
+hundreds 5
+hung 13
+hungry 8
+hunting 11
+hurled 3
+hurried 43
+hurriedly 8
+hurry 32
+hurrying 9
+hurt 37
+hurts 3
+husband 81
+husbands 4
+hush 3
+hydraulic 10
+hypothesis 4
+i 6355
+idea 91
+ideas 15
+idle 11
+if 641
+ignorance 11
+ignorant 20
+ill 93
+illness 3
+imaginary 5
+imagination 8
+imagine 57
+imagined 7
+imbecile 3
+imitate 3
+immediate 15
+immediately 76
+immense 12
+immensely 4
+impartial 3
+impatience 12
+impatient 11
+impatiently 13
+impertinence 8
+impertinent 9
+importance 42
+important 42
+imposed 4
+impossible 61
+impressed 8
+impression 26
+impressions 3
+imprisonment 3
+improbable 9
+impropriety 6
+improve 3
+improved 9
+improvement 9
+imprudence 11
+imprudent 10
+impulse 6
+impunity 4
+imputed 4
+in 4422
+incapable 11
+incessantly 3
+inches 9
+incident 11
+incidents 6
+incisive 3
+incivility 3
+inclination 21
+inclined 18
+included 3
+income 17
+inconvenience 10
+inconvenient 5
+increase 6
+increased 15
+increasing 11
+incredible 3
+incredulity 5
+incredulous 3
+incumbent 4
+indebted 11
+indeed 160
+independence 6
+independent 5
+indicated 7
+indifference 17
+indifferent 17
+indignant 3
+indignantly 5
+indignation 10
+indirect 3
+individual 4
+indoors 3
+induce 6
+inducement 5
+indulge 7
+indulged 3
+indulgence 6
+inevitable 3
+infamous 4
+infamy 4
+inferences 5
+inferior 5
+inferiority 3
+infinite 3
+infinitely 7
+inflicted 3
+influence 25
+inform 11
+information 35
+informed 16
+informing 3
+ingenious 4
+ingenuity 3
+inhabitants 3
+inhabited 3
+initials 7
+injure 4
+injured 12
+injuries 6
+injuring 3
+injury 6
+injustice 5
+ink 10
+inn 10
+inner 4
+innocence 6
+innocent 20
+inquest 4
+inquire 13
+inquired 26
+inquiries 30
+inquiring 6
+inquiry 23
+insensibility 6
+insensible 4
+inside 21
+insight 3
+insignificance 3
+insinuating 3
+insist 10
+insisted 3
+insolence 3
+insolent 4
+inspection 5
+inspector 23
+instance 16
+instances 4
+instant 41
+instantly 53
+instead 37
+instinct 3
+instincts 3
+instituted 3
+instruction 3
+instructions 5
+instructive 3
+instrument 13
+insufficient 12
+insult 3
+insupportable 3
+integrity 3
+intellectual 3
+intelligence 20
+intelligent 6
+intelligible 4
+intend 3
+intended 24
+intending 7
+intense 3
+intention 26
+intentions 5
+intently 3
+intercourse 6
+interest 68
+interested 23
+interesting 43
+interests 4
+interfere 5
+interference 13
+intermission 3
+internet 300
+interrupt 7
+interrupted 19
+interrupting 4
+interruption 11
+interval 4
+intervals 5
+interview 10
+intimacy 11
+intimate 17
+into 565
+intolerable 3
+intricate 3
+introduce 18
+introduced 12
+introducing 6
+introduction 13
+introspective 3
+intruding 3
+intrusion 5
+invaluable 6
+invariably 6
+invent 6
+investigation 12
+investigations 4
+invisible 4
+invitation 36
+invite 6
+invited 16
+inviting 3
+involved 4
+iron 15
+irritation 3
+is 2365
+isn 20
+it 3507
+its 286
+itself 45
+jacket 7
+jar 3
+jaw 4
+jaws 7
+jealous 3
+jealousy 6
+jet 3
+jewel 9
+jewels 6
+job 4
+join 333
+joined 37
+joining 5
+joints 15
+joke 7
+jokes 3
+joking 5
+journey 61
+joy 26
+joyfully 5
+judge 21
+judged 9
+judging 4
+judgment 18
+jump 8
+jumped 18
+jumping 7
+jurors 4
+jury 29
+jurymen 4
+just 273
+justice 22
+justified 6
+justify 6
+justly 4
+keen 12
+keenest 6
+keenly 9
+keep 84
+keeper 11
+keeping 13
+keeps 7
+kept 56
+key 30
+keyboard 600
+keys 5
+kick 4
+kid 6
+kill 16
+killed 25
+killing 4
+kind 117
+kinder 3
+kindly 25
+kindness 39
+king 4
+kingdom 8
+kiss 6
+kissed 11
+kitchen 14
+knee 14
+knees 11
+knew 159
+knife 7
+knock 6
+knocked 9
+knocking 3
+knot 5
+know 856
+knowing 37
+knowledge 39
+known 93
+knows 28
+label 3
+labour 5
+labyrinth 3
+lace 3
+lad 13
+ladder 13
+ladies 94
+lady 132
+laid 45
+lake 3
+lament 3
+lamentations 3
+lamp 28
+lamps 3
+land 30
+landau 4
+landed 3
+landing 4
+landlady 4
+landlord 7
+lane 24
+language 9
+languid 3
+languor 3
+lantern 10
+lap 8
+large 105
+larger 22
+largest 6
+lash 4
+last 275
+lasted 5
+lasting 3
+late 54
+lately 20
+later 324
+latter 34
+laugh 32
+laughed 41
+laughing 35
+laughter 11
+laurel 3
+law 31
+lawn 19
+lawyer 7
+lay 76
+laying 11
+lazily 3
+lead 19
+leader 9
+leading 9
+leads 7
+leaned 9
+leaning 10
+learn 29
+learned 16
+learning 5
+learnt 16
+least 119
+leather 7
+leave 129
+leaves 21
+leaving 30
+led 60
+ledger 3
+left 201
+leg 19
+legal 5
+legged 7
+legs 30
+leisure 13
+length 40
+lens 12
+less 125
+lessen 5
+lesson 6
+lessons 10
+lest 13
+let 428
+lets 3
+letter 151
+letters 42
+letting 6
+level 4
+levers 3
+liberal 5
+liberty 11
+library 26
+lid 3
+lids 4
+lie 17
+lies 12
+life 135
+lift 5
+lifted 10
+light 97
+lighted 3
+lighting 3
+lights 3
+like 334
+liked 37
+likelihood 5
+likely 71
+likeness 4
+likes 10
+likewise 17
+liking 3
+limbs 9
+lime 3
+limits 5
+limp 3
+line 30
+lined 7
+linen 4
+lines 17
+lining 5
+link 304
+lip 10
+lips 32
+list 10
+listen 26
+listened 43
+listener 3
+listening 17
+lit 17
+little 724
+live 67
+lived 48
+liveliest 3
+liveliness 4
+lively 16
+livery 5
+lives 21
+living 43
+ll 107
+lo 6
+loafer 3
+lobster 3
+lobsters 7
+local 5
+lock 18
+locked 24
+locks 3
+lodge 9
+lodgings 13
+logical 3
+lonely 14
+long 284
+longed 13
+longer 67
+longing 3
+look 168
+looked 233
+looking 136
+looks 32
+loop 3
+loose 8
+lose 24
+losing 6
+loss 31
+lost 76
+lot 11
+lottery 3
+loud 22
+louder 5
+loudly 16
+lounged 3
+lounging 5
+love 135
+loved 21
+lovely 29
+lover 12
+lovers 6
+loves 7
+loving 11
+low 58
+lower 13
+lowest 3
+luck 11
+luckily 5
+lucky 14
+lumber 4
+lunch 306
+lust 3
+lying 37
+ma 9
+machine 16
+mad 30
+madam 32
+made 359
+magic 10
+magistrate 3
+magnificent 3
+magnifying 3
+maid 25
+maiden 8
+maids 3
+main 7
+make 316
+makes 34
+making 65
+male 3
+mamma 9
+man 540
+manage 14
+managed 18
+management 6
+manager 8
+mane 4
+manner 129
+manners 51
+manor 3
+mansion 3
+mantel 4
+mantelpiece 6
+many 215
+map 3
+marble 5
+marched 4
+mark 23
+marked 30
+market 10
+marks 13
+marriage 95
+married 86
+marry 58
+marrying 25
+mask 6
+mass 5
+massive 6
+master 47
+masterly 3
+mat 3
+match 32
+matches 4
+material 13
+materially 5
+matrimony 6
+matter 172
+matters 31
+may 420
+maybe 3
+me 2259
+meadows 4
+meal 8
+mean 67
+meaning 28
+meanly 4
+means 87
+meant 40
+meantime 6
+meanwhile 7
+measure 8
+measured 3
+measures 5
+meat 6
+medical 9
+meditating 3
+meekly 5
+meet 53
+meeting 328
+meetings 4
+meets 3
+melancholy 11
+melted 9
+member 6
+memory 19
+men 88
+mend 6
+mended 4
+mention 33
+mentioned 37
+mentioning 7
+mercenary 5
+mercy 3
+mere 17
+merely 46
+merest 4
+merit 9
+merrily 5
+merry 7
+mess 3
+message 312
+messages 3
+met 93
+metal 10
+metallic 5
+metals 3
+method 10
+methods 9
+metropolis 3
+mews 3
+mice 30
+middle 39
+midnight 5
+midst 8
+might 375
+mildness 3
+mile 12
+miles 42
+militia 6
+milk 8
+milkmaid 6
+mind 146
+minded 5
+minds 9
+mine 52
+mingled 3
+miniature 4
+miniatures 3
+minor 5
+minute 42
+minutely 6
+minutes 99
+mirror 3
+mischief 7
+miserable 12
+misery 15
+misfortune 15
+misfortunes 5
+mishap 4
+miss 12
+missed 12
+missing 14
+mission 3
+mistake 20
+mistaken 34
+mistress 15
+misunderstand 3
+misunderstood 3
+mixed 9
+mixture 8
+mode 5
+moderate 3
+modern 7
+modest 3
+modesty 6
+moist 3
+moisture 3
+moment 153
+momentary 5
+moments 19
+money 71
+monograph 3
+monotonous 4
+monster 6
+month 19
+months 34
+mood 3
+moon 4
+moonlight 3
+moonshine 3
+moral 16
+morality 3
+more 595
+moreover 11
+morning 812
+mornings 4
+morose 3
+morrow 38
+mortal 3
+mortification 6
+mortified 5
+mortifying 6
+moss 3
+most 308
+mostly 6
+mother 159
+motion 5
+motive 22
+motives 10
+mountains 3
+mouse 19
+mouth 35
+mouths 8
+move 16
+moved 22
+movement 3
+moving 15
+much 847
+muchness 3
+mud 7
+murder 9
+murdered 3
+murderer 5
+murderous 3
+murmured 6
+mushroom 8
+music 19
+muslin 3
+must 593
+mustard 4
+muttered 6
+muttering 5
+mutual 5
+my 2046
+myself 197
+mysteries 3
+mysterious 5
+mystery 22
+name 110
+named 6
+names 14
+narrative 13
+narrow 17
+narrowly 4
+nasty 3
+natural 41
+naturally 22
+nature 52
+natured 16
+nay 5
+nd 4
+near 103
+nearer 18
+nearest 7
+nearing 3
+nearly 46
+neat 8
+neatly 7
+neatness 3
+necessarily 5
+necessary 37
+necessity 12
+neck 32
+need 51
+needed 11
+needles 3
+needless 3
+needn 4
+needs 5
+negative 3
+neglect 10
+neighbour 10
+neighbourhood 40
+neighbouring 6
+neighbours 15
+neither 56
+nephew 22
+nerve 3
+nerves 10
+nervous 18
+nest 4
+neutral 3
+never 418
+new 74
+newly 6
+news 52
+newspaper 6
+newspapers 5
+next 449
+nibbling 3
+nice 320
+nicely 11
+niece 27
+nieces 12
+night 481
+nights 5
+nine 23
+no 1216
+noble 25
+noblest 3
+nobody 23
+nodded 8
+nodding 3
+noise 12
+noisy 3
+nominal 3
+none 55
+nonsense 14
+nonsensical 3
+noon 5
+nor 105
+north 14
+northern 3
+nose 27
+not 2450
+notable 3
+note 48
+notes 10
+nothing 321
+notice 35
+noticed 28
+notification 300
+notion 13
+notions 3
+novel 6
+novels 5
+novelty 5
+now 484
+nowhere 4
+number 323
+numbers 3
+numerous 5
+nuptials 3
+nurse 4
+nursing 4
+nuts 7
+oak 4
+obeisance 3
+obey 11
+obeyed 7
+object 63
+objecting 3
+objection 18
+objectionable 4
+objections 14
+objects 8
+obligation 6
+obligations 5
+oblige 6
+obliged 42
+obliging 6
+obsequious 3
+observation 21
+observations 3
+observe 29
+observed 50
+observer 6
+observing 15
+obstacle 3
+obstinacy 3
+obstinate 5
+obtain 3
+obtained 5
+obtruded 3
+obvious 31
+obviously 3
+occasion 43
+occasional 12
+occasionally 23
+occasioned 4
+occasions 9
+occupant 4
+occupation 5
+occupied 6
+occupy 3
+occur 11
+occurred 38
+occurrences 5
+odd 10
+odious 3
+of 8094
+off 234
+offence 6
+offences 3
+offend 4
+offended 21
+offending 3
+offensive 4
+offer 33
+offered 22
+offering 4
+offers 6
+office 330
+officer 10
+officers 38
+offices 6
+official 12
+officious 3
+often 114
+oftener 3
+oh 17
+oil 18
+oiled 8
+old 142
+older 13
+olive 3
+ominous 3
+on 1670
+once 221
+one 834
+ones 18
+only 466
+onto 6
+oop 7
+ootiful 4
+open 400
+opened 77
+opening 31
+openly 10
+openness 4
+operation 3
+opinion 89
+opinions 8
+opium 12
+opportunities 3
+opportunity 39
+oppose 3
+opposed 6
+opposite 15
+opposition 4
+oppressed 3
+or 633
+orange 9
+order 38
+ordered 26
+orders 11
+ordinary 10
+original 9
+ornaments 3
+orphan 3
+other 455
+others 97
+otherwise 26
+ought 70
+our 295
+ours 4
+ourselves 32
+out 689
+outer 3
+outside 28
+over 405
+overcame 3
+overcoat 4
+overcome 12
+overhear 3
+overheard 4
+overlook 4
+overlooked 3
+overpowered 3
+overpowering 4
+overspread 3
+overthrown 3
+overtook 3
+owe 12
+owed 6
+owing 4
+own 323
+owned 6
+owner 9
+pace 3
+paced 7
+paces 4
+pacing 3
+pack 11
+packed 3
+paddock 3
+page 12
+paid 29
+pail 3
+pain 38
+painful 20
+painfully 3
+pains 9
+paint 10
+painted 18
+painting 3
+pair 22
+pal 3
+palace 4
+pale 24
+palm 5
+panel 5
+panted 4
+panting 3
+papa 6
+paper 55
+papers 46
+paragraph 3
+parallel 3
+pardon 22
+parents 10
+parish 12
+park 23
+parlour 11
+parsonage 5
+part 108
+parted 20
+partial 10
+partiality 13
+particular 38
+particularly 39
+particulars 25
+parties 13
+parting 10
+partly 4
+partner 22
+partners 4
+parts 11
+party 83
+pass 45
+passage 30
+passages 5
+passed 126
+passers 3
+passing 24
+passion 14
+passionate 3
+password 300
+past 45
+patch 3
+patches 4
+patent 3
+path 16
+patience 12
+patient 9
+patiently 4
+patron 4
+patronage 4
+patroness 7
+patted 6
+pattering 4
+pause 22
+paused 8
+pausing 3
+paved 6
+pavement 12
+paw 6
+pawnbroker 6
+paws 4
+pay 30
+paying 8
+pe 4
+pea 3
+peace 14
+pebbles 3
+peculiar 29
+peculiarly 4
+peep 3
+peeped 8
+peering 5
+pen 12
+pence 3
+pencil 5
+penetrating 3
+pennies 6
+people 143
+pepper 6
+per 4
+perceive 12
+perceived 13
+perceiving 4
+perched 7
+perfect 26
+perfectly 70
+perform 7
+performance 8
+performed 7
+performer 3
+perhaps 132
+period 15
+permission 11
+permitted 6
+perpetual 3
+perpetually 3
+perplexity 6
+perseverance 3
+persisted 4
+person 82
+personal 13
+personally 4
+persons 17
+persuade 21
+persuaded 26
+persuasion 8
+perturbed 3
+perusal 4
+perverseness 6
+pet 3
+petticoat 3
+pew 7
+phaeton 4
+philosophy 5
+phone 300
+photo 300
+photograph 25
+pianoforte 5
+pick 7
+picked 24
+picking 6
+picture 19
+pictured 3
+pictures 9
+pie 4
+piece 30
+pieces 18
+pierced 4
+pig 9
+pigs 8
+pile 7
+piling 3
+pillow 3
+pin 3
+pinch 3
+pinched 3
+pink 8
+pins 5
+pipe 19
+pipes 3
+pips 10
+pistol 9
+pit 4
+pitch 5
+piteous 3
+pitiable 7
+pitied 4
+pitiful 3
+pity 21
+place 161
+placed 34
+places 18
+placing 4
+plague 4
+plain 23
+plainly 16
+plan 23
+planned 4
+planning 5
+plans 10
+plantation 5
+plate 9
+platform 4
+play 37
+played 8
+players 6
+playfulness 3
+playing 15
+plays 3
+pleaded 6
+pleasant 31
+pleasanter 7
+pleasantly 5
+pleasantness 3
+please 343
+pleased 62
+pleases 4
+pleasing 26
+pleasure 106
+pleasures 6
+pledge 3
+pledged 4
+plenty 14
+plot 5
+plumber 5
+plush 3
+pocket 34
+pockets 9
+poetry 3
+point 96
+pointed 22
+pointing 18
+points 25
+poison 10
+poker 5
+pole 16
+police 51
+policeman 4
+policy 3
+polished 6
+polite 6
+politely 12
+politeness 18
+pompous 4
+ponies 3
+pool 20
+poor 92
+poorly 3
+poppies 7
+poppy 4
+popular 4
+porpoise 4
+porridge 3
+port 3
+portion 7
+position 25
+positive 9
+positively 4
+possess 10
+possessed 4
+possession 16
+possibility 17
+possible 118
+possibly 24
+post 13
+postmark 4
+postscript 3
+poultry 4
+pounds 31
+poured 7
+pouring 3
+power 67
+powerful 19
+powers 18
+practical 7
+practice 17
+praise 22
+pray 25
+preaching 3
+precaution 5
+preceding 6
+precious 17
+precipitance 3
+precise 3
+precisely 3
+prediction 301
+prefer 14
+preference 11
+preferment 3
+preferred 5
+prejudice 6
+premises 7
+preparations 4
+prepare 7
+prepared 13
+preparing 7
+preposterous 4
+presence 24
+present 103
+presentation 5
+presented 11
+presently 13
+presents 7
+preserve 9
+preserved 5
+press 15
+pressed 9
+pressing 12
+pressure 5
+presumably 3
+presume 13
+presumption 6
+pretence 3
+pretend 9
+pretended 3
+pretending 4
+pretensions 5
+prettier 3
+pretty 66
+prevailed 15
+prevent 29
+prevented 23
+previous 10
+prey 4
+price 7
+prices 3
+pride 52
+princess 5
+principal 18
+principally 6
+principle 6
+principles 3
+printed 6
+prior 3
+prison 7
+prisoner 13
+private 24
+privately 4
+privilege 3
+privileged 3
+prizes 5
+probability 13
+probable 24
+probably 43
+problem 320
+problems 7
+proceed 12
+proceeded 12
+proceeding 6
+proceedings 4
+process 6
+procession 5
+procured 4
+procuring 3
+prodigiously 4
+produce 8
+produced 14
+professed 4
+profession 17
+professional 14
+professions 6
+prognostics 3
+progress 6
+promise 38
+promised 37
+promises 11
+promising 6
+promote 4
+prompt 8
+pronounce 5
+pronounced 11
+proof 17
+proper 28
+properly 10
+property 14
+proportion 5
+proposal 13
+proposals 10
+propose 6
+proposed 6
+proprietor 6
+propriety 11
+prospect 15
+prospects 4
+prosperity 4
+prosperous 4
+protect 7
+protection 4
+protested 11
+protesting 5
+protruded 3
+protruding 5
+proud 32
+proudly 3
+prove 19
+proved 23
+proves 5
+provide 5
+provided 12
+provision 3
+provoke 5
+provoked 5
+provoking 4
+prudence 4
+prudent 4
+public 33
+publicly 4
+puffed 4
+puffing 5
+pull 13
+pulled 23
+pulling 5
+punctual 3
+punctually 3
+punish 4
+punishment 8
+puppy 7
+purchase 7
+purchased 3
+pure 7
+purely 4
+purple 8
+purport 4
+purpose 32
+purposely 6
+purposes 4
+purse 3
+pursue 7
+pursued 5
+pursuit 6
+push 6
+pushed 19
+pushing 3
+put 166
+putting 18
+puzzle 4
+puzzled 18
+puzzling 5
+quadrille 4
+qualifications 3
+qualified 4
+qualities 8
+quality 8
+quarrel 11
+quarrelling 7
+quarter 20
+quartered 3
+quarters 8
+queer 22
+quest 13
+question 77
+questioned 3
+questioning 11
+questions 26
+quick 39
+quickly 14
+quickness 3
+quiet 33
+quietly 35
+quit 10
+quite 278
+quitted 10
+quitting 8
+rabbit 7
+race 9
+rack 4
+raft 12
+rage 6
+railway 5
+rain 14
+raise 15
+raised 24
+raising 8
+ran 81
+rang 7
+rank 17
+rapid 5
+rapidity 5
+rapidly 11
+raptures 7
+rare 4
+rat 9
+rate 24
+rather 161
+rational 11
+rationally 3
+rattle 7
+rattled 5
+rattling 6
+rd 3
+re 53
+reach 30
+reached 55
+reaching 8
+reaction 4
+read 91
+reader 4
+readers 4
+readily 25
+readiness 4
+reading 21
+ready 65
+real 52
+realise 3
+realising 3
+realism 3
+reality 3
+really 467
+reason 92
+reasonable 16
+reasonably 4
+reasoner 6
+reasoning 12
+reasons 14
+recall 7
+recalled 5
+receipt 3
+receive 336
+received 76
+receiving 21
+recent 11
+reception 10
+recital 3
+recognise 4
+recognised 6
+recollect 8
+recollected 13
+recollecting 5
+recollection 12
+recollections 8
+recommend 14
+recommendation 4
+recommended 11
+recompense 3
+reconciled 3
+record 6
+records 7
+recover 8
+recovered 17
+recovering 6
+recovery 3
+rector 3
+red 57
+reduced 6
+reeds 4
+reference 9
+referred 8
+reflect 5
+reflected 3
+reflection 9
+reflections 10
+refrain 4
+refreshed 3
+refreshment 5
+refusal 11
+refuse 15
+refused 15
+refusing 7
+regained 3
+regard 51
+regarded 3
+regards 3
+regiment 24
+regimentals 3
+regret 21
+regrets 4
+regretted 5
+regular 9
+reigning 3
+reject 4
+rejected 5
+rejection 3
+rejoice 7
+rejoiced 11
+rejoicing 5
+relate 12
+related 19
+relates 3
+relating 5
+relation 14
+relations 28
+relationship 11
+relative 5
+relatives 3
+reliance 4
+relief 18
+relieve 4
+relieved 9
+reluctant 3
+rely 6
+remain 22
+remainder 3
+remained 46
+remaining 12
+remains 12
+remark 25
+remarkable 30
+remarkably 14
+remarked 88
+remarking 5
+remarks 17
+remember 62
+remembered 24
+remembering 4
+remembrance 4
+remind 4
+reminded 6
+removal 7
+remove 7
+removed 24
+removing 4
+render 3
+rendered 10
+renewal 7
+renewed 7
+rent 3
+repaid 3
+repaired 4
+repairs 3
+repay 3
+repeat 12
+repeated 36
+repeatedly 10
+repeating 9
+repetition 3
+repine 4
+replace 3
+replaced 3
+replied 186
+reply 40
+replying 3
+report 18
+reported 4
+reprehensible 3
+represent 6
+representation 4
+represented 9
+reproach 11
+reproof 4
+repulsive 3
+reputation 6
+request 18
+requested 3
+require 3
+required 15
+requiring 5
+rescue 4
+resemblance 9
+resent 4
+resented 3
+resentment 19
+reserve 10
+reserved 7
+reserves 3
+residence 7
+residing 3
+resigned 6
+resist 6
+resistance 3
+resolute 4
+resolutely 3
+resolution 22
+resolve 4
+resolved 35
+resolving 7
+resource 4
+respect 41
+respectability 5
+respectable 20
+respected 3
+respecting 3
+respects 9
+responded 3
+rest 87
+rested 9
+resting 4
+restoration 4
+restored 3
+restrain 3
+restraint 7
+result 21
+results 12
+retain 4
+retained 10
+retire 4
+retired 9
+retirement 3
+retorted 3
+return 82
+returned 104
+returning 23
+returns 5
+revealed 5
+revenge 4
+review 3
+revived 3
+revolver 7
+reward 9
+rewarded 3
+ribbon 3
+rich 33
+richer 4
+richest 3
+rid 10
+ride 6
+ridicule 5
+ridiculous 5
+riding 4
+right 191
+rightly 4
+rights 3
+ring 24
+ringing 3
+ringlets 3
+rings 4
+rippling 3
+rise 10
+risen 5
+rising 19
+risk 7
+river 35
+riverside 3
+road 79
+roads 7
+roar 12
+roared 6
+robbery 7
+rock 6
+rocket 5
+rocks 7
+rode 5
+roll 4
+rolled 13
+romantic 4
+roof 19
+roofs 3
+room 375
+rooms 47
+roots 5
+rope 12
+ropes 4
+rose 43
+roses 4
+rough 11
+roughly 4
+roughs 3
+round 144
+roused 10
+route 3
+routine 3
+row 12
+royal 6
+rs 3
+rubbed 5
+rubber 4
+rubbing 7
+ruby 4
+rude 7
+rudeness 3
+ruefully 3
+rug 4
+ruin 12
+ruined 6
+rule 22
+ruled 7
+ruler 6
+rules 7
+rummaged 3
+rumours 3
+run 38
+running 46
+runs 6
+rush 9
+rushed 39
+rushing 7
+rust 7
+rusted 9
+rusty 3
+sacrifice 10
+sad 21
+sadly 15
+safe 33
+safely 16
+safety 7
+said 1682
+sailing 4
+sake 34
+salary 6
+salesman 9
+sallow 5
+salt 3
+salutation 4
+same 170
+sang 6
+sank 6
+sat 136
+satin 6
+satisfaction 33
+satisfactory 8
+satisfied 42
+satisfy 14
+saucer 4
+savage 7
+save 343
+saved 18
+saving 11
+saw 263
+say 319
+saying 68
+says 35
+scale 4
+scampered 4
+scandal 10
+scandalous 3
+scar 4
+scarcely 47
+scare 4
+scared 5
+scarlet 5
+scattered 10
+scene 31
+scenes 5
+scent 10
+scheme 21
+schemes 7
+school 13
+science 3
+scissors 3
+score 4
+scoundrel 5
+scrawled 3
+scream 8
+screamed 14
+screaming 3
+screen 309
+scruple 4
+scruples 5
+scuffle 3
+sea 19
+sealed 3
+search 16
+searched 4
+searching 4
+season 8
+seat 19
+seated 23
+seats 4
+second 60
+secondly 6
+seconds 3
+secrecy 17
+secret 30
+secretly 4
+secure 22
+secured 8
+security 9
+see 1133
+seeing 89
+seek 20
+seeking 9
+seem 50
+seemed 189
+seeming 3
+seems 66
+seen 183
+sees 8
+seize 3
+seized 18
+seldom 17
+select 3
+selected 4
+self 39
+selfish 8
+selfishness 3
+sell 8
+send 652
+sending 5
+sensation 6
+sensational 3
+sensations 4
+sense 62
+senseless 3
+senses 6
+sensibility 3
+sensible 33
+sent 56
+sentence 21
+sentiment 8
+sentiments 11
+separate 10
+separated 5
+separation 9
+serenity 3
+series 10
+serious 44
+seriously 17
+serpent 7
+serpents 3
+servant 24
+servants 21
+serve 8
+served 7
+service 13
+services 5
+serving 3
+set 114
+setting 7
+settle 15
+settled 59
+settling 6
+seven 36
+several 70
+severe 12
+severely 7
+sex 9
+shade 14
+shades 4
+shadow 10
+shag 4
+shaggy 4
+shake 8
+shaken 9
+shaking 18
+shall 431
+shame 12
+shan 10
+shape 21
+shaped 6
+shapeless 3
+share 321
+shared 6
+sharing 5
+sharp 39
+sharpened 4
+sharply 12
+shattered 6
+shaven 3
+she 2609
+sheep 4
+sheet 15
+sheets 6
+shelf 9
+shelves 5
+shillings 4
+shining 18
+shiny 5
+ship 11
+shire 14
+shirt 5
+shiver 3
+shock 11
+shocked 12
+shocking 6
+shoe 6
+shoes 40
+shone 11
+shook 44
+shoot 3
+shooting 4
+shop 11
+shops 3
+shore 8
+short 88
+shortcuts 300
+shorter 5
+shortly 19
+shot 20
+should 548
+shoulder 20
+shoulders 25
+shouldn 7
+shouted 20
+shouting 5
+show 34
+showed 33
+showing 14
+shown 30
+shows 8
+shriek 10
+shrieked 8
+shrill 6
+shrink 3
+shrinking 4
+shrubbery 4
+shrugged 8
+shrunk 3
+shut 21
+shutter 4
+shutters 10
+shutting 3
+shy 3
+sick 8
+sickly 4
+side 187
+sideboard 7
+sides 15
+sigh 9
+sighed 7
+sighing 4
+sight 58
+sign 20
+signal 10
+signature 5
+signed 5
+significant 4
+signify 4
+signs 14
+silence 69
+silent 52
+silently 9
+silk 20
+sill 6
+silly 13
+silver 22
+similar 10
+simple 27
+simpleton 5
+simply 10
+since 106
+sincere 10
+sincerely 9
+sincerity 4
+sing 10
+singing 8
+single 32
+sings 3
+singular 34
+sinister 10
+sink 6
+sinking 7
+sins 3
+sir 103
+sister 260
+sisterly 3
+sisters 79
+sit 40
+sits 4
+sitting 72
+situated 6
+situation 51
+six 41
+sixteen 8
+size 26
+sized 6
+sketch 5
+skill 11
+skin 4
+skirt 3
+sky 19
+skylight 4
+slammed 3
+slate 8
+slates 8
+slave 6
+slaves 10
+sleep 34
+sleeper 4
+sleeping 6
+sleepless 3
+sleeps 3
+sleepy 8
+sleeve 6
+sleeves 6
+slept 13
+slight 36
+slighted 4
+slightest 8
+slightly 6
+slim 3
+slip 10
+slipped 19
+slippers 3
+slit 4
+slow 8
+slowly 39
+sly 6
+small 137
+smaller 5
+smallest 15
+smart 3
+smell 9
+smelling 3
+smile 41
+smiled 28
+smiles 10
+smiling 29
+smoke 15
+smoked 4
+smoking 6
+smooth 7
+snail 3
+snake 5
+snap 3
+snarling 3
+snatched 3
+sneer 6
+sneezing 6
+snow 11
+snuff 4
+snug 3
+so 1363
+sob 4
+sobbed 4
+sobbing 4
+sober 3
+sobs 4
+social 4
+society 44
+sofa 9
+soft 13
+softened 7
+softly 5
+sold 6
+soldier 26
+soldiers 12
+sole 8
+solely 6
+solemn 13
+solemnity 5
+solemnly 9
+solicitude 8
+solid 9
+solitary 4
+solitude 4
+solution 10
+solve 6
+solved 10
+sombre 4
+some 518
+somebody 14
+somehow 4
+someone 20
+something 167
+sometimes 55
+somewhat 17
+somewhere 18
+son 76
+song 12
+sons 3
+soon 620
+sooner 20
+soothing 5
+sorceress 3
+sore 3
+sorrow 12
+sorrowful 3
+sorrowfully 4
+sorry 360
+sort 82
+sorts 4
+sought 6
+soul 13
+sound 48
+sounded 8
+soundly 4
+sounds 309
+soup 6
+sour 3
+source 9
+sources 3
+south 8
+sovereign 5
+space 7
+spare 14
+spared 12
+spark 4
+sparkled 5
+sparkling 3
+speak 111
+speaking 43
+speaks 5
+special 7
+speckled 3
+spectacles 15
+speech 26
+speeches 4
+speed 4
+speedily 9
+speedy 3
+spend 19
+spending 5
+spent 34
+spider 6
+spinning 3
+spirit 12
+spirits 47
+spite 39
+spiteful 3
+splash 4
+splashing 3
+splendid 7
+spoiled 5
+spoke 102
+spoken 32
+sponge 3
+sport 5
+spot 16
+spots 5
+spotted 4
+sprang 29
+spread 13
+spreading 4
+spring 15
+springing 5
+square 13
+stable 9
+stage 6
+staggered 7
+stained 4
+stains 5
+stair 9
+stairs 25
+stake 4
+stall 3
+stalls 3
+stamping 3
+stand 29
+standing 49
+stands 9
+star 3
+stare 4
+stared 11
+staring 10
+stars 4
+start 21
+started 52
+starting 5
+startled 14
+state 33
+stated 6
+stately 8
+statement 14
+states 4
+stating 3
+station 25
+stationed 3
+stay 56
+stayed 9
+staying 14
+stays 4
+steadfastly 3
+steadily 5
+steady 14
+steel 4
+steep 3
+step 43
+stepfather 21
+stepped 16
+stepping 4
+steps 34
+sternly 3
+steward 5
+stick 13
+sticking 6
+sticks 4
+stiff 4
+stiffness 3
+still 176
+stillness 3
+sting 3
+stir 3
+stirring 7
+stock 6
+stockings 3
+stole 4
+stone 32
+stones 7
+stood 91
+stool 3
+stoop 3
+stop 21
+stopped 29
+stopping 8
+stories 5
+storm 5
+story 66
+stout 11
+straight 17
+straighten 3
+straightened 4
+strange 80
+stranger 19
+strangers 19
+strangest 4
+straw 33
+stream 11
+street 29
+streets 17
+strength 18
+strenuously 3
+stretch 4
+stretched 17
+stretching 5
+stricken 3
+strike 16
+strikes 3
+striking 9
+string 3
+strip 4
+striving 3
+stroke 4
+strolled 3
+strong 65
+stronger 9
+strongest 4
+strongly 13
+struck 45
+struggle 7
+struggled 5
+struggles 3
+struggling 3
+stuck 8
+studded 3
+studied 4
+studies 4
+study 17
+studying 5
+stuff 5
+stuffed 29
+stumbled 4
+stumbling 3
+stump 3
+stupid 10
+stupidity 5
+style 13
+subdued 3
+subject 105
+subjects 12
+submit 6
+submitted 6
+substance 3
+subtle 6
+succeed 7
+succeeded 14
+succeeding 4
+success 31
+successful 10
+succession 3
+successive 3
+such 546
+sudden 34
+suddenly 71
+suffer 17
+suffered 11
+sufferer 3
+suffering 3
+sufficient 11
+sufficiently 5
+sugar 3
+suggest 10
+suggested 17
+suggestive 9
+suicide 5
+suit 21
+suitable 3
+suitableness 3
+suite 3
+suited 6
+sulkily 3
+sulky 3
+sum 19
+summer 24
+summoned 8
+summons 5
+sums 3
+sun 32
+sundial 5
+sunk 13
+sunshine 6
+superior 23
+supper 24
+supplied 3
+supply 12
+support 8
+supported 5
+suppose 92
+supposed 28
+supposing 14
+supposition 5
+suppressed 6
+sure 195
+surely 17
+surface 3
+surgeon 4
+surmise 4
+surprise 72
+surprised 71
+surrounded 7
+survey 3
+survivor 4
+suspect 7
+suspected 13
+suspecting 4
+suspended 3
+suspense 6
+suspicion 17
+suspicions 7
+suspicious 7
+swallowed 3
+swam 6
+swarm 3
+swaying 3
+swear 6
+sweep 3
+sweet 20
+sweetest 4
+sweetheart 3
+sweetly 4
+sweetness 6
+swelled 3
+swept 9
+swift 5
+swiftly 18
+swim 8
+swimming 3
+swinging 6
+swung 6
+syllable 7
+sympathy 6
+symptom 5
+symptoms 4
+system 4
+table 110
+tables 7
+tackle 3
+tail 25
+tails 5
+take 193
+taken 73
+takes 14
+taking 45
+takings 3
+tale 11
+talent 4
+talents 5
+tales 7
+talk 370
+talked 46
+talking 66
+tall 28
+taller 5
+tallest 4
+tallow 3
+tangled 4
+tap 3
+tapped 3
+tapping 5
+tarts 6
+task 8
+taste 22
+tasted 3
+tastes 3
+taught 12
+tax 4
+te 8
+tea 34
+teach 6
+teaching 3
+teacup 3
+tear 11
+tearing 3
+tears 34
+teasing 6
+teeth 11
+telegram 5
+telescope 4
+tell 212
+telling 20
+tells 4
+temper 35
+tempered 8
+temporary 3
+tempt 4
+temptation 9
+tempted 9
+ten 62
+tend 3
+tendency 3
+tender 10
+tenderly 4
+tenderness 3
+tension 3
+term 3
+termination 3
+terms 25
+terrible 32
+terribly 10
+terrified 3
+terror 9
+test 7
+text 302
+th 12
+than 532
+thank 327
+thanked 17
+thankful 11
+thanking 6
+thanks 316
+that 3899
+the 17227
+their 667
+theirs 4
+them 917
+themselves 49
+then 523
+theories 6
+theory 9
+there 1090
+thereby 3
+therefore 91
+these 180
+they 1088
+thick 25
+thief 6
+thieves 3
+thimble 4
+thin 29
+thing 151
+things 108
+think 484
+thinking 49
+thinks 8
+third 26
+thirty 18
+this 1332
+thither 11
+thorough 3
+thoroughly 16
+those 144
+though 298
+thought 316
+thoughtful 5
+thoughtfully 13
+thoughtless 3
+thoughts 37
+thousand 44
+thousands 6
+thread 3
+threatened 9
+three 185
+threshold 3
+threw 45
+throat 10
+throne 10
+through 202
+throughout 5
+throw 23
+throwing 18
+thrown 20
+throws 3
+thrust 10
+thumb 15
+thus 33
+tickets 5
+tide 12
+tidings 3
+tie 6
+tied 12
+tiger 5
+tigers 5
+tight 3
+tightly 6
+till 121
+time 465
+times 62
+timid 6
+timidly 12
+tin 24
+tinsmith 5
+tinsmiths 6
+tint 7
+tinted 8
+tiny 10
+tip 4
+tipped 5
+tips 5
+tired 25
+tiresome 5
+title 3
+to 9116
+tobacco 8
+today 302
+toe 3
+toes 5
+together 135
+told 153
+tolerable 17
+tolerably 14
+tomorrow 608
+tone 60
+tones 6
+tongue 13
+too 280
+took 197
+top 39
+tops 5
+tore 6
+torn 4
+tossed 7
+tossing 5
+total 4
+totally 8
+touch 19
+touched 15
+tour 7
+tout 3
+toward 20
+towards 92
+town 90
+trace 11
+traced 9
+traces 13
+track 9
+tracks 5
+trade 8
+tradesman 3
+tradesmen 4
+tragedy 5
+train 22
+trained 5
+training 3
+trampled 3
+tranquillity 5
+transactions 3
+transferred 3
+transpired 3
+trap 17
+travel 4
+traveled 3
+travelers 24
+travelled 7
+travellers 5
+travelling 8
+treacle 5
+tread 3
+treasure 8
+treat 11
+treated 19
+treatment 6
+tree 44
+trees 54
+tremble 4
+trembled 4
+trembling 11
+trial 12
+trials 3
+trick 7
+tricks 4
+tried 58
+trifle 9
+trifling 9
+trim 3
+trimmed 3
+triumph 11
+triumphant 3
+triumphantly 4
+trivial 10
+trotting 3
+trouble 46
+troubled 4
+troubles 6
+trough 3
+trousers 7
+truck 10
+true 66
+truly 13
+trumpet 4
+trunk 6
+trust 32
+trusted 9
+truth 45
+try 45
+trying 30
+tucked 4
+tugged 3
+tumbling 3
+tumult 3
+tunnel 3
+turn 67
+turned 125
+turning 42
+turns 7
+tut 7
+tweed 3
+twelve 17
+twelvemonth 6
+twentieth 3
+twenty 43
+twice 28
+twinkle 6
+twinkled 6
+twinkling 6
+twist 6
+twisted 13
+two 334
+type 303
+typewriter 3
+typewriting 4
+typewritten 6
+ugly 10
+ulster 5
+umbrella 4
+unable 22
+unaffected 5
+unassuming 3
+uncertain 6
+uncivil 6
+uncle 90
+uncomfortable 16
+uncommon 8
+uncommonly 10
+unconcern 3
+unconcerned 3
+unconnected 4
+unconscious 4
+unconsciously 3
+uncontrollable 3
+under 104
+undergo 3
+underneath 5
+understand 92
+understanding 23
+understood 17
+undeserving 3
+undo 4
+undoubtedly 14
+uneasily 3
+uneasiness 9
+uneasy 10
+unequal 4
+unexpected 10
+unexpectedly 3
+unfolded 7
+unforeseen 4
+unfortunate 20
+unfortunately 5
+ungenerous 3
+ungracious 3
+ungrateful 4
+unguarded 4
+unhappily 3
+unhappiness 3
+unhappy 28
+uniform 3
+uniformly 3
+unimportant 5
+union 4
+unique 5
+unite 4
+united 9
+universal 3
+universally 3
+unjust 6
+unknown 14
+unless 38
+unlike 7
+unlikely 7
+unlocked 8
+unlocking 3
+unluckily 3
+unlucky 11
+unnatural 9
+unnecessary 8
+unpardonable 4
+unpleasant 16
+unreasonable 7
+unreserved 3
+unsettled 3
+until 140
+unusual 10
+unusually 3
+unwelcome 5
+unwilling 9
+unwillingly 5
+unwillingness 3
+unworthy 4
+up 619
+upon 634
+upper 9
+upset 5
+upstairs 28
+upward 5
+urged 9
+urgent 4
+us 389
+usage 3
+use 82
+used 75
+useful 14
+useless 10
+using 8
+usual 54
+usually 18
+utmost 13
+utter 10
+uttered 9
+utterly 5
+vacancy 8
+vacant 6
+vague 13
+vain 22
+valley 4
+valuable 15
+value 20
+valued 5
+vanish 5
+vanished 16
+vanishing 4
+vanity 17
+varied 6
+variety 10
+various 11
+vary 4
+vast 3
+vault 3
+ve 65
+vegetables 3
+veil 8
+veins 3
+velvet 7
+ventilator 14
+venture 10
+ventured 13
+verdict 8
+verse 4
+verses 5
+very 1375
+vessel 3
+vestibule 5
+vexation 11
+vexed 11
+vice 5
+victim 6
+view 33
+viewing 3
+views 13
+vigorously 4
+vile 4
+vilest 3
+villa 3
+village 13
+villain 7
+violence 13
+violent 19
+violently 10
+violin 4
+virtue 11
+visible 10
+visit 66
+visited 7
+visiting 6
+visitor 38
+visitors 18
+visits 8
+vital 3
+voice 121
+voices 6
+volume 7
+voluntarily 6
+voluntary 3
+vouch 3
+vows 3
+vulgar 7
+vulgarity 3
+wages 3
+waist 4
+waistcoat 9
+wait 43
+waited 38
+waiter 5
+waiting 59
+wake 3
+walk 83
+walked 128
+walker 3
+walking 63
+walks 7
+wall 30
+walls 13
+wander 6
+wandered 8
+wandering 8
+want 102
+wanted 46
+wanting 10
+wants 20
+wardrobe 3
+warm 10
+warmest 3
+warmly 14
+warmth 9
+warn 6
+warning 7
+warnings 3
+was 4122
+wash 6
+washed 3
+washing 5
+wasn 16
+waste 5
+wasted 5
+wasting 3
+watch 23
+watched 22
+watching 20
+water 50
+wave 4
+waved 4
+waving 7
+way 652
+ways 16
+we 750
+weak 15
+weakness 6
+weaknesses 3
+wealth 6
+weapon 9
+wear 20
+wearing 6
+weary 14
+weather 312
+web 3
+wedding 38
+wee 3
+week 359
+weekend 300
+weeks 36
+weep 4
+weighed 4
+weight 15
+welcome 19
+welcomed 8
+welfare 5
+well 381
+went 264
+wept 5
+were 1209
+west 12
+wet 9
+what 836
+whatever 45
+wheeler 4
+wheels 8
+when 738
+whence 9
+whenever 29
+where 271
+wherever 13
+whether 119
+which 1437
+whichever 3
+while 190
+whilst 3
+whims 3
+whimsical 3
+whip 4
+whipcord 3
+whiskers 19
+whisper 15
+whispered 25
+whispering 4
+whist 5
+whistle 16
+whistling 3
+white 59
+whitewashed 4
+whither 3
+whiting 8
+who 691
+whoever 3
+whole 139
+wholly 25
+whom 127
+whose 85
+why 97
+wicked 15
+wickedness 4
+wide 12
+widely 3
+widespread 3
+widow 4
+widower 3
+wife 117
+wig 3
+wild 33
+wilful 4
+wilfully 3
+will 860
+willing 14
+willingly 7
+willingness 3
+win 3
+wind 22
+winding 9
+window 101
+windows 32
+winds 3
+wine 7
+wing 7
+wings 11
+wink 9
+winking 3
+winter 17
+wipe 3
+wiped 3
+wire 5
+wired 3
+wise 13
+wisely 8
+wiser 4
+wisest 8
+wish 191
+wished 61
+wishes 47
+wishing 15
+wit 13
+witch 7
+witches 8
+with 2318
+withdrawn 4
+withdrew 5
+withheld 4
+within 84
+without 279
+witness 19
+witnessed 4
+wits 3
+wizards 3
+woke 3
+wolf 4
+wolves 10
+woman 172
+womanly 3
+women 31
+won 49
+wonder 79
+wondered 14
+wonderful 27
+wonderfully 6
+wondering 17
+wonders 3
+wood 36
+wooden 19
+woods 19
+word 408
+words 103
+wore 20
+work 398
+worked 17
+working 310
+works 3
+world 411
+worn 18
+worried 5
+worry 5
+worrying 3
+worse 26
+worst 10
+worth 31
+worthless 3
+worthy 5
+would 992
+wouldn 19
+wound 10
+wounded 4
+woven 3
+wow 4
+wrapped 4
+wretched 13
+wrinkled 5
+wrinkles 5
+wrist 9
+wrists 3
+write 52
+writer 6
+writhed 3
+writhing 3
+writing 33
+written 50
+wrong 40
+wrote 38
+wrung 3
+yard 11
+yards 11
+yawn 4
+yawned 4
+yawning 6
+year 64
+years 120
+yelled 5
+yellow 45
+yer 4
+yes 51
+yesterday 27
+yet 170
+yield 4
+yielding 4
+you 4705
+young 221
+younger 31
+youngest 16
+youngster 3
+your 1788
+yours 37
+yourself 110
+yourselves 7
+youth 23
+zy 4
+a bad 9
+a ball 14
+a beautiful 13
+a better 14
+a big 21
+a bit 21
+a black 12
+a book 11
+a bright 10
+a broad 8
+a cab 14
+a carriage 8
+a case 12
+a certain 15
+a chair 12
+a chance 8
+a child 10
+a cold 13
+a common 11
+a compliment 9
+a considerable 16
+a corner 10
+a country 10
+a couple 12
+a coward 10
+a cry 11
+a curious 13
+a cyclone 8
+a day 34
+a deep 13
+a different 10
+a doubt 12
+a dozen 10
+a family 19
+a few 136
+a fine 15
+a fool 11
+a fortnight 19
+a friend 15
+a friendly 8
+a general 8
+a gentleman 25
+a girl 17
+a good 93
+a great 136
+a green 13
+a head 10
+a heart 25
+a heavy 9
+a high 10
+a house 13
+a hundred 13
+a hurry 12
+a husband 9
+a kind 9
+a lady 17
+a large 55
+a letter 30
+a light 10
+a line 12
+a little 248
+a long 64
+a look 15
+a loud 11
+a low 35
+a man 135
+a manner 13
+a marriage 10
+a match 8
+a matter 14
+a message 301
+a mile 9
+a minute 27
+a moment 57
+a month 12
+a more 23
+a most 69
+a mouse 10
+a narrow 8
+a new 19
+a nice 311
+a night 8
+a note 15
+a notification 300
+a number 11
+a pair 17
+a pause 9
+a person 17
+a piece 11
+a pity 12
+a place 13
+a pleasant 8
+a point 9
+a pretty 14
+a proper 10
+a quarter 14
+a question 15
+a quick 9
+a real 11
+a right 8
+a ring 8
+a row 9
+a rule 8
+a second 13
+a secret 9
+a servant 8
+a sharp 10
+a sheet 9
+a short 32
+a single 19
+a situation 10
+a slight 23
+a small 63
+a smile 18
+a sort 15
+a step 13
+a strange 16
+a strong 18
+a subject 15
+a sudden 13
+a tall 10
+a thing 20
+a thousand 11
+a time 23
+a tone 11
+a tree 11
+a very 205
+a violent 10
+a visit 10
+a voice 12
+a way 18
+a week 31
+a well 9
+a white 8
+a wish 9
+a woman 52
+a word 343
+a year 31
+a young 44
+able to 87
+about a 18
+about her 23
+about him 12
+about his 10
+about in 13
+about it 59
+about me 8
+about that 8
+about the 72
+about them 9
+about this 13
+about to 14
+above all 10
+above the 14
+according to 10
+account for 8
+account of 33
+acquaintance with 9
+acquainted with 20
+across the 31
+added the 14
+addition to 9
+admiration of 9
+advantage of 14
+adventure of 9
+advise you 10
+affection for 15
+afraid i 8
+afraid of 32
+afraid that 15
+after a 58
+after all 39
+after breakfast 9
+after her 20
+after his 9
+after my 8
+after that 9
+after the 55
+after their 8
+after this 10
+again and 15
+again i 8
+again in 12
+again to 16
+against him 14
+against the 51
+agree with 9
+agreeable to 9
+air and 12
+air of 21
+all about 22
+all day 14
+all her 51
+all his 40
+all i 15
+all in 19
+all is 11
+all its 8
+all my 29
+all of 19
+all over 21
+all right 18
+all round 12
+all that 80
+all the 238
+all their 16
+all these 15
+all this 48
+all those 10
+all to 17
+all was 13
+all were 12
+allow me 13
+allowed to 12
+allusion to 8
+almost as 13
+almost every 8
+along the 20
+although he 9
+always be 9
+am a 22
+am afraid 33
+am convinced 10
+am glad 16
+am going 16
+am i 19
+am in 14
+am much 9
+am not 53
+am now 9
+am quite 8
+am so 12
+am sorry 16
+am sure 93
+am the 8
+am very 18
+amid the 10
+among his 9
+among the 46
+an air 13
+an answer 9
+an end 22
+an excellent 15
+an hour 52
+an idea 9
+an instant 28
+an invitation 11
+an object 9
+an offer 8
+an old 27
+an opportunity 9
+and a 196
+and after 29
+and again 14
+and all 58
+and also 8
+and an 17
+and are 11
+and as 91
+and asked 13
+and at 43
+and aunt 25
+and be 15
+and before 8
+and began 26
+and by 25
+and came 15
+and could 12
+and did 13
+and do 18
+and down 30
+and even 30
+and every 14
+and everybody 8
+and fell 9
+and finally 8
+and for 27
+and found 29
+and four 8
+and from 23
+and gave 18
+and get 10
+and good 14
+and had 54
+and has 17
+and have 21
+and having 12
+and he 154
+and held 10
+and her 120
+and here 10
+and herself 12
+and his 122
+and how 38
+and hurried 10
+and i 414
+and if 65
+and immediately 9
+and in 87
+and is 13
+and it 103
+and its 14
+and just 11
+and laughed 11
+and lay 11
+and leave 8
+and left 11
+and let 16
+and looked 47
+and looking 16
+and made 27
+and make 17
+and many 11
+and me 11
+and more 20
+and most 11
+and must 8
+and my 43
+and myself 8
+and never 12
+and no 26
+and not 34
+and nothing 19
+and now 51
+and of 68
+and on 34
+and once 10
+and one 22
+and perhaps 16
+and pray 10
+and pulled 8
+and put 17
+and ran 14
+and read 10
+and said 64
+and sat 13
+and saw 27
+and see 20
+and set 11
+and shall 8
+and she 214
+and so 87
+and some 13
+and sometimes 12
+and soon 13
+and still 8
+and such 16
+and take 8
+and talked 10
+and tell 10
+and that 180
+and the 617
+and their 24
+and then 194
+and there 76
+and therefore 12
+and they 91
+and this 31
+and though 47
+and thought 10
+and threw 9
+and till 8
+and to 92
+and told 11
+and took 20
+and tried 9
+and turned 13
+and two 18
+and very 23
+and waited 9
+and walked 14
+and was 115
+and we 73
+and well 9
+and went 23
+and were 27
+and what 56
+and when 82
+and where 13
+and which 18
+and while 12
+and who 30
+and whose 11
+and why 19
+and will 11
+and with 45
+and without 9
+and would 23
+and yet 68
+and you 67
+and your 24
+answer to 12
+answered the 43
+anxious to 18
+any more 14
+any of 47
+any other 46
+any rate 19
+anyone else 10
+anything else 11
+anything of 15
+anything to 10
+appear to 17
+appearance of 17
+appeared to 23
+appears to 12
+applied to 9
+are a 17
+are all 29
+are going 14
+are in 13
+are not 58
+are on 8
+are quite 8
+are really 8
+are so 16
+are the 41
+are they 12
+are to 22
+are too 9
+are very 26
+are you 371
+arms and 17
+around the 11
+arrival of 9
+as a 113
+as an 18
+as any 12
+as before 8
+as ever 26
+as far 38
+as fast 11
+as follows 11
+as for 30
+as good 27
+as hard 9
+as he 159
+as her 26
+as his 26
+as i 195
+as if 72
+as in 12
+as it 98
+as little 11
+as long 24
+as may 9
+as much 69
+as my 13
+as of 8
+as one 9
+as possible 43
+as she 189
+as soon 84
+as that 14
+as the 128
+as their 10
+as there 8
+as these 9
+as they 99
+as this 27
+as though 10
+as to 198
+as usual 14
+as we 62
+as well 94
+as you 81
+ashamed of 20
+ask for 8
+ask him 8
+ask you 12
+asked her 12
+asked the 54
+assure you 37
+assured her 14
+at a 48
+at all 143
+at any 30
+at first 56
+at her 75
+at him 24
+at his 50
+at home 38
+at it 31
+at last 104
+at least 81
+at length 29
+at me 27
+at my 33
+at night 18
+at once 99
+at one 23
+at our 8
+at present 32
+at some 10
+at such 20
+at that 31
+at the 761
+at their 10
+at them 12
+at this 44
+at work 313
+attached to 11
+attempt to 22
+attended to 12
+attention to 17
+attention was 8
+attentions to 8
+available for 300
+aware of 8
+aware that 12
+away by 9
+away from 36
+away the 11
+away to 21
+away with 25
+away without 9
+back again 17
+back and 12
+back in 20
+back into 16
+back to 100
+back with 8
+ball of 8
+be a 115
+be able 34
+be all 9
+be always 9
+be an 21
+be as 28
+be ashamed 8
+be at 24
+be better 8
+be done 35
+be expected 8
+be for 12
+be found 16
+be glad 10
+be gone 8
+be happy 23
+be his 9
+be impossible 8
+be in 65
+be long 8
+be made 11
+be married 19
+be more 22
+be no 29
+be of 43
+be on 8
+be prevailed 8
+be quite 14
+be said 9
+be satisfied 8
+be seen 15
+be silent 8
+be so 61
+be some 14
+be sorry 8
+be sure 27
+be surprised 8
+be taken 8
+be the 82
+be to 18
+be too 12
+be true 12
+be very 38
+bear to 11
+became a 13
+because he 18
+because i 21
+because it 11
+because of 304
+because you 14
+become of 14
+been a 41
+been able 12
+been at 16
+been here 9
+been his 8
+been in 28
+been made 10
+been more 9
+been of 10
+been so 31
+been the 22
+been there 8
+been to 16
+been too 8
+been used 8
+been very 16
+before he 32
+before her 20
+before i 26
+before she 29
+before the 49
+before them 21
+before they 22
+before us 8
+before we 14
+before you 17
+beg that 13
+beg your 10
+began to 76
+beginning to 13
+begun to 9
+behaviour to 22
+behind him 13
+behind me 10
+behind the 8
+being a 15
+being in 18
+being so 9
+being the 10
+belief of 8
+believe i 10
+believe it 14
+believe me 11
+believe that 20
+belongs to 8
+beside him 10
+beside the 21
+best of 11
+better not 9
+better than 15
+between the 38
+between them 15
+between two 8
+between us 8
+beyond the 13
+bit of 13
+both of 13
+bottom of 11
+brought a 8
+brought up 12
+business of 10
+but a 29
+but as 32
+but at 18
+but could 9
+but had 9
+but he 86
+but her 21
+but here 9
+but his 35
+but how 18
+but i 258
+but if 41
+but in 22
+but it 121
+but just 9
+but little 9
+but my 15
+but no 20
+but none 8
+but not 17
+but now 23
+but of 16
+but on 12
+but one 19
+but perhaps 12
+but really 8
+but she 97
+but since 8
+but that 34
+but the 168
+but then 14
+but there 39
+but they 25
+but this 20
+but to 30
+but was 17
+but we 28
+but what 32
+but when 40
+but why 8
+but with 14
+but without 15
+but you 61
+by a 80
+by all 14
+by an 12
+by any 14
+by her 50
+by herself 8
+by him 13
+by his 58
+by it 10
+by my 14
+by no 32
+by one 8
+by some 11
+by such 12
+by that 10
+by the 297
+by their 15
+by themselves 8
+by this 25
+by which 9
+by your 14
+call it 13
+call me 302
+call the 10
+called out 12
+called to 8
+came a 13
+came back 17
+came down 17
+came from 20
+came in 19
+came into 12
+came out 13
+came the 9
+came to 105
+came up 12
+came upon 11
+can be 46
+can do 20
+can get 10
+can hardly 19
+can have 19
+can i 18
+can it 8
+can never 11
+can only 12
+can see 10
+can tell 8
+can you 35
+cannot be 32
+cannot imagine 9
+cannot tell 12
+capable of 19
+care of 19
+care to 10
+carry you 12
+case is 9
+case of 19
+caught the 10
+cause of 15
+ceased to 8
+centre of 10
+certain that 19
+certainly not 14
+chair and 17
+chance of 22
+character of 9
+charge of 9
+charm of 10
+check your 300
+chief of 12
+chose to 9
+city and 8
+city of 9
+clear to 10
+close to 20
+closed the 11
+coffee break 300
+come and 10
+come at 9
+come back 32
+come down 9
+come for 9
+come from 16
+come here 9
+come in 19
+come into 9
+come on 11
+come out 10
+come to 74
+come upon 10
+come with 12
+comfort to 8
+coming to 19
+company with 9
+computer screen 300
+concerned in 9
+confess that 17
+congratulate you 8
+connected with 16
+connection with 16
+consequence of 11
+continued the 15
+continued to 9
+conversation with 22
+conviction that 9
+convinced her 8
+convinced that 21
+corner of 20
+could be 75
+could but 8
+could do 23
+could easily 8
+could get 9
+could go 10
+could hardly 25
+could have 48
+could he 10
+could i 10
+could it 8
+could make 10
+could never 10
+could not 284
+could only 17
+could see 59
+could she 16
+could tell 8
+could think 12
+could you 11
+country of 18
+couple of 12
+course i 9
+course of 27
+covered with 10
+cried her 9
+cried out 10
+cried the 28
+cry of 20
+cut off 13
+dance with 8
+danger of 11
+dare say 33
+dare to 8
+dared not 8
+daughter of 8
+day after 12
+day before 20
+day in 9
+day of 15
+day or 10
+day to 9
+days of 8
+deal of 20
+dear aunt 8
+dear fellow 8
+dear sir 11
+death of 8
+declared the 11
+degree of 16
+delighted to 10
+delighted with 8
+depend on 8
+depend upon 19
+description of 10
+design of 8
+desire of 8
+determined to 20
+did he 17
+did it 17
+did not 258
+did she 21
+did the 13
+did you 74
+difficult to 16
+difficulty in 12
+direction of 12
+dislike of 8
+disposed to 11
+do anything 12
+do as 12
+do for 13
+do i 8
+do it 30
+do not 203
+do nothing 15
+do so 25
+do the 9
+do this 9
+do to 8
+do what 8
+do with 16
+do you 151
+does he 8
+does it 8
+does not 69
+done it 10
+done to 8
+done with 9
+door and 21
+door of 22
+door was 13
+doubt of 13
+doubt that 24
+down a 14
+down again 14
+down and 26
+down at 17
+down beside 8
+down from 15
+down his 9
+down in 27
+down into 17
+down on 20
+down the 76
+down to 65
+down upon 18
+down with 11
+download the 300
+dressed in 15
+due to 8
+during the 37
+each of 17
+each other 50
+early in 8
+easy to 10
+edge of 16
+effect of 12
+either of 11
+either side 21
+else to 11
+end of 62
+end to 15
+endeavour to 19
+endeavoured to 15
+endeavouring to 10
+engaged in 12
+engaged to 12
+enough for 16
+enough of 12
+enough to 87
+entered the 38
+entering the 9
+equal to 11
+even if 10
+even in 8
+even more 9
+even the 17
+even to 14
+ever be 11
+ever been 9
+ever heard 9
+ever seen 12
+ever since 8
+ever to 9
+every day 23
+every moment 12
+every morning 9
+every other 9
+every possible 9
+every respect 9
+every way 9
+everything in 10
+everything that 9
+evident that 8
+exactly what 14
+examination of 8
+except the 10
+excuse me 11
+excuse my 8
+expectation of 8
+expected to 16
+expression of 14
+eye was 8
+eyes and 15
+eyes to 8
+eyes were 18
+face and 18
+face of 14
+face with 10
+fact that 10
+familiar to 9
+family of 10
+family were 9
+far as 43
+far from 33
+fast as 11
+father and 11
+father had 12
+father was 14
+favour of 10
+fear of 16
+fear that 15
+feel it 13
+feel that 10
+feeling of 11
+feelings which 9
+feet and 9
+felt a 9
+felt that 37
+few days 16
+few minutes 44
+few moments 17
+few words 8
+find a 18
+find it 23
+find out 14
+find that 26
+find the 10
+first place 10
+first to 10
+five minutes 13
+fixed on 10
+followed by 8
+followed her 8
+followed him 10
+followed the 8
+fond of 23
+for a 140
+for all 26
+for an 17
+for any 14
+for anything 8
+for being 8
+for ever 13
+for half 14
+for having 16
+for he 43
+for help 8
+for her 109
+for him 48
+for his 53
+for i 82
+for if 8
+for it 95
+for its 9
+for lunch 300
+for many 12
+for me 53
+for my 53
+for one 9
+for she 54
+for some 46
+for such 21
+for that 18
+for the 349
+for their 22
+for them 21
+for there 18
+for they 16
+for this 26
+for those 8
+for two 12
+for us 23
+for we 15
+for what 14
+for which 9
+for you 68
+for your 326
+for yourself 9
+forced to 22
+forward and 14
+forward to 11
+found a 10
+found her 9
+found herself 16
+found in 11
+found it 10
+found myself 11
+found ourselves 8
+found out 12
+found that 30
+found the 20
+four travelers 8
+free from 9
+friend and 13
+friend of 13
+from a 50
+from all 17
+from any 12
+from her 64
+from him 32
+from his 69
+from home 310
+from it 19
+from its 8
+from me 16
+from my 29
+from one 16
+from some 9
+from such 10
+from that 15
+from the 283
+from their 13
+from this 16
+from what 25
+from which 16
+from you 9
+from your 14
+front of 39
+full of 31
+gave a 32
+gave her 19
+gave him 12
+gave it 9
+gave me 10
+gave the 10
+gave them 9
+gave way 9
+get a 13
+get away 12
+get back 19
+get into 9
+get out 14
+get the 15
+get to 22
+give her 14
+give him 19
+give me 48
+give the 10
+give you 35
+given him 12
+given me 14
+glad to 43
+glanced at 10
+glimpse of 9
+go and 9
+go back 16
+go down 8
+go in 9
+go into 12
+go on 22
+go out 12
+go to 46
+go with 14
+going on 15
+going to 61
+gone to 26
+good a 10
+good afternoon 300
+good as 17
+good deal 23
+good enough 14
+good luck 8
+good morning 301
+good news 8
+good night 300
+good opinion 9
+got into 10
+got to 18
+got up 11
+grateful to 9
+great and 8
+great deal 32
+great many 9
+great pleasure 10
+green girl 8
+green whiskers 8
+habit of 11
+had a 93
+had all 12
+had already 14
+had also 8
+had always 21
+had an 15
+had any 19
+had at 10
+had been 368
+had better 21
+had brought 19
+had come 24
+had done 25
+had ever 28
+had expected 11
+had fallen 12
+had finished 13
+had found 9
+had given 25
+had gone 27
+had got 10
+had grown 8
+had happened 13
+had hardly 12
+had he 18
+had heard 23
+had hoped 8
+had i 14
+had it 9
+had just 20
+had known 15
+had left 23
+had long 9
+had lost 11
+had made 20
+had married 9
+had my 12
+had never 51
+had no 74
+had not 112
+had nothing 19
+had now 10
+had occurred 9
+had once 8
+had only 14
+had passed 18
+had received 12
+had said 10
+had seen 32
+had set 8
+had she 21
+had some 13
+had taken 19
+had the 55
+had they 12
+had time 9
+had to 39
+had told 8
+had written 8
+had you 8
+half a 20
+half an 22
+half the 9
+hand and 17
+hand in 8
+hands and 9
+hands with 8
+happened to 24
+happiness of 9
+happy birthday 300
+happy to 15
+hard as 9
+hard to 13
+hardly know 9
+has a 18
+has been 130
+has done 12
+has ever 8
+has had 8
+has happened 8
+has made 9
+has no 11
+has not 34
+has she 10
+has the 9
+hat and 10
+have a 390
+have already 21
+have always 8
+have an 11
+have any 13
+have been 296
+have called 8
+have come 24
+have done 42
+have ever 18
+have felt 10
+have found 9
+have given 27
+have gone 17
+have got 16
+have had 40
+have happened 11
+have heard 34
+have her 8
+have i 11
+have it 20
+have just 16
+have known 13
+have lost 9
+have made 28
+have more 8
+have my 9
+have never 21
+have no 82
+have not 52
+have nothing 16
+have now 12
+have said 11
+have seen 26
+have some 15
+have taken 9
+have the 63
+have thought 11
+have to 37
+have told 15
+have you 65
+have your 10
+having a 14
+having been 15
+he added 12
+he and 11
+he answered 27
+he asked 38
+he called 9
+he came 32
+he can 15
+he certainly 9
+he comes 11
+he continued 21
+he could 91
+he cried 17
+he did 55
+he does 16
+he drew 9
+he entered 9
+he felt 10
+he found 14
+he gave 14
+he had 329
+he has 112
+he held 10
+he is 171
+he knew 20
+he knows 8
+he left 10
+he looked 26
+he made 21
+he may 15
+he meant 10
+he might 49
+he must 37
+he never 26
+he opened 13
+he put 13
+he remarked 19
+he replied 18
+he said 100
+he sat 14
+he saw 19
+he says 8
+he seemed 14
+he shook 9
+he should 35
+he spoke 31
+he stood 12
+he then 12
+he thought 19
+he told 12
+he took 28
+he turned 11
+he walked 24
+he was 361
+he went 21
+he will 44
+he would 82
+head and 15
+head of 10
+head to 11
+heading to 29
+hear it 10
+hear of 13
+hear the 13
+hear you 8
+heard a 28
+heard from 8
+heard her 8
+heard in 8
+heard it 10
+heard of 35
+heard that 11
+heard the 26
+hello there 300
+hello world 300
+help it 8
+help me 19
+help to 8
+her a 23
+her again 11
+her and 23
+her arms 17
+her as 17
+her at 19
+her aunt 19
+her being 16
+her brother 32
+her companions 9
+her daughter 27
+her daughters 15
+her eyes 41
+her face 35
+her family 31
+her father 48
+her feelings 19
+her for 23
+her former 11
+her friend 20
+her friends 22
+her from 18
+her hair 9
+her hand 25
+her hands 14
+her head 42
+her heart 18
+her husband 51
+her in 33
+her into 12
+her life 14
+her little 10
+her manner 11
+her mind 22
+her mother 79
+her niece 8
+her nieces 8
+her of 16
+her on 8
+her opinion 9
+her own 86
+her power 14
+her room 14
+her side 8
+her sister 100
+her sisters 12
+her so 9
+her spirits 14
+her that 34
+her the 17
+her thoughts 11
+her to 90
+her two 13
+her uncle 25
+her very 11
+her voice 8
+her was 10
+her way 18
+her with 28
+here and 11
+here are 9
+here is 27
+here to 8
+herself and 12
+herself in 17
+herself to 17
+herself with 9
+him a 29
+him again 10
+him and 32
+him as 15
+him at 22
+him back 8
+him before 9
+him by 10
+him for 15
+him from 24
+him in 67
+him into 12
+him of 16
+him on 8
+him so 11
+him that 24
+him the 21
+him to 135
+him up 14
+him when 9
+him with 25
+himself and 13
+himself in 12
+himself to 22
+his absence 8
+his account 10
+his affection 13
+his arms 9
+his arrival 10
+his attentions 10
+his aunt 11
+his axe 16
+his behaviour 17
+his being 14
+his brother 10
+his chair 31
+his character 19
+his coming 14
+his cousin 18
+his daughter 13
+his eye 8
+his eyes 63
+his face 50
+his family 13
+his father 31
+his feet 12
+his finger 9
+his first 12
+his friend 43
+his friends 20
+his hand 45
+his hands 36
+his hat 12
+his having 10
+his head 69
+his heart 8
+his house 12
+his kindness 8
+his letter 14
+his life 14
+his lips 19
+his long 16
+his manner 12
+his manners 12
+his mind 15
+his mouth 10
+his name 14
+his nose 8
+his own 78
+his pocket 13
+his pride 10
+his return 8
+his right 8
+his room 11
+his shoulders 12
+his side 8
+his sister 33
+his sisters 19
+his son 17
+his tail 9
+his two 9
+his very 8
+his voice 11
+his way 12
+his wife 54
+his words 8
+hold of 9
+honour of 19
+hope it 8
+hope of 23
+hope that 18
+hope to 19
+hope you 15
+hopes of 8
+hours of 9
+house and 11
+house in 13
+how are 307
+how can 23
+how could 22
+how did 17
+how do 14
+how far 10
+how he 20
+how i 16
+how it 15
+how little 8
+how long 14
+how many 13
+how much 23
+how she 13
+how the 13
+how to 31
+how you 9
+i always 14
+i am 585
+i answered 20
+i ask 18
+i asked 28
+i assure 24
+i beg 26
+i began 9
+i believe 61
+i call 10
+i came 38
+i can 148
+i cannot 106
+i certainly 11
+i confess 17
+i consider 8
+i could 151
+i cried 15
+i dare 36
+i did 63
+i didn 19
+i do 162
+i don 55
+i ever 21
+i expected 10
+i fancy 16
+i fear 13
+i feel 21
+i felt 30
+i find 11
+i found 39
+i gave 9
+i get 14
+i give 8
+i glanced 9
+i go 9
+i got 14
+i had 238
+i hadn 8
+i hardly 13
+i have 539
+i haven 10
+i hear 8
+i heard 39
+i hope 76
+i knew 55
+i know 104
+i left 8
+i looked 8
+i made 10
+i may 51
+i met 13
+i might 35
+i must 99
+i never 65
+i not 8
+i only 22
+i ought 17
+i passed 12
+i presume 11
+i really 16
+i remarked 18
+i remember 14
+i rushed 8
+i said 15
+i saw 49
+i say 24
+i see 42
+i shall 241
+i should 225
+i speak 8
+i suppose 64
+i take 10
+i tell 14
+i thank 8
+i then 9
+i think 147
+i thought 71
+i to 12
+i told 24
+i took 25
+i trust 16
+i understand 27
+i used 8
+i want 28
+i was 288
+i went 30
+i were 15
+i will 149
+i wish 46
+i won 8
+i wonder 30
+i would 78
+i wrote 8
+idea of 33
+idea that 9
+if a 10
+if he 104
+if i 141
+if it 59
+if not 15
+if she 57
+if that 14
+if the 36
+if there 14
+if they 30
+if this 9
+if we 25
+if you 201
+if your 12
+ignorant of 10
+ill of 16
+imagine that 13
+impossible for 15
+impossible to 14
+in a 441
+in all 46
+in an 53
+in another 14
+in any 29
+in as 8
+in at 14
+in company 8
+in comparison 8
+in connection 8
+in every 35
+in fact 21
+in favour 9
+in front 42
+in general 22
+in good 9
+in her 157
+in him 10
+in his 215
+in it 58
+in its 28
+in life 12
+in love 41
+in my 134
+in no 12
+in one 42
+in order 18
+in our 26
+in quest 9
+in reply 14
+in return 14
+in short 10
+in silence 21
+in so 17
+in some 29
+in spite 39
+in such 49
+in surprise 10
+in that 50
+in the 1148
+in their 45
+in them 9
+in these 13
+in this 99
+in time 20
+in to 9
+in town 34
+in vain 13
+in what 20
+in which 93
+in your 50
+incapable of 10
+inclined to 15
+inquired the 8
+instead of 38
+intended to 13
+intention of 15
+interest in 11
+interested in 10
+internet connection 300
+into a 77
+into an 10
+into her 20
+into his 20
+into it 16
+into its 9
+into my 20
+into the 252
+into your 10
+invitation to 9
+is a 254
+is all 35
+is also 8
+is always 19
+is an 31
+is as 21
+is at 12
+is certainly 10
+is dead 9
+is he 18
+is his 11
+is impossible 9
+is in 34
+is it 48
+is just 16
+is made 9
+is more 14
+is most 8
+is my 34
+is no 54
+is not 139
+is nothing 29
+is now 24
+is of 24
+is one 19
+is only 24
+is over 10
+is perfectly 9
+is possible 9
+is quite 29
+is really 17
+is so 32
+is something 11
+is such 17
+is that 34
+is the 140
+is there 14
+is this 18
+is to 62
+is too 15
+is true 10
+is very 66
+is well 9
+is what 12
+is your 27
+it a 26
+it again 14
+it all 48
+it and 18
+it appeared 11
+it appears 9
+it as 46
+it at 12
+it be 18
+it became 8
+it before 9
+it by 12
+it came 12
+it cannot 9
+it could 23
+it did 21
+it does 18
+it doesn 10
+it down 12
+it for 17
+it from 23
+it had 74
+it has 42
+it in 50
+it into 13
+it is 597
+it makes 8
+it may 42
+it might 35
+it must 55
+it myself 8
+it not 22
+it on 21
+it only 8
+it ought 8
+it out 35
+it over 26
+it possible 13
+it right 9
+it said 8
+it seemed 35
+it seems 38
+it should 18
+it so 17
+it that 14
+it to 82
+it up 24
+it upon 8
+it very 10
+it was 675
+it went 8
+it were 27
+it will 62
+it with 30
+it would 150
+its being 11
+its head 10
+its own 8
+join the 312
+joined by 9
+joined them 9
+just a 15
+just as 60
+just at 8
+just been 11
+just before 9
+just now 14
+just the 9
+keep the 11
+keyboard shortcuts 300
+kind of 37
+kind to 13
+kindness to 11
+king of 19
+king said 8
+knew how 11
+knew not 9
+knew that 35
+knew the 11
+knew what 9
+know all 11
+know him 9
+know how 22
+know i 9
+know it 18
+know my 8
+know not 10
+know of 11
+know that 58
+know the 15
+know what 66
+know when 8
+know where 14
+know whether 10
+know you 9
+knowing what 8
+knowledge of 21
+known to 16
+lady who 8
+laid out 8
+land of 23
+last night 21
+last week 8
+laugh at 8
+laughing at 8
+lay down 14
+lay upon 9
+leave her 11
+leave it 14
+leave the 17
+leave to 14
+led into 9
+led to 16
+left her 8
+left him 8
+left the 20
+left them 10
+left to 15
+less than 29
+let me 368
+let the 14
+let them 9
+let us 49
+letter from 14
+letter was 10
+life is 8
+like a 58
+like her 10
+like him 8
+like it 17
+like that 20
+like the 25
+like to 43
+likely to 40
+line of 8
+list of 9
+listen to 15
+listened to 19
+listened with 8
+little door 8
+little girl 36
+little man 16
+little more 14
+little of 22
+little old 8
+little problem 8
+little thing 11
+little to 11
+little woman 8
+live in 17
+live with 8
+lived in 12
+ll be 13
+long ago 10
+long and 11
+long as 27
+long before 9
+long enough 9
+long time 13
+long to 10
+longed to 11
+look at 43
+look of 13
+look upon 8
+looked at 71
+looked down 9
+looked up 14
+looking at 32
+looking for 9
+looking up 8
+loss of 18
+loss to 8
+lost in 9
+love of 9
+love with 19
+low voice 11
+lying on 8
+made a 40
+made her 30
+made him 17
+made his 9
+made it 12
+made me 18
+made my 9
+made no 26
+made of 25
+made out 9
+made the 18
+made up 24
+made you 9
+make a 24
+make haste 9
+make her 25
+make him 26
+make it 22
+make me 15
+make no 10
+make out 9
+make the 21
+make them 9
+make you 12
+making a 8
+man and 9
+man as 8
+man in 22
+man of 31
+man to 11
+man was 8
+man who 54
+man with 15
+managed to 9
+manner of 17
+manner which 8
+manners were 12
+many hours 8
+many of 17
+many years 23
+marry her 8
+matter of 15
+may be 96
+may have 38
+may i 13
+may not 18
+may say 8
+me a 38
+me and 17
+me as 17
+me at 16
+me back 310
+me by 11
+me for 25
+me from 10
+me have 9
+me in 33
+me know 304
+me now 8
+me on 15
+me out 10
+me see 8
+me so 15
+me that 51
+me the 330
+me to 129
+me very 8
+me what 11
+me with 21
+mean to 11
+meaning of 10
+means of 22
+meant to 18
+mention of 8
+met her 8
+met in 8
+met with 15
+middle of 22
+midst of 8
+might be 88
+might have 79
+might not 15
+miles of 8
+mind was 13
+minute or 14
+miss de 12
+more of 26
+more than 106
+more to 26
+morning of 8
+morning the 9
+morning to 9
+most important 8
+most interesting 8
+most of 8
+mother and 13
+mother was 9
+much as 46
+much better 13
+much for 14
+much in 17
+much more 24
+much of 18
+much surprised 8
+much the 16
+much to 29
+must be 158
+must go 25
+must have 80
+must know 11
+must make 11
+must not 25
+my acquaintance 8
+my aunt 15
+my brother 9
+my companion 26
+my cousin 10
+my dear 179
+my dearest 11
+my face 12
+my family 9
+my father 50
+my feelings 10
+my friend 55
+my hair 9
+my hand 23
+my head 25
+my heart 30
+my life 36
+my love 11
+my mind 24
+my mother 17
+my name 13
+my niece 8
+my opinion 10
+my own 76
+my part 12
+my poor 15
+my power 12
+my room 16
+my sister 35
+my stepfather 8
+my story 8
+my uncle 29
+my way 312
+my wife 25
+my word 15
+myself in 9
+myself to 13
+name is 16
+name of 19
+nature of 12
+near the 27
+necessary to 14
+necessity of 8
+need not 20
+never be 19
+never been 20
+never had 14
+never have 19
+never heard 20
+never mind 9
+never saw 13
+never see 9
+never seen 15
+never to 16
+news of 8
+next day 23
+next morning 32
+next to 9
+next week 304
+nice day 300
+night and 9
+no answer 17
+no doubt 65
+no further 9
+no harm 11
+no heart 12
+no idea 13
+no less 11
+no longer 37
+no means 32
+no more 53
+no objection 9
+no occasion 8
+no one 72
+no other 23
+no problem 300
+no reason 10
+no sign 8
+no sooner 11
+no such 12
+no time 12
+no use 17
+no very 8
+none of 24
+nor the 8
+nor was 8
+not a 78
+not afraid 9
+not allow 9
+not an 14
+not appear 10
+not at 33
+not be 132
+not been 49
+not believe 9
+not but 11
+not care 9
+not come 17
+not do 17
+not even 12
+not expect 9
+not feel 8
+not find 8
+not for 12
+not give 16
+not go 18
+not gone 8
+not have 73
+not hear 13
+not help 31
+not i 9
+not imagine 11
+not in 35
+not know 81
+not let 10
+not like 26
+not long 13
+not make 19
+not merely 9
+not mind 9
+not more 9
+not much 20
+not of 11
+not often 12
+not one 12
+not only 19
+not quite 19
+not say 16
+not see 19
+not seem 9
+not seen 9
+not so 33
+not speak 10
+not such 9
+not take 16
+not tell 16
+not that 16
+not the 47
+not think 49
+not to 101
+not very 24
+not wish 19
+not yet 25
+not you 14
+nothing at 9
+nothing but 29
+nothing could 10
+nothing else 18
+nothing in 17
+nothing more 12
+nothing of 33
+nothing to 41
+notice of 11
+now and 17
+now for 8
+now i 21
+now in 8
+now that 16
+now the 15
+now to 10
+number of 20
+object of 25
+object to 8
+obliged to 37
+occasion for 10
+occurred to 15
+of a 334
+of all 89
+of an 47
+of any 32
+of anything 10
+of being 49
+of both 16
+of character 8
+of conversation 8
+of course 129
+of doing 9
+of each 16
+of either 10
+of events 13
+of every 19
+of everybody 8
+of everything 12
+of finding 9
+of getting 8
+of giving 11
+of good 17
+of great 12
+of green 8
+of half 8
+of happiness 14
+of having 25
+of her 338
+of herself 8
+of him 82
+of himself 8
+of his 399
+of honour 8
+of importance 11
+of interest 12
+of it 183
+of its 48
+of life 12
+of light 10
+of little 13
+of making 14
+of many 10
+of marriage 10
+of me 36
+of men 9
+of mind 13
+of mine 13
+of money 9
+of my 175
+of no 16
+of nothing 16
+of one 27
+of our 36
+of paper 11
+of people 9
+of pleasure 12
+of saying 10
+of seeing 28
+of several 8
+of sight 16
+of so 15
+of some 38
+of speaking 8
+of such 46
+of surprise 10
+of talking 9
+of that 65
+of the 1971
+of their 110
+of them 132
+of these 34
+of this 101
+of those 39
+of time 11
+of tin 13
+of two 10
+of us 51
+of use 10
+of very 8
+of water 10
+of what 73
+of which 48
+of whom 18
+of yellow 16
+of you 60
+of your 98
+of yours 11
+of yourself 8
+off her 9
+off in 9
+off my 9
+off the 20
+off to 13
+off with 12
+offer of 8
+offered to 8
+oh dear 10
+old man 10
+old woman 14
+on a 53
+on any 9
+on each 9
+on earth 11
+on either 19
+on every 15
+on her 62
+on him 14
+on his 71
+on in 16
+on it 19
+on my 337
+on one 23
+on our 8
+on seeing 8
+on such 9
+on that 20
+on the 385
+on their 26
+on them 8
+on this 31
+on to 31
+on what 8
+on which 27
+on with 11
+on you 10
+on your 18
+once more 39
+once to 14
+one can 8
+one could 12
+one day 21
+one else 8
+one end 9
+one hand 12
+one in 8
+one is 11
+one morning 8
+one night 8
+one of 218
+one or 20
+one side 23
+one thing 9
+one to 18
+one was 9
+one which 8
+one who 22
+only a 27
+only by 11
+only of 10
+only one 35
+only the 12
+only think 8
+only to 21
+open the 316
+opened his 8
+opened the 24
+opinion of 24
+opportunity of 31
+or a 25
+or any 13
+or at 9
+or four 9
+or his 10
+or i 12
+or not 13
+or other 16
+or so 12
+or that 8
+or the 30
+or three 24
+or to 14
+or two 47
+order to 17
+other day 8
+other hand 9
+other people 9
+other side 32
+other was 9
+ought not 9
+ought to 49
+our client 11
+our friend 8
+our little 8
+our own 8
+our visitor 18
+our way 11
+ourselves in 9
+out a 12
+out again 11
+out and 12
+out at 13
+out from 16
+out her 9
+out his 17
+out in 19
+out into 17
+out of 197
+out that 15
+out the 32
+out to 34
+out upon 16
+out with 8
+over a 13
+over and 9
+over her 18
+over his 24
+over it 17
+over the 89
+over their 10
+over them 10
+over this 12
+over to 17
+over with 10
+own family 10
+own feelings 8
+own room 8
+pair of 18
+part of 61
+particulars of 8
+pass the 8
+passed away 9
+passed through 8
+people in 11
+people who 10
+perceive that 8
+perhaps he 9
+perhaps i 15
+perhaps it 14
+perhaps you 16
+person who 10
+persuaded that 10
+phone number 300
+picked up 14
+picture of 8
+piece of 19
+place in 8
+place where 10
+please send 300
+pleased to 13
+pleased with 14
+pleasure in 15
+pleasure of 23
+pleasure to 10
+plenty of 10
+point of 22
+pointed to 8
+pointing to 9
+poor little 14
+possession of 12
+possibility of 15
+possible that 19
+power of 17
+power to 23
+praise of 8
+presence of 12
+pretend to 9
+prevailed on 14
+pride and 11
+probability of 8
+promised to 21
+prospect of 10
+protested that 9
+proud of 10
+put an 8
+put his 11
+put it 21
+put on 23
+put the 18
+quarter of 8
+quest of 8
+quite a 26
+quite as 12
+quite so 27
+rather a 9
+rather than 16
+reached the 21
+read it 19
+read the 11
+ready to 28
+really sorry 300
+reason for 8
+reason of 9
+reason to 22
+receive a 305
+reference to 8
+refused to 8
+regard for 10
+regard to 11
+related the 8
+remarked the 17
+remember that 15
+replied the 29
+resolved on 11
+resolved to 15
+rest of 35
+return to 17
+returned the 12
+returned to 24
+returning to 8
+rid of 10
+right to 18
+road of 12
+room and 22
+room at 11
+room for 15
+room in 12
+room to 8
+room was 9
+rose to 8
+round and 12
+round it 8
+round the 35
+round to 11
+rule over 8
+run away 10
+rushed into 9
+said a 10
+said he 182
+said her 22
+said i 56
+said in 15
+said my 12
+said nothing 15
+said of 8
+said she 72
+said that 31
+said the 379
+said to 76
+sake of 12
+same thing 9
+same time 21
+sat down 50
+sat in 11
+sat up 8
+satisfaction of 9
+satisfied with 15
+save the 310
+saw a 15
+saw her 14
+saw him 31
+saw that 25
+saw the 29
+say it 8
+say nothing 10
+say so 9
+say that 55
+say to 17
+saying to 12
+scene of 11
+second time 9
+see a 17
+see any 8
+see her 20
+see him 35
+see how 25
+see if 11
+see it 24
+see me 14
+see that 50
+see the 49
+see what 24
+see whether 8
+see you 621
+seeing her 10
+seeing him 15
+seeing that 9
+seeing you 9
+seem to 28
+seemed to 107
+seems to 33
+seen a 12
+seen her 8
+seen him 15
+seen the 8
+seen them 11
+send a 305
+send me 309
+sense and 8
+sense of 23
+sensible of 8
+sent for 12
+series of 10
+set off 15
+set the 10
+set to 14
+several times 10
+shall be 71
+shall certainly 9
+shall get 9
+shall go 10
+shall have 30
+shall i 15
+shall never 19
+shall not 39
+shall see 13
+shall soon 15
+shall take 10
+shall we 19
+share of 12
+share the 300
+she added 30
+she answered 18
+she asked 20
+she began 25
+she came 25
+she can 8
+she considered 8
+she continued 13
+she could 187
+she cried 24
+she did 65
+she does 14
+she entered 8
+she felt 50
+she found 31
+she gave 12
+she got 12
+she had 347
+she has 50
+she heard 21
+she is 111
+she knew 23
+she left 10
+she looked 25
+she made 13
+she may 11
+she might 38
+she must 20
+she never 9
+she ran 16
+she read 10
+she remembered 12
+she replied 14
+she said 79
+she sat 18
+she saw 50
+she set 9
+she should 23
+she soon 17
+she spoke 23
+she still 8
+she stood 15
+she then 16
+she thought 43
+she told 10
+she took 13
+she tried 14
+she turned 11
+she walked 14
+she wanted 11
+she was 357
+she went 45
+she were 13
+she will 38
+she wished 14
+she would 94
+sheet of 12
+shook his 18
+short time 11
+should be 122
+should come 8
+should do 15
+should have 61
+should i 11
+should like 28
+should never 11
+should not 57
+should think 18
+should you 9
+showed that 8
+shrugged his 8
+side of 56
+sight of 22
+sign of 13
+signs of 12
+silver shoes 11
+since i 13
+since the 16
+since you 14
+sister and 9
+sister to 8
+sister was 12
+sisters were 8
+sit down 20
+sitting down 8
+so as 14
+so easily 11
+so far 40
+so happy 8
+so he 22
+so i 53
+so it 12
+so little 14
+so long 18
+so many 28
+so much 103
+so often 12
+so she 50
+so small 10
+so soon 11
+so that 71
+so the 26
+so they 35
+so very 20
+so we 13
+so well 29
+so you 13
+soldier with 8
+some little 17
+some minutes 10
+some of 45
+some other 12
+some time 45
+some way 10
+some years 9
+something in 11
+something more 9
+something of 22
+something to 16
+son of 14
+soon after 21
+soon afterwards 16
+soon as 82
+soon be 10
+soon found 13
+sorry for 13
+sorry to 18
+sort of 55
+sound of 17
+sounds great 300
+speak of 14
+speak to 23
+speaking of 8
+speaking to 11
+spend the 8
+spent in 8
+spite of 39
+spoke of 9
+spoke to 13
+standing in 11
+started to 8
+state of 20
+stay in 8
+still more 12
+stood in 12
+stood upon 8
+strength of 8
+stretched out 9
+stuffed with 15
+subject of 15
+such a 231
+such an 52
+such as 33
+superior to 10
+suppose that 17
+sure i 22
+sure of 13
+sure she 8
+sure that 21
+sure to 8
+sure you 12
+surprised at 10
+surprised to 13
+table and 8
+take a 18
+take care 15
+take it 19
+take place 8
+take the 26
+take this 8
+taking the 8
+talk about 9
+talk of 14
+talk to 307
+talked of 17
+talking of 13
+talking to 16
+tell her 13
+tell him 11
+tell me 55
+tell us 21
+tell you 59
+ten miles 8
+ten minutes 15
+ten thousand 11
+terms of 9
+text prediction 300
+than a 25
+than any 12
+than ever 17
+than he 11
+than her 12
+than his 14
+than i 28
+than in 10
+than it 10
+than of 8
+than once 14
+than she 22
+than that 12
+than the 43
+than to 17
+than usual 12
+than you 13
+thank you 348
+thanks for 305
+that a 40
+that all 23
+that any 12
+that by 9
+that can 8
+that could 15
+that day 10
+that even 10
+that ever 10
+that every 10
+that for 8
+that had 34
+that he 357
+that her 61
+that his 60
+that i 381
+that if 25
+that in 24
+that is 164
+that it 226
+that moment 17
+that must 8
+that my 45
+that night 8
+that no 26
+that nothing 8
+that of 33
+that one 15
+that our 11
+that part 9
+that she 252
+that some 11
+that such 9
+that the 272
+that their 20
+that there 80
+that they 95
+that this 40
+that though 8
+that time 18
+that to 10
+that very 9
+that was 62
+that way 12
+that we 71
+that were 8
+that when 18
+that which 11
+that will 23
+that would 16
+that you 193
+that your 29
+the acquaintance 11
+the address 307
+the advantage 12
+the advertisement 11
+the affair 15
+the afternoon 14
+the air 54
+the alarm 8
+the appearance 12
+the arrival 8
+the attention 8
+the baby 11
+the back 16
+the ball 11
+the balloon 16
+the bank 12
+the banker 11
+the basket 13
+the beautiful 13
+the bed 16
+the bedroom 8
+the bell 21
+the best 53
+the better 16
+the big 16
+the bird 9
+the birds 8
+the blue 9
+the body 10
+the bottom 18
+the box 8
+the breakfast 15
+the bride 9
+the bright 8
+the business 28
+the cab 8
+the card 9
+the carriage 36
+the case 67
+the castle 10
+the cause 11
+the ceiling 11
+the cellar 11
+the centre 16
+the change 8
+the charm 12
+the chief 14
+the child 20
+the children 10
+the chimney 9
+the church 16
+the circumstances 11
+the coach 8
+the colonel 14
+the colour 9
+the common 9
+the company 12
+the compliment 12
+the conclusion 8
+the contents 8
+the contrary 21
+the conversation 10
+the cook 12
+the corner 26
+the coronet 19
+the country 74
+the course 21
+the court 19
+the dance 17
+the dark 15
+the darkness 8
+the daughter 12
+the day 61
+the death 8
+the desert 12
+the dining 14
+the direction 15
+the distance 13
+the doctor 8
+the document 300
+the dog 15
+the door 163
+the drawing 20
+the early 10
+the edge 19
+the effect 16
+the end 49
+the entail 8
+the entrance 9
+the envelope 10
+the evening 64
+the eyes 15
+the face 14
+the fact 14
+the facts 21
+the family 47
+the farmer 12
+the father 8
+the feelings 10
+the field 8
+the file 300
+the fire 41
+the first 134
+the floor 24
+the flowers 10
+the following 20
+the forest 34
+the former 19
+the four 11
+the front 18
+the furniture 8
+the game 18
+the garden 27
+the gate 15
+the general 11
+the gentleman 23
+the gentlemen 25
+the girl 53
+the girls 17
+the gloom 9
+the good 26
+the goose 10
+the grass 17
+the great 52
+the greatest 26
+the green 30
+the ground 40
+the habit 12
+the hall 30
+the hands 8
+the happiest 10
+the happiness 10
+the happy 9
+the head 16
+the heart 8
+the highest 16
+the hill 12
+the hint 8
+the honour 27
+the hope 18
+the hour 9
+the house 153
+the housekeeper 14
+the idea 30
+the inside 8
+the inspector 20
+the internet 300
+the journey 9
+the jury 23
+the key 13
+the keyboard 300
+the kind 21
+the kindness 9
+the kitchen 12
+the ladies 35
+the lady 40
+the lamp 17
+the land 11
+the lane 14
+the last 67
+the late 12
+the latter 33
+the law 13
+the lawn 13
+the leader 8
+the least 32
+the left 16
+the less 8
+the letter 44
+the letters 9
+the library 12
+the light 22
+the link 300
+the little 118
+the living 9
+the lock 9
+the long 15
+the look 10
+the loss 18
+the machine 10
+the maid 9
+the man 84
+the mark 8
+the marriage 18
+the match 15
+the matter 109
+the meaning 10
+the means 12
+the meeting 303
+the men 11
+the mice 11
+the middle 31
+the midst 8
+the moment 24
+the money 18
+the moral 10
+the more 33
+the morning 63
+the most 96
+the name 38
+the nature 10
+the necessity 10
+the neighbourhood 28
+the news 9
+the next 94
+the night 35
+the north 10
+the note 8
+the object 13
+the occasion 11
+the office 316
+the officers 26
+the official 8
+the old 35
+the one 26
+the only 53
+the open 10
+the opportunity 10
+the other 205
+the others 52
+the paper 16
+the papers 19
+the park 14
+the part 8
+the particulars 15
+the party 26
+the passage 18
+the password 300
+the pavement 9
+the people 31
+the person 13
+the photo 300
+the photograph 15
+the place 38
+the pleasure 22
+the point 24
+the police 39
+the pool 15
+the poor 25
+the possibility 10
+the power 13
+the presence 10
+the present 34
+the pretty 8
+the principal 15
+the prisoner 9
+the prospect 8
+the question 21
+the raft 9
+the real 11
+the reason 24
+the regiment 11
+the rest 61
+the result 11
+the right 41
+the river 30
+the road 62
+the roof 10
+the room 147
+the sake 12
+the same 164
+the satisfaction 9
+the scene 20
+the sea 11
+the second 31
+the sense 8
+the servants 10
+the side 14
+the sight 17
+the silence 8
+the sitting 9
+the situation 10
+the sky 15
+the small 14
+the smallest 15
+the snow 8
+the society 10
+the soldier 21
+the son 20
+the sort 21
+the sound 17
+the stairs 17
+the station 11
+the steps 11
+the stone 18
+the story 17
+the strange 15
+the street 26
+the streets 12
+the subject 63
+the summer 10
+the sun 26
+the table 59
+the thing 14
+the things 8
+the third 13
+the thought 9
+the three 23
+the time 79
+the top 32
+the town 11
+the travelers 12
+the tree 13
+the trees 35
+the trouble 14
+the true 9
+the truth 30
+the two 63
+the use 12
+the usual 12
+the utmost 13
+the ventilator 8
+the very 74
+the village 12
+the visit 9
+the voice 13
+the wall 19
+the water 19
+the way 66
+the weather 304
+the wedding 17
+the well 8
+the whole 121
+the wind 16
+the window 57
+the windows 22
+the woman 17
+the wood 20
+the woods 11
+the word 9
+the words 28
+the work 12
+the world 103
+the worst 8
+the year 9
+the young 46
+the younger 11
+their aunt 8
+their being 8
+their brother 14
+their eyes 9
+their father 16
+their first 8
+their heads 18
+their journey 16
+their mother 10
+their own 20
+their way 9
+them a 17
+them again 10
+them all 32
+them and 9
+them as 16
+them at 17
+them both 11
+them from 14
+them in 26
+them into 8
+them that 13
+them to 64
+them was 14
+them were 9
+them with 16
+then a 10
+then he 46
+then i 53
+then it 16
+then she 27
+then the 38
+then they 18
+then we 14
+then you 16
+there a 10
+there are 83
+there came 11
+there can 15
+there could 11
+there had 8
+there has 9
+there he 9
+there in 12
+there is 203
+there may 9
+there might 9
+there must 10
+there seemed 13
+there was 256
+there were 96
+there will 11
+there would 10
+these are 12
+these were 10
+these words 9
+they all 45
+they are 77
+they both 9
+they came 28
+they can 11
+they could 43
+they did 14
+they entered 14
+they found 14
+they had 115
+they have 31
+they heard 8
+they looked 12
+they may 15
+they met 8
+they might 11
+they must 19
+they parted 10
+they passed 8
+they reached 11
+they sat 12
+they saw 20
+they seemed 8
+they should 24
+they started 11
+they walked 27
+they went 14
+they were 241
+they will 23
+they would 34
+thing for 9
+thing i 9
+thing to 10
+things are 8
+think i 25
+think it 40
+think of 61
+think she 8
+think so 12
+think that 92
+think we 8
+think you 24
+thinking of 12
+this case 12
+this country 13
+this fellow 8
+this gentleman 10
+this is 83
+this letter 12
+this little 8
+this man 15
+this matter 15
+this moment 17
+this morning 37
+this must 8
+this subject 10
+this time 41
+this very 8
+this was 47
+this way 22
+this weekend 300
+this young 9
+those of 14
+those who 22
+though he 20
+though her 9
+though i 31
+though it 20
+though not 15
+though she 22
+though the 19
+thought he 9
+thought i 12
+thought it 35
+thought of 32
+thought she 19
+thought that 19
+thought the 9
+thousand a 9
+thousand pounds 21
+three days 10
+three of 11
+three or 9
+three times 21
+through the 117
+till i 12
+till she 19
+till the 23
+time for 15
+time i 8
+time in 13
+time of 19
+time she 13
+time that 19
+time the 14
+time to 52
+time when 13
+tired of 10
+to a 133
+to accept 15
+to admire 9
+to all 35
+to an 24
+to another 14
+to answer 10
+to any 27
+to anybody 9
+to anyone 10
+to ask 44
+to assure 13
+to avoid 16
+to be 744
+to bear 8
+to bed 10
+to begin 14
+to believe 23
+to break 8
+to bring 17
+to call 20
+to carry 17
+to change 11
+to come 69
+to conceal 10
+to consider 10
+to cross 9
+to cry 8
+to dance 11
+to determine 9
+to dine 12
+to dinner 10
+to discover 9
+to do 150
+to draw 11
+to each 14
+to eat 16
+to enter 11
+to every 9
+to expect 10
+to explain 10
+to express 10
+to fall 8
+to fear 8
+to feel 10
+to fight 8
+to find 86
+to follow 15
+to get 99
+to give 82
+to go 105
+to have 156
+to hear 56
+to help 21
+to her 275
+to herself 68
+to him 112
+to himself 24
+to his 175
+to hope 13
+to inform 9
+to inquire 10
+to introduce 15
+to it 50
+to its 13
+to join 18
+to keep 37
+to kill 9
+to know 87
+to learn 15
+to leave 39
+to let 14
+to like 8
+to listen 14
+to live 21
+to look 48
+to lose 14
+to love 12
+to make 138
+to marry 28
+to me 212
+to meet 27
+to mention 9
+to my 114
+to myself 11
+to observe 9
+to one 25
+to open 13
+to our 17
+to pass 16
+to pay 12
+to persuade 12
+to pieces 11
+to play 14
+to preserve 8
+to prevent 16
+to put 32
+to read 12
+to receive 20
+to recommend 10
+to remain 12
+to return 15
+to run 8
+to say 124
+to secure 8
+to see 205
+to send 25
+to set 8
+to show 20
+to sit 11
+to sleep 13
+to some 14
+to speak 52
+to stand 8
+to stay 18
+to such 22
+to suppose 9
+to take 48
+to talk 19
+to tell 51
+to that 20
+to the 819
+to their 40
+to them 48
+to think 102
+to this 49
+to those 9
+to town 19
+to try 8
+to turn 16
+to understand 18
+to us 36
+to use 12
+to visit 10
+to wait 22
+to walk 16
+to what 29
+to which 20
+to whom 27
+to wish 11
+to work 26
+to write 16
+to you 417
+to your 54
+together in 9
+told her 23
+told him 13
+told me 30
+told them 10
+told you 22
+tomorrow morning 303
+tone of 11
+too late 11
+too little 8
+too much 58
+took a 22
+took her 9
+took it 8
+took out 8
+took place 10
+took the 32
+took to 10
+took up 11
+top of 25
+toward the 11
+towards her 10
+towards the 26
+trees and 8
+tried to 35
+trouble of 11
+try the 8
+try to 14
+trying to 20
+turned away 8
+turned to 17
+turned up 9
+turning to 17
+two days 15
+two of 19
+two or 22
+two years 13
+type a 300
+unable to 24
+uncle and 25
+under a 8
+under his 9
+under the 33
+understand that 22
+until at 9
+until he 18
+until i 12
+until it 8
+until the 16
+until they 21
+until we 9
+until you 8
+unwilling to 8
+up a 17
+up and 71
+up at 13
+up by 8
+up for 11
+up from 8
+up her 17
+up his 17
+up in 46
+up into 10
+up my 12
+up on 9
+up the 62
+up to 73
+up with 16
+upon a 29
+upon her 38
+upon him 13
+upon his 52
+upon it 37
+upon me 24
+upon my 44
+upon our 8
+upon the 233
+upon their 16
+upon this 9
+upon which 10
+upon your 15
+us all 16
+us in 14
+us the 13
+us to 23
+use of 15
+use to 13
+used to 44
+ve got 8
+ve had 8
+ventured to 9
+very agreeable 8
+very bad 9
+very carefully 8
+very day 9
+very different 11
+very far 8
+very few 12
+very glad 18
+very good 37
+very great 16
+very hard 9
+very ill 9
+very kind 17
+very likely 16
+very little 26
+very long 9
+very much 362
+very often 11
+very pretty 10
+very soon 17
+very sorry 9
+very well 57
+view of 11
+visit to 13
+voice of 9
+wait for 8
+waiting for 21
+walk to 10
+walked along 9
+walked on 9
+walked up 9
+want of 24
+want to 34
+wanted to 16
+was a 327
+was able 10
+was about 14
+was afraid 13
+was all 35
+was almost 8
+was also 12
+was always 17
+was an 35
+was angry 9
+was another 8
+was as 33
+was at 46
+was but 12
+was by 11
+was certainly 10
+was coming 9
+was convinced 8
+was determined 9
+was done 8
+was enough 11
+was exactly 12
+was for 10
+was forced 12
+was given 8
+was glad 13
+was going 30
+was gone 19
+was he 10
+was heard 9
+was her 13
+was his 19
+was impossible 18
+was in 92
+was indeed 10
+was it 21
+was just 19
+was left 16
+was looking 9
+was lying 8
+was made 8
+was more 21
+was most 14
+was much 19
+was my 14
+was nearly 8
+was never 13
+was no 75
+was not 204
+was nothing 23
+was now 51
+was obliged 13
+was obvious 9
+was of 25
+was on 18
+was one 16
+was only 39
+was opened 8
+was out 10
+was over 23
+was perfectly 13
+was pleased 8
+was quite 45
+was rather 12
+was ready 14
+was really 13
+was said 8
+was scarcely 8
+was settled 9
+was she 9
+was silent 8
+was sitting 14
+was so 78
+was some 13
+was something 12
+was soon 27
+was standing 9
+was still 30
+was such 14
+was sure 15
+was surprised 12
+was that 26
+was the 158
+was then 16
+was there 18
+was thinking 9
+was to 79
+was too 33
+was very 76
+was walking 11
+watched the 8
+watching the 9
+way home 305
+way i 8
+way in 14
+way of 27
+way out 8
+way to 51
+we all 13
+we are 81
+we both 8
+we can 39
+we cannot 13
+we could 16
+we do 19
+we found 8
+we had 46
+we have 90
+we heard 9
+we know 11
+we may 37
+we must 56
+we sat 8
+we shall 84
+we should 24
+we went 12
+we were 67
+we will 26
+well as 58
+well that 8
+well to 15
+went away 25
+went back 15
+went into 9
+went on 60
+went out 8
+went to 45
+were a 12
+were all 54
+were always 12
+were at 20
+were engaged 9
+were gone 8
+were in 31
+were it 10
+were just 8
+were many 9
+were no 15
+were not 43
+were now 8
+were of 18
+were quite 9
+were so 18
+were the 35
+were to 51
+were very 16
+what a 45
+what an 8
+what are 21
+what can 23
+what could 22
+what did 23
+what do 48
+what does 8
+what had 25
+what has 17
+what have 9
+what he 58
+what i 92
+what is 77
+what it 30
+what shall 13
+what she 49
+what sort 9
+what the 21
+what they 33
+what to 27
+what was 42
+what we 15
+what will 16
+what would 15
+what you 46
+when a 19
+when all 10
+when he 103
+when her 10
+when i 143
+when it 25
+when my 13
+when she 106
+when the 107
+when there 9
+when they 72
+when we 27
+when you 63
+whenever she 11
+where a 8
+where are 12
+where he 27
+where i 20
+where is 12
+where it 11
+where she 29
+where the 45
+where there 8
+where they 17
+where we 11
+where you 15
+whether he 23
+whether i 13
+whether it 9
+whether she 11
+whether the 12
+whether you 10
+which a 17
+which are 24
+which could 11
+which had 53
+which has 23
+which have 12
+which he 111
+which her 20
+which his 9
+which i 144
+which is 45
+which it 26
+which led 15
+which made 11
+which may 14
+which might 17
+which must 16
+which my 10
+which of 8
+which seemed 12
+which she 69
+which the 46
+which they 16
+which was 88
+which way 10
+which we 27
+which were 30
+which will 12
+which would 24
+which you 42
+while he 19
+while his 10
+while i 18
+while she 26
+while the 34
+while they 8
+who are 31
+who came 8
+who can 8
+who could 19
+who had 96
+who has 33
+who have 18
+who is 56
+who seemed 8
+who was 81
+who were 22
+who will 9
+who would 23
+whole of 18
+whole party 19
+whom he 26
+whom i 27
+whom she 15
+whom they 8
+why did 18
+why do 12
+why i 11
+why should 25
+will be 142
+will do 22
+will excuse 12
+will find 22
+will give 15
+will go 17
+will have 26
+will make 16
+will never 17
+will not 109
+will soon 11
+will take 13
+will tell 9
+will you 41
+willing to 13
+wish for 9
+wish i 17
+wish of 24
+wish to 54
+wish you 20
+wished to 23
+wishes to 9
+witch of 30
+witch was 8
+with a 339
+with all 39
+with an 53
+with every 9
+with great 27
+with her 130
+with him 91
+with his 116
+with it 27
+with its 14
+with many 13
+with me 58
+with more 8
+with much 8
+with my 35
+with no 16
+with one 25
+with pleasure 9
+with so 12
+with some 29
+with straw 12
+with such 36
+with the 328
+with their 25
+with them 46
+with this 17
+with us 21
+with what 10
+with which 24
+with whom 12
+with you 61
+with your 22
+within a 19
+within the 18
+without a 26
+without any 20
+without being 16
+woman who 9
+wonder at 8
+wonder that 11
+wonder what 9
+words of 8
+words to 8
+work today 300
+working from 300
+would be 195
+would bring 8
+would certainly 8
+would come 10
+would do 16
+would give 17
+would go 19
+would have 134
+would like 12
+would make 15
+would never 19
+would not 130
+would take 11
+would you 11
+write to 9
+written in 8
+written to 8
+years ago 22
+years of 10
+years old 8
+yellow brick 16
+yet i 18
+yet it 9
+yet the 8
+yet you 8
+you a 27
+you again 11
+you all 22
+you an 8
+you and 23
+you any 11
+you are 224
+you as 19
+you at 10
+you be 11
+you call 9
+you came 12
+you can 86
+you cannot 19
+you come 18
+you could 36
+you did 25
+you do 43
+you doing 305
+you don 14
+you ever 15
+you find 9
+you for 23
+you get 9
+you give 14
+you go 15
+you had 46
+you have 249
+you heard 8
+you how 14
+you in 25
+you know 138
+you later 300
+you like 18
+you look 11
+you make 10
+you may 83
+you mean 26
+you might 19
+you must 116
+you my 9
+you need 11
+you never 13
+you not 34
+you of 8
+you ought 15
+you please 12
+you really 8
+you said 10
+you saw 9
+you say 21
+you see 73
+you shall 23
+you should 30
+you so 15
+you soon 300
+you take 9
+you tell 17
+you that 36
+you the 17
+you think 51
+you thought 8
+you to 83
+you tomorrow 301
+you understand 9
+you very 307
+you want 16
+you were 49
+you will 185
+you wish 18
+you would 64
+young ladies 32
+young lady 43
+young man 55
+young men 13
+young woman 10
+younger sisters 8
+your advice 8
+your case 9
+your daughter 10
+your email 300
+your father 26
+your hair 8
+your head 8
+your help 304
+your husband 8
+your mother 16
+your name 8
+your opinion 10
+your own 29
+your pardon 10
+your phone 300
+your room 8
+your sister 31
+your son 13
+your uncle 18
+your wife 9
+yourself to 8
