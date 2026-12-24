@@ -93,6 +93,15 @@ fn window_switcher_caption_is_passive_session_scoped_and_measurement_is_revision
     let measured = query(&compositor, "window-switcher-status");
     assert_eq!(measured["revision"], revision);
     assert_eq!(measured["caption"]["width"], 180.);
+    for title in ["⠋ Codex", "⠙ Codex", "⠹ Codex"] {
+        client.capture_title(0, title);
+        let updated = query(&compositor, "window-switcher-status");
+        assert_eq!(updated["title"], title);
+        assert_eq!(updated["caption"], measured["caption"]);
+    }
+    let revision = query(&compositor, "window-switcher-status")["revision"]
+        .as_u64()
+        .unwrap();
     let caption = client.add(
         hearthspace_common::window_switcher_caption_app_id(session),
         (180, 24),
