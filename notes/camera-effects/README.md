@@ -109,3 +109,8 @@ each run. Timing covers conversion to BGR, optional RGB preprocessing and
 inference, bilinear mask resizing, optional blur, soft blending and I420
 output. The baseline only converts formats. A real off path could forward
 compatible buffers directly.
+
+## Higher quality masks on Vulkan
+
+See [GPU comparison](vulkan.md) for MODNet and recurrent video matting,
+including CPU controls, actual hardware dispatch and a visual replay.
