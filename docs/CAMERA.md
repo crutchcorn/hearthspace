@@ -65,3 +65,10 @@ in the session. This optional viewer needs PyGObject, GTK 4 and GStreamer
 with the PipeWire plugin. Off clears the picture and keeps the viewer open.
 Choosing a new mode reconnects to the new source. Closing the preview releases
 its stream and leaves any other consumers connected.
+
+To try the same controls on another Wayland desktop with systemd, build
+Settings with `cargo build --locked -p hearthspace-settings`, prepare the
+worker and run `scripts/try-camera`. It opens Settings and the preview in
+a temporary user service with the camera off. Closing Settings ends this
+demo and stops its worker. You can also stop it with
+`systemctl --user stop hearthspace-camera-try`.

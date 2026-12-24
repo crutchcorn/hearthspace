@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Run an owned preview session on a host Wayland desktop.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+worker=${XDG_DATA_HOME:-"$HOME/.local/share"}/hearthspace/camera
+if [[ ! -x "$worker/env/bin/python" || ! -f "$worker/service.py" ]]; then
+    echo "Prepare the camera first with scripts/prepare-camera." >&2
+    exit 1
+fi
+if [[ ! -x "$root/target/debug/hearthspace-settings" ]]; then
+    echo "Build Settings with cargo build --locked -p hearthspace-settings." >&2
+    exit 1
+fi
+if [[ -z ${WAYLAND_DISPLAY:-} || -n ${HEARTHSPACE_SESSION_DIR:-} ]]; then
+    echo "Run this preview from a Wayland desktop outside Hearthspace." >&2
+    exit 1
+fi
+unit=hearthspace-camera-try
+exec systemd-run --user --unit="$unit" --collect --expand-environment=no \
+    --property=PartOf=graphical-session.target \
+    --property=RuntimeDirectory="$unit" --property=RuntimeDirectoryMode=0700 \
+    --setenv=WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+    --setenv=HEARTHSPACE_SESSION_DIR="$XDG_RUNTIME_DIR/$unit" \
+    --working-directory="$worker" /bin/bash -ec '
+        unset HEARTHSPACE_COMMAND_SOCKET HEARTHSPACE_SETTINGS_SOCKET
+        unset PIPEWIRE_REMOTE PIPEWIRE_RUNTIME_DIR PIPEWIRE_CORE
+        env/bin/python -E -s service.py &
+        /usr/bin/python3 "$1/camera/preview.py" &
+        exec "$1/target/debug/hearthspace-settings" --page system
+    ' try-camera "$root"
