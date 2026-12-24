@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .clipboard import run_clipboard
 from .control import ControlError
+from .keyboard_smoke import run_keyboard
 from .smoke import Smoke
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +33,11 @@ def run(args):
     error = None
     try:
         smoke.launcher(
-            "start", "--no-build", "--watchdog", str(math.ceil(args.timeout + 90))
+            "start",
+            "--no-build",
+            *(["--isolated-profile"] if args.keyboard else []),
+            "--watchdog",
+            str(math.ceil(args.timeout + 90)),
         )
         manifest = smoke.connect()
         smoke.record("ready", manifest=manifest, status=smoke.control.status())
@@ -44,7 +49,10 @@ def run(args):
             "GSETTINGS_BACKEND": "memory",
         }
         env.pop("DBUS_SESSION_BUS_PID", None)
-        run_clipboard(smoke, env, fixture)
+        if args.keyboard:
+            run_keyboard(smoke, env, fixture)
+        else:
+            run_clipboard(smoke, env, fixture)
     except BaseException as failure:
         error = failure
         smoke.record("operation-failed", error=str(failure))
@@ -66,6 +74,11 @@ def main():
     parser.add_argument("--session", type=Path, required=True)
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--log-level", default="info")
+    parser.add_argument(
+        "--keyboard",
+        action="store_true",
+        help="exercise on-screen input in GTK and foot in an isolated profile",
+    )
     args = parser.parse_args()
     try:
         run(args)

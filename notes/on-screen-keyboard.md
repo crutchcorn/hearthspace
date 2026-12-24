@@ -2,7 +2,7 @@
 
 Stages 1 and 2 are covered by the [on-screen keyboard guide](../docs/ON_SCREEN_KEYBOARD.md).
 Physical touch, output changes and hardware feedback still need acceptance.
-Stage 6 remains open.
+Stage 6 is in progress.
 
 ## Stage 2.5 — Dedicated keyboard application and engine
 
@@ -29,11 +29,12 @@ editor support, setup and recorded test results.
 
 ## Stage 6 — Cross-application compatibility and polish (Very hard)
 
-Record the app, toolkit, input path and observed results for GTK, Qt,
-browsers, Electron, terminals, games and XWayland. Exercise automatic opening,
-emoji, composition, shortcuts, fullscreen, scaling, multiple displays and
-keyboard recovery after a client exits. Check that Ctrl+C copies in an editor
-and interrupts in a terminal. Track unsupported cases and fallback behavior.
+The [native compatibility matrix](../docs/ON_SCREEN_KEYBOARD.md#application-compatibility)
+covers GTK 4 on Wayland and XWayland, editor exit, Ctrl+C copy and a foot
+interrupt. Investigate the missing XWayland emoji without replacing the
+user's clipboard. Extend coverage to Qt, browsers, Electron, games,
+fullscreen windows, scaling and multiple displays. Record opening, emoji,
+composition, shortcuts, client exit and fallback behavior for each path.
 
 Run deterministic regressions throughout development. Use the
 [E2E guide](../docs/E2E_TESTING.md) for integration coverage and retain native

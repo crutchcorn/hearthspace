@@ -147,6 +147,32 @@ Swipe typing never starts Ollama or sends it a gesture.
 See the [recorded gesture replay](../crates/hearthspace-keyboard-engine/data/README.md#swipe-replay)
 for accuracy, latency and limitations.
 
+## Application compatibility
+
+These results use the native keyboard and compositor-injected touch contacts
+on one display. The GTK fixture uses a real GTK 4 TextView. Each editor test
+selects the text, copies it, deletes it and waits for the completed paste.
+
+| Client | Opening and input path | Observed result |
+| --- | --- | --- |
+| GTK 4 TextView on Wayland | Tap the editor, then use text-input-v3 | The keyboard opened automatically. Long-press E for é, emoji and Ctrl+A/C/V produced and restored `qé😀a`. |
+| GTK 4 TextView on XWayland | Open manually after the Wayland editor exits. Letters use key events and emoji use the keysym fallback. | Both letters arrived and Ctrl+C/V restored `qa`. The 😀 between them was missing. |
+| foot on Wayland | Open manually and tap Ctrl, then C | The foreground terminal process received SIGINT. |
+
+To repeat, follow the [clipboard fixture build instructions](CLIPBOARD.md#regression-workflow)
+and [native test prerequisites](NATIVE_TESTING.md). Install foot and use one
+output of at least 1024×720 logical pixels. Choose a fresh evidence directory.
+
+```sh
+scripts/clipboard-smoke --keyboard --session "$PWD/artifacts/keyboard-native-1"
+```
+
+The isolated run records captures and exact editor results in
+`artifacts/results.json` under the session directory. An `unsupported` entry
+records the known X11 emoji omission separately from copy and paste.
+Other unexpected text fails the run. Physical touch, multiple displays and
+other toolkits require separate checks.
+
 ## Implementation and checks
 
 The session runs `hearthspace-keyboard` as a separate Wayland application.
