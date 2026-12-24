@@ -66,10 +66,32 @@ fn prepare_with_gpu(
         .collect::<Vec<_>>();
     let selected_bus =
         std::env::var_os("HEARTHSPACE_SESSION_BUS_ADDRESS").is_some_and(|bus| !bus.is_empty());
+    // T3's Electron selects basic_text on unknown desktops and then skips
+    // its encrypted connection catalog. Keep explicit choices and wrappers intact.
+    let use_libsecret = selected_bus
+        && !app.dbus_activatable
+        && snap_instance.is_none()
+        && (app_id == "t3code.desktop"
+            || app.startup_wm_class.as_deref() == Some("com.t3tools.T3Code"))
+        && argv.first().is_some_and(|program| {
+            matches!(
+                std::path::Path::new(program)
+                    .file_name()
+                    .and_then(|s| s.to_str()),
+                Some("t3code" | "T3-Code-x86_64.AppImage" | "T3-Code-arm64.AppImage")
+            )
+        })
+        && !argv
+            .iter()
+            .any(|arg| arg == "--password-store" || arg.starts_with("--password-store="));
+    if use_libsecret {
+        argv.insert(1, "--password-store=gnome-libsecret".into());
+    }
     // These explicit argv routes preserve terminal preference, app arguments,
     // sibling development binaries and isolated profiles. Ordinary native apps
     // use GIO's Activate/Exec decision and wait for actual activation acceptance.
-    let direct = app.terminal
+    let direct = use_libsecret
+        || app.terminal
         || !arguments.is_empty()
         || app_id == SETTINGS
         || app.exec.split_whitespace().next() == Some("hearthspace-ui-storybook")

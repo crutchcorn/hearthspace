@@ -1,5 +1,6 @@
 use hearthspace_common::frame_layout::{
-    ClockDateFormat, FrameEdge, FrameLayout, LayoutTarget, ObjectPlacement, TargetKind,
+    ClockDateFormat, ClockTimeFormat, FrameEdge, FrameLayout, LayoutTarget, ObjectPlacement,
+    TargetKind,
 };
 
 fn canvas(x: f64) -> ObjectPlacement {
@@ -22,6 +23,9 @@ fn duplicate_widgets_move_group_remove_and_restart_independently() {
         .unwrap();
     layout
         .set_widget_clock_date_format(&second, ClockDateFormat::Numeric)
+        .unwrap();
+    layout
+        .set_widget_clock_time_format(&second, ClockTimeFormat::TwelveHour)
         .unwrap();
     let first_target = LayoutTarget::widget(&first);
     layout.set_placement(&first_target, ObjectPlacement::frame(FrameEdge::Left, 0.5));
@@ -48,6 +52,14 @@ fn duplicate_widgets_move_group_remove_and_restart_independently() {
     let encoded = serde_json::to_string(&layout).unwrap();
     let mut restored: FrameLayout = serde_json::from_str(&encoded).unwrap();
     assert_eq!(restored, layout);
+    assert_eq!(
+        restored.widget_clock_display(&second).time,
+        ClockTimeFormat::TwelveHour
+    );
+    assert_eq!(
+        restored.widget_clock_display(&starter).time,
+        ClockTimeFormat::TwentyFourHour
+    );
     assert_eq!(restored.remove_widget(&first), Err("widget disappeared"));
     let replacement = restored.add_widget("clock", canvas(250.0)).unwrap();
     assert_ne!(replacement, first);
@@ -113,6 +125,10 @@ fn legacy_saved_layout_migrates_controls_groups_preferences_and_removal() {
     let restored: FrameLayout =
         serde_json::from_str(&serde_json::to_string(&layout).unwrap()).unwrap();
     assert_eq!(restored, layout);
+    assert_eq!(
+        restored.widget_clock_display(&clock).time,
+        ClockTimeFormat::TwentyFourHour
+    );
 }
 
 #[test]

@@ -142,8 +142,10 @@ impl App {
         {
             return Err("invalid placement".into());
         }
-        if matches!(command.action, Action::ClockDateFormat { .. })
-            && self.widget_kind(&target.output, &target.target.id) != Some("clock")
+        if matches!(
+            command.action,
+            Action::ClockDateFormat { .. } | Action::ClockTimeFormat { .. }
+        ) && self.widget_kind(&target.output, &target.target.id) != Some("clock")
         {
             return Err("widget is not a clock".into());
         }
@@ -217,6 +219,13 @@ impl App {
                     .get_mut(&target.output)
                     .unwrap()
                     .toggle_expanded(&target.target.id);
+            }
+            Action::ClockTimeFormat { value, .. } => {
+                self.layout_editor
+                    .layouts
+                    .get_mut(&target.output)
+                    .unwrap()
+                    .set_widget_clock_time_format(&target.target.id, value)?;
             }
             Action::ClockDateFormat { value: format, .. } => {
                 self.layout_editor

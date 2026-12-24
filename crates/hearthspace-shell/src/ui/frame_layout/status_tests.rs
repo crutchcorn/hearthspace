@@ -1,7 +1,7 @@
 use super::*;
 use crate::ui::frame_layout::fixture;
 use crate::ui::{notifications::Notification, quick_panel::Kind};
-use hearthspace_common::frame_layout::ClockDateFormat;
+use hearthspace_common::frame_layout::{ClockDateFormat, ClockTimeFormat};
 use hearthspace_ui_components::{self as components, icons::IconWidget};
 use masonry::{
     accesskit::Toggled,
@@ -37,7 +37,7 @@ fn surface_size(state: &ShellState) -> (u32, u32) {
         part.orientation == "vertical",
         output.layout.is_expanded(&part.id),
         false,
-        output.layout.clock_date_format,
+        output.layout.widget_clock_display(&part.id),
         false,
     );
     (width.ceil() as u32, height.ceil() as u32)
@@ -55,7 +55,7 @@ fn view(
         &part.id,
         part.orientation == "vertical",
         output.layout.is_expanded(&part.id),
-        output.layout.clock_date_format,
+        output.layout.widget_clock_display(&part.id),
         chain,
     );
     // Match parts::windows: the client surface gives the control its allocation.
@@ -211,6 +211,12 @@ fn vertical_all_clear_rotates_only_the_caption_and_keeps_the_bell_above_it() {
 
 #[test]
 fn every_clock_date_format_fits_as_one_clockwise_line_in_a_44_pixel_column() {
+    for time in [ClockTimeFormat::TwentyFourHour, ClockTimeFormat::TwelveHour] {
+        check_clock_orientation(time);
+    }
+}
+
+fn check_clock_orientation(time: ClockTimeFormat) {
     for format in [
         ClockDateFormat::None,
         ClockDateFormat::Weekday,
@@ -222,6 +228,11 @@ fn every_clock_date_format_fits_as_one_clockwise_line_in_a_44_pixel_column() {
         state.frame_layout.snapshot.outputs[0]
             .layout
             .clock_date_format = format;
+        let output = &mut state.frame_layout.snapshot.outputs[0];
+        output
+            .layout
+            .set_widget_clock_time_format(&output.widgets[0].id, time)
+            .unwrap();
         let size = surface_size(&state);
         let horizontal = Ui::new(state, view, size);
         let before = bounds(&horizontal, control(&horizontal));
@@ -232,6 +243,11 @@ fn every_clock_date_format_fits_as_one_clockwise_line_in_a_44_pixel_column() {
         state.frame_layout.snapshot.outputs[0]
             .layout
             .clock_date_format = format;
+        let output = &mut state.frame_layout.snapshot.outputs[0];
+        output
+            .layout
+            .set_widget_clock_time_format(&output.widgets[0].id, time)
+            .unwrap();
         let size = surface_size(&state);
         let vertical = Ui::new(state, view, size);
         let after = bounds(&vertical, control(&vertical));

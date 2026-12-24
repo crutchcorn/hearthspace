@@ -28,7 +28,6 @@ impl ShellOutputInstance {
             quick_panel: Default::default(),
             tool_menu_targets: Default::default(),
             tool_error: None,
-            clock_formats: Default::default(),
             osd: None,
             power_confirmation: None,
             show_notifications: false,
@@ -76,7 +75,6 @@ impl ShellOutputInstance {
         self.show_power = false;
         self.show_controls = false;
         self.tool_error = None;
-        self.clock_formats.open = false;
         self.power_confirmation = None;
         self.query.clear();
         self.selected_result = None;

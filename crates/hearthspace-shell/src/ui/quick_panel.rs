@@ -127,7 +127,7 @@ pub(super) fn panel(
         return super::frame_layout::tool_menu::panel(state, output).boxed();
     }
     if output.quick_panel == Kind::Clock {
-        return super::quick_clock::panel(state, output).boxed();
+        return super::quick_clock::panel(output).boxed();
     }
     let content = match output.quick_panel {
         Kind::Wifi => wifi().boxed(),

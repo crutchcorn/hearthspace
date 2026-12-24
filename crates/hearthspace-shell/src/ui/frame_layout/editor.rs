@@ -234,13 +234,16 @@ pub(super) fn view(state: &ShellState) -> impl WidgetView<ShellState> + use<> {
             0.0,
         )
     });
-    let date = is_clock.then(|| {
-        super::editor_clock::view(
+    let clock = is_clock.then(|| {
+        sized_box(super::editor_clock::view(
             selected
-                .map(|(target, layout)| layout.widget_clock_date_format(&target.id))
+                .map(|(target, layout)| layout.widget_clock_display(&target.id))
                 .unwrap_or_default(),
             state.appearance.palette,
-        )
+            size(state).0,
+        ))
+        .fixed_width((size(state).0 - 10.0).px())
+        .flex(CrossAxisAlignment::Start)
     });
     let errors = state.frame_layout.error.clone().map(|error| {
         label(error)
@@ -249,7 +252,7 @@ pub(super) fn view(state: &ShellState) -> impl WidgetView<ShellState> + use<> {
             .theme_color(Tone::Muted)
             .line_break_mode(LineBreaking::WordWrap)
     });
-    let content = flex_col((header, options, date, placements, errors))
+    let content = flex_col((header, options, clock, placements, errors))
         .cross_axis_alignment(CrossAxisAlignment::Stretch)
         .gap(0.0.px());
     let size = size(state);

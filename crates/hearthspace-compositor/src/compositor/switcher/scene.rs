@@ -141,7 +141,8 @@ impl App {
         if s.caption_preview != preview || s.caption_title != title {
             s.caption_preview = preview;
             s.caption_title = title;
-            s.caption_width = None;
+            // Keep the current buffer centered until the shell measures this
+            // revision. Animated titles would otherwise flash the default width.
             self.window_switcher_changed();
         } else if changed {
             self.request_redraw();

@@ -8,9 +8,9 @@ fn inspector_content_shrinks_before_old_window_allocation_is_reconfigured() {
         output: "test".into(),
         target: fixture::target(&state, "test", "clock"),
     });
-    let mut ui = Ui::new(state, inspector, (260, 452));
+    let mut ui = Ui::new(state, inspector, (260, 496));
     for (target, expected) in [
-        (fixture::target(&ui.state, "test", "clock"), 452.0),
+        (fixture::target(&ui.state, "test", "clock"), 496.0),
         (LayoutTarget::new(TargetKind::Group, "system"), 156.0),
         (LayoutTarget::new(TargetKind::Item, "file:example"), 103.0),
     ] {
@@ -23,7 +23,7 @@ fn inspector_content_shrinks_before_old_window_allocation_is_reconfigured() {
             .target = target;
         ui.rebuild(&inspector);
         ui.harness.redraw();
-        assert_eq!(ui.harness.root_widget().ctx().border_box().height(), 452.0);
+        assert_eq!(ui.harness.root_widget().ctx().border_box().height(), 496.0);
         let content = ids(&ui.harness)
             .into_iter()
             .filter_map(|id| ui.harness.access_node_by_id(id))

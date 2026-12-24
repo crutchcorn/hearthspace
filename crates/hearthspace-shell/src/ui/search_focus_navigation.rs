@@ -5,12 +5,7 @@ use xilem::masonry::core::{
     keyboard::{Key, NamedKey},
 };
 
-pub(super) fn handle(
-    ctx: &mut EventCtx<'_>,
-    event: &TextEvent,
-    targets: &[FocusTarget],
-    back: bool,
-) -> bool {
+pub(super) fn handle(ctx: &mut EventCtx<'_>, event: &TextEvent, targets: &[FocusTarget]) -> bool {
     let TextEvent::Keyboard(event) = event else {
         return false;
     };
@@ -20,11 +15,6 @@ pub(super) fn handle(
         || event.modifiers.meta()
     {
         return false;
-    }
-    if back && event.key == Key::Named(NamedKey::ArrowLeft) {
-        ctx.submit_untyped_action(Box::new(super::GoBack));
-        ctx.set_handled();
-        return true;
     }
     let ids: Vec<_> = targets
         .iter()

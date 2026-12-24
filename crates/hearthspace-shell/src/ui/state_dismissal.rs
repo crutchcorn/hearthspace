@@ -14,7 +14,6 @@ impl ShellState {
         {
             output.show_controls = false;
             output.tool_error = None;
-            output.clock_formats.open = false;
         }
     }
 

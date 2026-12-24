@@ -8,7 +8,7 @@ pub fn editor_height(
 ) -> f64 {
     match target {
         None => 54.0,
-        Some(target) if target.kind == TargetKind::Widget && widget_kind == Some("clock") => 452.0,
+        Some(target) if target.kind == TargetKind::Widget && widget_kind == Some("clock") => 496.0,
         Some(target)
             if grouped
                 || (target.kind == TargetKind::Widget

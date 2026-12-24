@@ -6,6 +6,8 @@ use hearthspace_common::frame_layout::{FrameEdge, ObjectPlacement, TargetKind};
 use hearthspace_ui_components::testing::HarnessExt as _;
 use xilem::{WidgetView, masonry::accesskit::Role, view::sized_box};
 
+#[path = "editor_clock_tests.rs"]
+mod clock_editor;
 #[path = "compact_tests.rs"]
 mod compact;
 #[path = "output_tests.rs"]
@@ -147,87 +149,6 @@ fn native_tab_traverses_toolbar_controls_then_requests_the_next_surface() {
         ui.harness.focused_widget_id(),
         Some(ui.button("Canvas map"))
     );
-}
-
-#[test]
-fn placement_inspector_sends_session_guarded_actions_and_real_date_choices() {
-    let mut state = state();
-    state.frame_layout.snapshot.selected = Some(Selection {
-        output: "test".into(),
-        target: fixture::target(&state, "test", "clock"),
-    });
-    state.frame_layout.snapshot.selected_title = "Clock".into();
-    let (sender, mut requests) = mpsc::channel(8);
-    state.frame_layout.requests = Some(sender);
-    let mut ui = Ui::new(state, inspector, (260, 452));
-    ui.activate(ui.button("Canvas"));
-    ui.dispatch(&inspector);
-    let command = requests.try_recv().unwrap().command;
-    let payload: serde_json::Value =
-        serde_json::from_str(command.strip_prefix("layout-command ").unwrap()).unwrap();
-    assert_eq!(payload["session"], 9);
-    assert_eq!(payload["action"], "place");
-    assert_eq!(payload["placement"]["surface"], "canvas");
-    assert_eq!(
-        ui.harness
-            .access_node_by_id(ui.button("Frame"))
-            .unwrap()
-            .toggled(),
-        Some(masonry::accesskit::Toggled::True)
-    );
-    assert_eq!(
-        ui.harness
-            .access_node_by_id(ui.button("Canvas"))
-            .unwrap()
-            .toggled(),
-        Some(masonry::accesskit::Toggled::False)
-    );
-    let choices = ids(&ui.harness)
-        .into_iter()
-        .filter_map(|id| ui.harness.access_node_by_id(id))
-        .filter(|node| node.role() == Role::RadioButton)
-        .count();
-    assert_eq!(choices, 5);
-    let indicators: Vec<_> = ids(&ui.harness)
-        .into_iter()
-        .filter_map(|id| {
-            let widget = ui.harness.get_widget_with_id(id);
-            widget
-                .downcast::<masonry::widgets::Canvas>()
-                .map(|canvas| canvas.ctx().border_box())
-        })
-        .collect();
-    assert_eq!(indicators.len(), 5);
-    assert!(
-        indicators
-            .iter()
-            .all(|rect| rect.width() == 14.0 && rect.height() == 14.0)
-    );
-    for name in ["Remove", "Done changing layout"] {
-        let bounds = ui
-            .harness
-            .access_node_by_id(ui.button(name))
-            .unwrap()
-            .bounding_box()
-            .unwrap();
-        assert!(
-            bounds.x0 >= 0.0 && bounds.x1 <= 260.0 && bounds.y0 >= 0.0 && bounds.y1 <= 54.0,
-            "{name}: {bounds:?}"
-        );
-        assert_eq!(bounds.width(), 44.0, "{name} keeps its reference hit width");
-    }
-    for name in ["Shrink to icon", "Remove from group"] {
-        assert_eq!(
-            ui.harness
-                .access_node_by_id(ui.button(name))
-                .unwrap()
-                .bounding_box()
-                .unwrap()
-                .width(),
-            123.0,
-            "options divide the available row equally"
-        );
-    }
 }
 
 #[test]

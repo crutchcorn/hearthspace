@@ -210,6 +210,14 @@ pub enum ClockDateFormat {
     Long,
 }
 
+pub use crate::widgets::ClockTimeFormat;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ClockDisplay {
+    pub date: ClockDateFormat,
+    pub time: ClockTimeFormat,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "super::persistence::PersistedFrameLayout")]
 pub struct FrameLayout {

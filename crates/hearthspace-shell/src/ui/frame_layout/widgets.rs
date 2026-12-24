@@ -4,7 +4,7 @@ use crate::ui::{
     quick_panel::Kind,
     state::{ShellOutputInstance, ShellState},
 };
-use hearthspace_common::frame_layout::ClockDateFormat;
+use hearthspace_common::frame_layout::ClockDisplay;
 use hearthspace_ui_components::{
     self as components,
     icons::{Icon, icon},
@@ -28,7 +28,7 @@ pub(super) fn size(
     vertical: bool,
     expanded: bool,
     grouped: bool,
-    format: ClockDateFormat,
+    format: ClockDisplay,
     compact: bool,
 ) -> (f64, f64) {
     let width = match id {
@@ -80,7 +80,7 @@ pub(super) fn content(
     id: &str,
     vertical: bool,
     expanded: bool,
-    format: ClockDateFormat,
+    format: ClockDisplay,
     chain: &focus::Chain,
 ) -> Box<AnyWidgetView<ShellState>> {
     let instance = id;

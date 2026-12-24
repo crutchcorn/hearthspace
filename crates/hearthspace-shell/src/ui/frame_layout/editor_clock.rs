@@ -1,6 +1,6 @@
-//! Layout editing retains the same shared clock choices and session guard.
+//! Both clock preferences apply to the selected instance in the active layout session.
 use super::ShellState;
-use hearthspace_common::frame_layout::ClockDateFormat;
+use hearthspace_common::frame_layout::ClockDisplay;
 use hearthspace_ui_components::Palette;
 use xilem::{
     WidgetView,
@@ -10,10 +10,21 @@ use xilem::{
 };
 
 pub(super) fn view(
-    selected: ClockDateFormat,
+    selected: ClockDisplay,
     palette: Palette,
+    width: f64,
 ) -> impl WidgetView<ShellState> + use<> {
     flex_col((
+        crate::ui::clock_format::time_choices(
+            selected.time,
+            palette,
+            width < 220.0,
+            |state, value| {
+                super::selected_command(state, |target| {
+                    hearthspace_ipc::frame_layout::Action::ClockTimeFormat { target, value }
+                });
+            },
+        ),
         label("Date format")
             .font("Liberation Sans")
             .text_size(11.0)
@@ -24,7 +35,7 @@ pub(super) fn view(
                 left: 10.0.px(),
                 right: 10.0.px(),
             }),
-        crate::ui::clock_format::choices(selected, palette, None, |state, format| {
+        crate::ui::clock_format::choices(selected, palette, |state, format| {
             super::selected_command(state, |target| {
                 hearthspace_ipc::frame_layout::Action::ClockDateFormat {
                     target,

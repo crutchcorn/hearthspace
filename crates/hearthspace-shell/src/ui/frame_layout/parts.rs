@@ -50,7 +50,7 @@ pub(super) fn windows(state: &ShellState) -> Vec<WindowView<ShellState>> {
                 vertical,
                 expanded,
                 grouped,
-                layout.layout.widget_clock_date_format(&identity),
+                layout.layout.widget_clock_display(&identity),
                 layout.compact,
             );
             if id == "apps"
@@ -71,7 +71,7 @@ pub(super) fn windows(state: &ShellState) -> Vec<WindowView<ShellState>> {
                 &identity,
                 vertical,
                 expanded,
-                layout.layout.widget_clock_date_format(&identity),
+                layout.layout.widget_clock_display(&identity),
                 chain,
             );
             let content = sized_box(content).padding(if grouped { 0.0 } else { 5.0 }.px());

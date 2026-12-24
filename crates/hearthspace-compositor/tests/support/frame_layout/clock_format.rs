@@ -1,4 +1,4 @@
-//! Normal clock dropdown changes share the persisted per-output layout setting.
+//! Output defaults and layout editor choices survive a compositor restart.
 use super::*;
 
 fn set_format(output: &str, value: &str) -> String {
@@ -58,7 +58,17 @@ fn clock_format_outside_layout_editing_updates_and_survives_restart() {
         layout(&compositor)["outputs"][0]["layout"]["clock_date_format"],
         "long"
     );
+    let target = frame_widgets::target(&compositor, "clock");
+    let change = format!(
+        "layout-command {}",
+        json!({
+            "session": layout(&compositor)["session"], "output": output,
+            "action": "clock-time-format", "target": target, "value": "12h"
+        })
+    );
+    action(&compositor, &change);
     command(&compositor, "done", Value::Null, Value::Null);
+    assert!(compositor.send_text_command(&change).starts_with("err "));
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 
@@ -68,6 +78,17 @@ fn clock_format_outside_layout_editing_updates_and_survives_restart() {
     assert_eq!(
         restored["outputs"][0]["layout"]["clock_date_format"],
         "long"
+    );
+    let model: hearthspace_common::frame_layout::FrameLayout =
+        serde_json::from_value(restored["outputs"][0]["layout"].clone()).unwrap();
+    let display = model.widget_clock_display(target["id"].as_str().unwrap());
+    assert_eq!(
+        display.time,
+        hearthspace_common::frame_layout::ClockTimeFormat::TwelveHour
+    );
+    assert_eq!(
+        display.date,
+        hearthspace_common::frame_layout::ClockDateFormat::Long
     );
     assert_eq!(restored["outputs"][0]["layout"]["placements"], placement);
     action(&compositor, "quit");

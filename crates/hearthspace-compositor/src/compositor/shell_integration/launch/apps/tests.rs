@@ -49,6 +49,14 @@ fn launcher_preparation_preserves_terminal_settings_and_activation_only_entries(
         "snap.desktop",
         "[Desktop Entry]\nType=Application\nName=Snap\nExec=/snap/bin/firefox\nX-SnapInstanceName=firefox\n",
     );
+    write(
+        "t3code.desktop",
+        "[Desktop Entry]\nType=Application\nName=T3 Code\nExec=/apps/T3-Code-x86_64.AppImage %U\n",
+    );
+    write(
+        "custom.desktop",
+        "[Desktop Entry]\nType=Application\nName=Custom\nStartupWMClass=com.t3tools.T3Code\nExec=t3code --password-store=kwallet6\n",
+    );
     gpu::write_entries(&root.path().join("data/applications"));
     fs::write(
         root.path().join("config/xdg-terminals.list"),
@@ -129,9 +137,18 @@ fn prepare_in_isolated_environment() {
         assert_eq!(fallback.execution.command.get_program(), "/usr/bin/true");
         assert_eq!(args(&fallback), ["--nested-fallback"]);
         assert!(!args(&fallback).contains(&file_launch::NATIVE_GIO_FLAG.into()));
+        assert!(args(&prepare("t3code.desktop".into(), vec![]).unwrap()).is_empty());
         super::super::files::tests::assert_nested_routing(&root);
         return;
     }
+    let t3 = prepare("t3code.desktop".into(), vec![]).unwrap();
+    assert_eq!(
+        t3.execution.command.get_program(),
+        "/apps/T3-Code-x86_64.AppImage"
+    );
+    assert_eq!(args(&t3), ["--password-store=gnome-libsecret"]);
+    let custom = prepare("custom.desktop".into(), vec!["--new-window".into()]).unwrap();
+    assert_eq!(args(&custom), ["--password-store=kwallet6", "--new-window"]);
     let activate = prepare("org.example.Activate.desktop".into(), Vec::new()).unwrap();
     assert!(args(&activate).contains(&file_launch::NATIVE_GIO_FLAG.into()));
     assert_eq!(
