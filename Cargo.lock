@@ -2891,6 +2891,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "hearthspace-keyboard"
+version = "0.1.0"
+dependencies = [
+ "hearthspace-desktop",
+ "hearthspace-ipc",
+ "hearthspace-keyboard-engine",
+ "hearthspace-ui-components",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "tokio",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-misc",
+ "xilem",
+]
+
+[[package]]
+name = "hearthspace-keyboard-engine"
+version = "0.1.0"
+dependencies = [
+ "emojis",
+ "glam",
+ "serde",
+ "unicode-segmentation",
+ "uuid",
+]
+
+[[package]]
 name = "hearthspace-lock"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,19 @@
+[package]
+name = "hearthspace-keyboard-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+license = "Apache-2.0"
+
+[dependencies]
+glam = "0.33.12"
+unicode-segmentation = "1.14.0"
+uuid = { version = "1.29.3", features = ["v4"] }
+emojis = "=0.9.1"
+serde = { version = "1.0.230", features = ["derive"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
