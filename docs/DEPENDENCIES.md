@@ -263,18 +263,32 @@ review the [model terms](https://huggingface.co/futo-org/futo-swipe/blob/main/LI
 The weights require visible attribution. Keep the layout menu notice in builds
 using the encoder. The repository contains neither weights nor Android code.
 
-The optional installer targets Linux x86-64 with Python 3.12, venv, pip,
-curl and sha256sum. Allow about 1.1 GiB for the runtime plus download caches.
-Run it from the checkout as the desktop user with network access.
+The recommended Linux x86-64 worker links ExecuTorch and XNNPACK into a
+standalone executable. The installed directory takes about 10 MiB. Building
+it needs Git, a C++17 toolchain, CMake 3.31, Ninja, strip and a temporary
+Python 3.12 environment with venv and pip for kernel generation. Both
+installers need curl, sha256sum and network access. Run as the desktop user
+from the Hearthspace checkout.
 
-```sh
-scripts/install-swipe-encoder
+```bash
+work=$(mktemp -d)
+git clone --depth 1 --branch v1.2.0 https://github.com/pytorch/executorch "$work/executorch"
+git -C "$work/executorch" submodule update --init --depth 1 \
+  backends/xnnpack/third-party/{XNNPACK,pthreadpool,FP16,FXdiv,cpuinfo} \
+  third-party/{flatbuffers,gflags,pocketfft,json,flatcc}
+scripts/swipe-build-env "$work/venv"
+PATH="$work/venv/bin:$PATH" scripts/build-swipe-encoder "$work/executorch" "$work/build"
+scripts/install-swipe-encoder --native "$work/build/swipe-encoder"
 ```
 
-It creates `$XDG_DATA_HOME/hearthspace/swipe` (normally
+You can remove the temporary build directory after installation. For a
+Python installation without a C++ build, run `scripts/install-swipe-encoder`
+without arguments. Allow about 1.1 GiB plus download caches for that option.
+
+The installer creates `$XDG_DATA_HOME/hearthspace/swipe` (normally
 `~/.local/share/hearthspace/swipe`) and refuses to replace an existing
 directory. It checks the model, vocabulary and license against pinned hashes.
-A private virtual environment supplies CPU PyTorch and ExecuTorch. The keyboard
+The keyboard
 checks for this installation when first shown. Restart the keyboard or start
 a new session after installing.
 

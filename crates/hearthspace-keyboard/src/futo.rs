@@ -33,6 +33,15 @@ impl Worker {
         Self::start(&root).ok()
     }
     pub fn start(root: &Path) -> io::Result<Self> {
+        let model = root.join("encoder.pte");
+        if hearthspace_common::model_digest(&model)?
+            != "sha256:725242bab5d14345e96ff214e8de2bfbc1f962c232d320df9c24cb82ffd1fbaf"
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Unexpected swipe model",
+            ));
+        }
         let vocabulary = std::fs::read_to_string(root.join("vocab.txt"))
             .unwrap_or_default()
             .lines()
@@ -42,9 +51,16 @@ impl Worker {
             .collect();
         let (socket, remote) = UnixStream::pair()?;
         let output = remote.try_clone()?;
-        let child = Command::new(root.join("venv/bin/python"))
-            .args(["-I", "-c", include_str!("futo.py")])
-            .arg(root.join("encoder.pte"))
+        let native = root.join("swipe-encoder");
+        let mut command = if native.is_file() {
+            Command::new(native)
+        } else {
+            let mut python = Command::new(root.join("venv/bin/python"));
+            python.args(["-I", "-c", include_str!("futo.py")]);
+            python
+        };
+        let child = command
+            .arg(model)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
             .stdin(Stdio::from(OwnedFd::from(remote)))

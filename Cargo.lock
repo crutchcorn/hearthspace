@@ -2780,12 +2780,11 @@ name = "hearthspace-ai"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "hex",
+ "hearthspace-common",
  "hf-hub",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
- "sha2",
  "tempfile",
  "tokio",
 ]
@@ -2795,8 +2794,10 @@ name = "hearthspace-common"
 version = "0.1.0"
 dependencies = [
  "fend-core",
+ "hex",
  "serde",
  "serde_json",
+ "sha2",
  "url",
  "uuid",
 ]
@@ -2894,6 +2895,7 @@ dependencies = [
 name = "hearthspace-keyboard"
 version = "0.1.0"
 dependencies = [
+ "hearthspace-common",
  "hearthspace-desktop",
  "hearthspace-ipc",
  "hearthspace-keyboard-engine",

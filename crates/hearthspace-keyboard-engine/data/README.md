@@ -122,10 +122,11 @@ misses. One release run produced the following results.
 | Decoder | In vocabulary | First choice | Top three | Median | p95 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Built-in | 1,240 | 956 | 1,121 | 0.094 ms | 0.256 ms |
-| FUTO encoder and expanded vocabulary | 1,603 | 1,268 | 1,445 | 1.48 ms | 2.63 ms |
+| FUTO via Python and expanded vocabulary | 1,603 | 1,268 | 1,445 | 1.48 ms | 2.63 ms |
+| FUTO via native ExecuTorch and expanded vocabulary | 1,603 | 1,268 | 1,445 | 1.42 ms | 2.46 ms |
 
 These are warm release-to-result decoder times including local model IPC.
-They exclude interpreter startup, contact recognition, display rendering
+They exclude worker startup, contact recognition, display rendering
 and editor confirmation. The benchmark fails if the requested encoder falls
 back during replay. The comparison changes both model and vocabulary, so it
 does not isolate the encoder's contribution.

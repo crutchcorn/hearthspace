@@ -2,6 +2,14 @@
 # Optional per-user CPU runtime. The normal build is entirely offline.
 set -euo pipefail
 umask 077
+native=
+if (( $# )); then
+    if [[ $# != 2 || $1 != --native || ! -f $2 || ! -x $2 ]]; then
+        echo "Usage: $0 [--native PATH_TO_SWIPE_ENCODER]" >&2
+        exit 1
+    fi
+    native=$(realpath "$2")
+fi
 data=${XDG_DATA_HOME:-"$HOME/.local/share"}
 [[ $data = /* ]] || { echo 'XDG_DATA_HOME must be absolute' >&2; exit 1; }
 root=$data/hearthspace/swipe
@@ -13,6 +21,7 @@ if [[ -e $root || -L $root ]]; then
 fi
 mkdir -p "$data/hearthspace"
 mkdir "$root"
+scripts=$(realpath "$(dirname "$0")")
 cd "$root"
 base=https://huggingface.co/futo-org/futo-swipe/resolve/0a9a44bbe4d5b8aa8d1ff579ffc40d4861ae2467
 curl --fail --location --proto '=https' "$base/LICENSE.md" -o LICENSE.md
@@ -23,13 +32,13 @@ ef6b4f6437efa0a2929de351b10c16a8c870b32e1c23054ac76af61531f5db21  LICENSE.md
 a7db66376783b5a23ee3d4a2aaa8f2499fd9b35f975e92bcb248664c2cf6ebd1  vocab.txt
 725242bab5d14345e96ff214e8de2bfbc1f962c232d320df9c24cb82ffd1fbaf  encoder.download
 SUMS
-python3.12 -m venv venv
-venv/bin/python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0+cpu
-# ExecuTorch's default requirements also install training and export tooling.
-venv/bin/python -m pip install --only-binary=:all: --no-deps executorch==1.2.0 \
-    numpy==2.5.5 flatbuffers==26.12.11 packaging==26.4 PyYAML==6.0.5 \
-    ruamel.yaml==0.19.1 tabulate==0.10.0 expecttest==0.3.0
-venv/bin/python -I -c 'from executorch.runtime import Runtime
+if [[ -n $native ]]; then
+    install -m 755 "$native" swipe-encoder
+    [[ $(./swipe-encoder encoder.download </dev/null) = R ]]
+else
+    "$scripts/swipe-build-env" venv
+    venv/bin/python -I -c 'from executorch.runtime import Runtime
 Runtime.get().load_program("encoder.download").load_method("forward")'
+fi
 mv encoder.download encoder.pte
 echo "Installed in $root. Restart the keyboard to enable it."

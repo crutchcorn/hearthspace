@@ -1,6 +1,5 @@
 """Offline swipe encoder. Only normalized paths and key centers cross stdin."""
 
-import hashlib
 import sys
 from pathlib import Path
 
@@ -9,9 +8,6 @@ from executorch.extension.pybindings.portable_lib import _unsafe_reset_threadpoo
 from executorch.runtime import Runtime
 
 model = Path(sys.argv[1])
-digest = "725242bab5d14345e96ff214e8de2bfbc1f962c232d320df9c24cb82ffd1fbaf"
-if hashlib.sha256(model.read_bytes()).hexdigest() != digest:
-    raise ValueError("Unexpected swipe model")
 torch.set_num_threads(1)
 # ExecuTorch 1.2 has a separate global pool. Resize it before loading any method.
 _unsafe_reset_threadpool(1)

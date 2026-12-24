@@ -1,6 +1,4 @@
 use std::{
-    fs::File,
-    io::Read,
     path::{Path, PathBuf},
     sync::{
         Arc,
@@ -11,7 +9,6 @@ use std::{
 
 use anyhow::{Context, Result};
 use hf_hub::api::tokio::{ApiBuilder, Progress};
-use sha2::{Digest, Sha256};
 
 use crate::{
     MODEL_FILE, MODEL_REPOSITORY,
@@ -99,19 +96,4 @@ pub(crate) fn fetch(directory: &Path, callback: Callback) -> Result<PathBuf> {
     });
     runtime.shutdown_timeout(Duration::from_secs(1));
     result
-}
-
-/// Stream the digest: a 1.67 GB model must never be buffered in memory.
-pub(crate) fn digest(path: &Path) -> Result<String> {
-    let mut file = File::open(path)?;
-    let mut hasher = Sha256::new();
-    let mut buffer = [0_u8; 65536];
-    loop {
-        let count = file.read(&mut buffer)?;
-        if count == 0 {
-            break;
-        }
-        hasher.update(&buffer[..count]);
-    }
-    Ok(format!("sha256:{}", hex::encode(hasher.finalize())))
 }

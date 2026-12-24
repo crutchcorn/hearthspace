@@ -6,6 +6,7 @@ rust-version = "1.100.0"
 license = "Apache-2.0"
 
 [dependencies]
+hearthspace-common = { path = "../hearthspace-common" }
 hearthspace-keyboard-engine = { path = "../hearthspace-keyboard-engine" }
 hearthspace-desktop = { path = "../hearthspace-desktop" }
 hearthspace-ipc = { path = "../hearthspace-ipc" }

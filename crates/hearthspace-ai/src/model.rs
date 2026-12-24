@@ -130,7 +130,7 @@ impl ModelManager {
             completed: 0,
             total: None,
         });
-        let digest = download::digest(&path)?;
+        let digest = hearthspace_common::model_digest(&path)?;
         self.ollama
             .upload(&format!("/api/blobs/{digest}"), File::open(path)?)?;
         self.create(json!({"files": {MODEL_FILE: digest}}), device)?;

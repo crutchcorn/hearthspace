@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Shared by ExecuTorch code generation and the optional Python worker.
+set -euo pipefail
+python3.12 -m venv "${1:?Provide a new virtual environment path}"
+"$1/bin/python" -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0+cpu
+# ExecuTorch's default requirements also install training and export tooling.
+"$1/bin/python" -m pip install --only-binary=:all: --no-deps executorch==1.2.0 \
+    numpy==2.5.5 flatbuffers==26.12.11 packaging==26.4 PyYAML==6.0.5 \
+    ruamel.yaml==0.19.1 tabulate==0.10.0 expecttest==0.3.0
