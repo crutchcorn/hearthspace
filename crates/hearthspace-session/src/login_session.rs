@@ -125,6 +125,8 @@ pub(crate) fn start_graphical_session(
 }
 
 fn graphical_dependencies(command: &mut Command, guard: &str) {
+    // Some providers (oo7) need startup during the PAM handoff and cannot
+    // be bus-activated. Follow the system's optional alias, never a vendor unit.
     command
         .args([
             "--user",
@@ -136,6 +138,8 @@ fn graphical_dependencies(command: &mut Command, guard: &str) {
             "--description=Hearthspace graphical session",
             "--property=Requires=graphical-session.target",
             "--property=After=graphical-session.target",
+            "--property=Wants=dbus-org.freedesktop.secrets.service",
+            "--property=After=dbus-org.freedesktop.secrets.service",
         ])
         .arg(format!("--property=BindsTo={guard}"))
         .arg(format!("--property=After={guard}"))
@@ -155,12 +159,15 @@ mod tests {
         for dependency in [
             "--property=Requires=graphical-session.target",
             "--property=After=graphical-session.target",
+            "--property=Wants=dbus-org.freedesktop.secrets.service",
+            "--property=After=dbus-org.freedesktop.secrets.service",
             "--property=BindsTo=hearthspace-login-42-987.service",
             "--property=After=hearthspace-login-42-987.service",
             "--remain-after-exit",
         ] {
             assert!(args.contains(&dependency), "missing {dependency}");
         }
+        assert!(!args.contains(&"--property=Requires=dbus-org.freedesktop.secrets.service"));
         assert!(!args.contains(&"--no-block"));
     }
 

@@ -69,6 +69,13 @@ service follows the login cleanup guard through logout or a supervisor crash.
 Other desktops retain their own dependencies on the target. Private harness
 sessions leave the host target alone.
 
+The same login service requests and waits for the optional systemd user alias
+`dbus-org.freedesktop.secrets.service`. This gives providers such as oo7 a
+chance to receive the login key from PAM before applications start. A missing
+or failed provider does not prevent login. Unlocking depends on the host's PAM
+configuration and login method. Hearthspace never handles the keyring password
+or stops a shared keyring on logout.
+
 Failed startup cleans up its children and returns control to GDM.
 
 Managed desktop processes start in separate POSIX sessions without the login's
