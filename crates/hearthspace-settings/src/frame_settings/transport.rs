@@ -26,7 +26,7 @@ pub(super) fn execute(path: &Path, operation: Operation) -> Response {
     }
 }
 
-fn query(path: &Path) -> io::Result<Snapshot> {
+pub(super) fn query(path: &Path) -> io::Result<Snapshot> {
     let payload = hearthspace_ipc::transport::request_payload(
         path,
         "frame-settings-status",

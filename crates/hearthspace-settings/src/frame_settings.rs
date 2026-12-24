@@ -14,6 +14,10 @@ use crate::state::SettingsApp;
 mod tests;
 mod transport;
 
+pub(crate) fn has_compositor(path: &std::path::Path) -> bool {
+    path.is_absolute() && transport::query(path).is_ok()
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Operation {
     Refresh,

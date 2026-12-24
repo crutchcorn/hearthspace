@@ -23,6 +23,8 @@ const TITLE: &str = "Keep these display settings?";
 pub(crate) fn window(
     state: &mut SettingsApp,
     properties: std::sync::Arc<DefaultProperties>,
+    transparent: bool,
+    color: xilem::Color,
 ) -> Option<WindowView<SettingsApp>> {
     let modes = &mut state.display_layout.modes;
     let Some(preview) = modes.snapshot.preview.clone() else {
@@ -46,12 +48,12 @@ pub(crate) fn window(
     let app_id = hearthspace_common::display_mode_confirm_app_id_for_output(&preview.output);
     Some(
         xilem::window(id, TITLE, view(state))
-            .with_base_color(xilem::Color::TRANSPARENT)
+            .with_base_color(color)
             .with_default_properties(properties)
             .with_options(move |options| {
                 options
                     .with_name(&app_id, &app_id)
-                    .with_transparent(true)
+                    .with_transparent(transparent)
                     .with_decorations(false)
                     .with_resizable(false)
                     .with_initial_inner_size(size)

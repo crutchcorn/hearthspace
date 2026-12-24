@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Register a built Settings binary and its default icon with a host desktop."""
+
+import argparse
+import os
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_ID = "dev.hearthspace.Settings.Standalone"
+
+
+def register(binary, data):
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        raise ValueError("Specify a built hearthspace-settings executable")
+    executable = str(binary.absolute())
+    if any(c in executable for c in "\n\r"):
+        raise ValueError("Unsupported newline in executable path")
+    for c in '\\"$`':
+        executable = executable.replace(c, "\\" + c)
+    executable = executable.replace("\\", "\\\\").replace("%", "%%")
+    icon = data / "icons/hicolor/scalable/apps" / f"{APP_ID}.svg"
+    entry = data / "applications" / f"{APP_ID}.desktop"
+    for path in (icon, entry):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(path)
+    template = (ROOT / "data/applications/dev.hearthspace.Settings.desktop").read_text()
+    content = (
+        template.replace("OnlyShowIn=Hearthspace;", "NotShowIn=X-Hearthspace;")
+        .replace("Icon=hearthspace-settings", f"Icon={APP_ID}")
+        .replace("Exec=hearthspace-settings", f'Exec="{executable}"')
+    )
+    shutil.copyfile(ROOT / "assets/settings.svg", icon)
+    entry.write_text(content)
+    print(entry)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    args = parser.parse_args()
+    register(
+        args.binary,
+        Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"),
+    )

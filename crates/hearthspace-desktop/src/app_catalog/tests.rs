@@ -321,3 +321,16 @@ fn session_settings_entry_overrides_source_tree_entry() {
 fn launched_apps_receive_compositor_command_socket_env() {
     assert!(session_environment_keys().contains(&hearthspace_common::SHELL_COMMAND_SOCKET_ENV));
 }
+
+#[test]
+fn standalone_settings_is_hidden_in_the_hearthspace_catalog() {
+    let entry = "[Desktop Entry]\nType=Application\nName=Settings\nExec=hearthspace-settings\nNotShowIn=X-Hearthspace;\n";
+    assert!(
+        DesktopApp::from_desktop_entry(
+            "dev.hearthspace.Settings.Standalone.desktop".into(),
+            PathBuf::from("entry.desktop"),
+            entry,
+        )
+        .is_none()
+    );
+}
