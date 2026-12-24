@@ -59,3 +59,9 @@ close the viewer and check that Settings returns to Waiting for an app.
 ```sh
 gst-launch-1.0 pipewiresrc target-object=hearthspace.camera ! videoconvert ! autovideosink
 ```
+
+For repeated Off and on tests, run `python3 camera/preview.py` from a terminal
+in the session. This optional viewer needs PyGObject, GTK 4 and GStreamer
+with the PipeWire plugin. Off clears the picture and keeps the viewer open.
+Choosing a new mode reconnects to the new source. Closing the preview releases
+its stream and leaves any other consumers connected.
