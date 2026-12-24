@@ -254,3 +254,31 @@ Native display-mode fallbacks use the system **libxcvt** timing generator.
 `libxcvt-dev` is required when building the compositor with `udev`;
 `libxcvt0` is required at runtime (also used by the owned Xwayland server).
 No display settings, driver parameters, or kernel modules need changing.
+
+## Optional swipe encoder
+
+[Swipe typing](ON_SCREEN_KEYBOARD.md#swipe-typing) includes an offline Rust
+decoder. To add the [FUTO Swipe Model](https://huggingface.co/futo-org/futo-swipe),
+review the [model terms](https://huggingface.co/futo-org/futo-swipe/blob/main/LICENSE.md).
+The weights require visible attribution. Keep the layout menu notice in builds
+using the encoder. The repository contains neither weights nor Android code.
+
+The optional installer targets Linux x86-64 with Python 3.12, venv, pip,
+curl and sha256sum. Allow about 1.1 GiB for the runtime plus download caches.
+Run it from the checkout as the desktop user with network access.
+
+```sh
+scripts/install-swipe-encoder
+```
+
+It creates `$XDG_DATA_HOME/hearthspace/swipe` (normally
+`~/.local/share/hearthspace/swipe`) and refuses to replace an existing
+directory. It checks the model, vocabulary and license against pinned hashes.
+A private virtual environment supplies CPU PyTorch and ExecuTorch. The keyboard
+checks for this installation when first shown. Restart the keyboard or start
+a new session after installing.
+
+To revert, move that directory outside the lookup path and restart the
+keyboard. Remove the moved directory when no longer needed. A failed install
+can leave a partial directory. Move it aside before retrying. No system
+service or elevated privileges are required.

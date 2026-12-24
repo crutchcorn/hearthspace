@@ -105,6 +105,36 @@ names and code in editors that request word completions. See the
 [paired tap replay](../crates/hearthspace-keyboard-engine/data/README.md#touch-target-replay)
 for the scoring rules and measured tradeoffs.
 
+## Swipe typing
+
+On the letter page, touch the first letter, slide through the word and lift
+on its last letter. A colored trail follows your finger. Cross a double
+letter once, as in H → E → L → O for “hello”. To cancel, move outside the
+keyboard or lift over a control. Start moving before the long-press menu
+opens. Mouse input, modifier chords and Space drags keep their usual behavior.
+
+The keyboard inserts its first choice and adds a leading space when needed.
+After the editor confirms the insertion, tap an alternative in the toolbar to
+replace just that word. Press Back immediately to remove the swipe and any
+space it added. After picking an alternative, Back restores the first choice.
+Moving the caret or changing fields ends the replacement opportunity.
+
+Swipe typing requires a public text or alphabetic field with a fresh
+text-input-v3 surrounding-text update, the completion hint and no selection.
+It works at the end of text or before a word boundary. It currently targets
+lowercase English. Use individual taps for names and words outside the
+dictionary. **Fixed taps** changes tap targeting independently of swiping.
+
+The built-in decoder works offline. For better recognition and a larger
+vocabulary, install the [optional FUTO Swipe encoder](DEPENDENCIES.md#optional-swipe-encoder).
+After a successful model-assisted swipe, the layout menu shows **Powered by
+FUTO Swipe**. The keyboard uses the built-in decoder while the model starts
+or if it fails. The local model process receives only normalized coordinates
+and key centers. Text context stays in the Rust engine.
+
+See the [recorded gesture replay](../crates/hearthspace-keyboard-engine/data/README.md#swipe-replay)
+for accuracy, latency and limitations.
+
 ## Implementation and checks
 
 The session runs `hearthspace-keyboard` as a separate Wayland application.

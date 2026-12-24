@@ -91,3 +91,41 @@ The implementation uses the existing dictionary and geometry. It incorporates
 no Android source or models. [FUTO Keyboard](https://github.com/futo-org/android-keyboard)
 targets Android and its [license](https://github.com/futo-org/android-keyboard/blob/master/LICENSE.md)
 restricts modification and distribution to noncommercial uses.
+
+## Swipe replay
+
+The engine resamples the trace and candidate key centers at 64 equal
+arc-length intervals. It filters by endpoints and ranks by centered shape,
+absolute location and word frequency, including the preceding word when
+available. With the [FUTO Swipe Model](https://huggingface.co/futo-org/futo-swipe),
+the Rust decoder also scores up to 32 candidates using connectionist temporal
+classification (CTC). Its forward pass distinguishes repeated characters
+separated by blank frames. The optional integration uses the FP32 encoder
+and vocabulary. It does not run FUTO's separate decoder or language model.
+
+Replay the [swipe-1 test split](https://huggingface.co/datasets/futo-org/swipe.futo.org/blob/d71bf5fd7f45b3e7c2ed2d76a21b0dbd3b4ba566/test.jsonl)
+from the repository root. Save the file outside the checkout. Its SHA-256 is
+`d4e42e34ced1cae925a5ec94672bdaf48b4532598a1e39d72884f9c7b588721e`.
+The second command requires the [optional runtime](../../../docs/DEPENDENCIES.md#optional-swipe-encoder).
+
+```sh
+cargo run --release --locked -p hearthspace-keyboard --example swipe -- /path/to/test.jsonl
+cargo run --release --locked -p hearthspace-keyboard --example swipe -- /path/to/test.jsonl "${XDG_DATA_HOME:-$HOME/.local/share}/hearthspace/swipe"
+```
+
+The [benchmark](../../hearthspace-keyboard/examples/swipe.rs) skips 2,000
+exploratory records and replays the next 2,000 volunteer gestures. It maps
+the recorded normalized points to the default keyboard's letter rows and
+scores lowercase targets without sentence context. Missing words count as
+misses. One release run produced the following results.
+
+| Decoder | In vocabulary | First choice | Top three | Median | p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Built-in | 1,240 | 956 | 1,121 | 0.094 ms | 0.256 ms |
+| FUTO encoder and expanded vocabulary | 1,603 | 1,268 | 1,445 | 1.48 ms | 2.63 ms |
+
+These are warm release-to-result decoder times including local model IPC.
+They exclude interpreter startup, contact recognition, display rendering
+and editor confirmation. The benchmark fails if the requested encoder falls
+back during replay. The comparison changes both model and vocabulary, so it
+does not isolate the encoder's contribution.

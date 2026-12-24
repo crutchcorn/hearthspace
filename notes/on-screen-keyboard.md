@@ -2,7 +2,7 @@
 
 Stages 1 and 2 are covered by the [on-screen keyboard guide](../docs/ON_SCREEN_KEYBOARD.md).
 Physical touch, output changes and hardware feedback still need acceptance.
-Stages 5–6 remain proposals.
+Stage 6 remains open.
 
 ## Stage 2.5 — Dedicated keyboard application and engine
 
@@ -21,13 +21,11 @@ for editor requirements, limitations, undo and optional session learning.
 Implemented in the keyboard engine. See [predictive touch targets](../docs/ON_SCREEN_KEYBOARD.md#predictive-touch-targets)
 for the toggle, fixed regions and paired replay results.
 
-## Stage 5 — Swipe typing (Very hard)
+## Stage 5 — Swipe typing
 
-Distinguish a word gesture from a tap, long press or spacebar drag. Resample
-the path, shortlist words by endpoints and rank them by shape, location and
-language context. Show a trail and alternatives. Verify cancellation, repeated
-letters and replacement of the last swipe. Measure first-choice accuracy,
-top-three accuracy and release-to-result latency on held-out gestures.
+Implemented in the Rust engine with an optional local FUTO Swipe encoder.
+See [swipe typing](../docs/ON_SCREEN_KEYBOARD.md#swipe-typing) for gestures,
+editor support, setup and recorded test results.
 
 ## Stage 6 — Cross-application compatibility and polish (Very hard)
 
