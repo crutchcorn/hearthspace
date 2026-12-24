@@ -63,6 +63,14 @@ text-input-v3 receive a single text commit. Other clients get temporary
 keysym input through Smithay. Support for this fallback and glyph coverage
 varies across applications and fonts.
 
+If an emoji disappears in a GTK editor under XWayland, open the emoji
+picker, tap **Ctrl** and **Shift** on the keyboard, then tap the emoji.
+**U+** appears while the shortcut is armed. This sends GTK's Ctrl+Shift+U
+entry sequence for each Unicode code point and leaves the clipboard alone.
+The next unmodified selection uses normal emoji insertion again. Use this
+only in editors that support GTK Unicode entry. Other apps may interpret
+the sequence as commands or literal digits.
+
 **Media** provides [volume and brightness](AUDIO_AND_BRIGHTNESS.md) with the
 usual on-screen feedback. Playback uses an MPRIS player on the session bus.
 Unavailable transport buttons are dimmed. When several
@@ -149,29 +157,54 @@ for accuracy, latency and limitations.
 
 ## Application compatibility
 
-These results use the native keyboard and compositor-injected touch contacts
-on one display. The GTK fixture uses a real GTK 4 TextView. Each editor test
-selects the text, copies it, deletes it and waits for the completed paste.
+The native checks use the docked keyboard and injected touch contacts.
+For text editors the test types a letter, selects an accent or emoji,
+then selects all, copies, deletes and pastes. It checks the actual text
+and focus after paste. Each automatic keyboard must dismiss on client exit.
 
-| Client | Opening and input path | Observed result |
+| Client | Keyboard opening and input | Observed result |
 | --- | --- | --- |
-| GTK 4 TextView on Wayland | Tap the editor, then use text-input-v3 | The keyboard opened automatically. Long-press E for é, emoji and Ctrl+A/C/V produced and restored `qé😀a`. |
-| GTK 4 TextView on XWayland | Open manually after the Wayland editor exits. Letters use key events and emoji use the keysym fallback. | Both letters arrived and Ctrl+C/V restored `qa`. The 😀 between them was missing. |
-| foot on Wayland | Open manually and tap Ctrl, then C | The foreground terminal process received SIGINT. |
+| GTK 4 TextView on Wayland | Automatic, text-input-v3 | Long-press E for é, emoji and Ctrl+A/C/V restored `qé😀a`. |
+| GTK 4 TextView on XWayland | Manual, key events and optional GTK Unicode entry | The ordinary keysym path dropped 😀. The **Ctrl** + **Shift** selection inserted it without changing clipboard ownership. Copy and paste restored `qa😀a` across both attempts. |
+| Qt 6 QPlainTextEdit | Automatic, Qt Wayland | The editor restored `qé😀a`. |
+| Firefox textarea | Automatic, native Wayland | The page reported `qé😀a` after paste. |
+| Electron textarea | Automatic, Wayland with IME and text-input-v3 enabled | The renderer reported `qé😀a` after paste. |
+| foot | Manual, terminal keyboard input | Ctrl+C delivered SIGINT to the foreground process. |
+| Fullscreen SDL game | Manual, Wayland with text input disabled | A moved the player 40 pixels and Ctrl+C changed its color. The game retained focus. |
 
-To repeat, follow the [clipboard fixture build instructions](CLIPBOARD.md#regression-workflow)
-and [native test prerequisites](NATIVE_TESTING.md). Install foot and use one
-output of at least 1024×720 logical pixels. Choose a fresh evidence directory.
+The game fixture uses SDL's direct Wayland path. With libdecor enabled,
+the fixture stalled before presenting its first game frame. The test
+requests fullscreen through Hearthspace if the initial window is floating.
+Results apply to the tested widgets and configurations. See the
+[native environment and limits](TESTED_ENVIRONMENTS.md#on-screen-keyboard-compatibility).
+
+### Repeating the checks
+
+Follow the [clipboard build instructions](CLIPBOARD.md#regression-workflow),
+[native prerequisites](NATIVE_TESTING.md) and
+[optional client setup](DEPENDENCIES.md#keyboard-compatibility-clients).
+Use one output with at least 1024×720 logical pixels at the selected scale.
+Choose a fresh evidence directory for each run.
 
 ```sh
-scripts/clipboard-smoke --keyboard --session "$PWD/artifacts/keyboard-native-1"
+scripts/clipboard-smoke --keyboard --session "$PWD/artifacts/keyboard-basic"
+scripts/clipboard-smoke --keyboard-apps gtk foot qt firefox electron game \
+  --keyboard-scale 1.5 --session "$PWD/artifacts/keyboard-scaled"
 ```
 
-The isolated run records captures and exact editor results in
-`artifacts/results.json` under the session directory. An `unsupported` entry
-records the known X11 emoji omission separately from copy and paste.
-Other unexpected text fails the run. Physical touch, multiple displays and
-other toolkits require separate checks.
+The first command runs GTK on both backends and foot. The second runs
+all fixtures. Pass a subset of the names for individual checks. Scaling
+applies only to the isolated test profile. The launcher records PNGs,
+capture metadata and `artifacts/results.json` in the session directory.
+An `unsupported` entry reports the missing default X11 emoji. The explicit
+GTK path must still succeed. The unlocked control status reports
+`soft_keyboard` geometry, output and activation mode only when mapped.
+It contains no typed text.
+
+The compositor tests use simulated outputs to exercise negative origins,
+mixed density, caret movement, connector replacement and removal. Only the
+target output reserves space. A held contact cannot activate a new target
+after a display change, even if its logical bounds match the old display.
 
 ## Implementation and checks
 

@@ -9,8 +9,6 @@ repository guidance or promise product behavior.
 Current contracts live in the [maintained guides](../docs/README.md). The public
 [roadmap](../docs/ROADMAP.md) collects unresolved work and acceptance priorities.
 
-- [On-screen keyboard](on-screen-keyboard.md) records word prediction,
-  adaptive taps and swipe typing. It tracks native acceptance and app compatibility.
 - [Richer window context](window-context.md): on-demand metadata, accessibility
   association, and an optional MCP frontend, with privacy and ownership questions.
 - [Window activity and resource policy](window-idle-lifecycle.md): the existing

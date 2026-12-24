@@ -255,6 +255,30 @@ Native display-mode fallbacks use the system **libxcvt** timing generator.
 `libxcvt0` is required at runtime (also used by the owned Xwayland server).
 No display settings, driver parameters, or kernel modules need changing.
 
+## Keyboard compatibility clients
+
+The [keyboard acceptance checks](ON_SCREEN_KEYBOARD.md#repeating-the-checks)
+use the native clipboard fixture and foot. The extended checks use Firefox,
+Qt for Python, Electron and pygame-ce. For the latter three, use a private
+test directory with Python 3.12, venv, pip, Node.js and npm. Run these
+commands as your desktop user in the shell that will run the checks.
+
+```sh
+clients=$(mktemp -d)
+python3.12 -m venv "$clients/venv"
+"$clients/venv/bin/python" -m pip install --only-binary=:all: \
+  PySide6-Essentials==6.12.1 pygame-ce==2.5.8
+npm install --prefix "$clients" --no-audit --no-fund electron@45.8.2
+export KEYBOARD_TEST_PYTHON="$clients/venv/bin/python"
+export PATH="$clients/node_modules/.bin:$PATH"
+electron --version
+```
+
+The version check lets Electron finish downloading before taking the VT.
+Keep the browser sandbox enabled. The tests open a local page in dedicated
+profiles. After the tests, close the shell and remove the temporary client
+directory. The desktop itself does not require these fixture dependencies.
+
 ## Optional swipe encoder
 
 [Swipe typing](ON_SCREEN_KEYBOARD.md#swipe-typing) includes an offline Rust
