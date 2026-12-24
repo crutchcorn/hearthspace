@@ -43,6 +43,9 @@ pub struct WinitSeatState {
     /// The mapping from touched points to the surfaces they're present.
     touch_map: AHashMap<i32, TouchPoint>,
 
+    /// Title-bar contacts waiting for drag motion, separate from application input.
+    frame_touches: AHashMap<i32, touch::FrameTouch>,
+
     /// The text input bound on the seat.
     text_input: Option<Arc<ZwpTextInputV3>>,
 
@@ -164,6 +167,7 @@ impl SeatHandler for WinitState {
 
         match capability {
             SeatCapability::Touch => {
+                seat_state.frame_touches.clear();
                 if let Some(touch) = seat_state.touch.take() {
                     if touch.version() >= 3 {
                         touch.release();

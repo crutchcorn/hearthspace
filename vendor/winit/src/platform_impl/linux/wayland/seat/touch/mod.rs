@@ -1,5 +1,8 @@
 //! Touch handling.
 
+use std::time::Duration;
+
+use sctk::compositor::SurfaceData;
 use tracing::warn;
 
 use sctk::reexports::client::protocol::wl_seat::WlSeat;
@@ -21,24 +24,31 @@ impl TouchHandler for WinitState {
         _: &Connection,
         _: &QueueHandle<Self>,
         touch: &WlTouch,
-        _: u32,
+        serial: u32,
         _: u32,
         surface: WlSurface,
         id: i32,
         position: (f64, f64),
     ) {
-        let window_id = wayland::make_wid(&surface);
-        let scale_factor = match self.windows.get_mut().get(&window_id) {
-            Some(window) => window.lock().unwrap().scale_factor(),
-            None => return,
-        };
-
         let seat_state = match self.seats.get_mut(&touch.seat().id()) {
             Some(seat_state) => seat_state,
             None => {
                 warn!("Received wl_touch::down without seat");
                 return;
             },
+        };
+
+        if let Some(parent) = surface.data::<SurfaceData>().and_then(|data| data.parent_surface()) {
+            if self.windows.get_mut().contains_key(&wayland::make_wid(parent)) {
+                seat_state.frame_touches.insert(id, FrameTouch { surface, position, serial });
+            }
+            return;
+        }
+
+        let window_id = wayland::make_wid(&surface);
+        let scale_factor = match self.windows.get_mut().get(&window_id) {
+            Some(window) => window.lock().unwrap().scale_factor(),
+            None => return,
         };
 
         // Update the state of the point.
@@ -76,7 +86,7 @@ impl TouchHandler for WinitState {
             },
         };
 
-        // Remove the touch point.
+        seat_state.frame_touches.remove(&id);
         let touch_point = match seat_state.touch_map.remove(&id) {
             Some(touch_point) => touch_point,
             None => return,
@@ -107,7 +117,7 @@ impl TouchHandler for WinitState {
         _: &Connection,
         _: &QueueHandle<Self>,
         touch: &WlTouch,
-        _: u32,
+        time: u32,
         id: i32,
         position: (f64, f64),
     ) {
@@ -119,7 +129,23 @@ impl TouchHandler for WinitState {
             },
         };
 
-        // Remove the touch point.
+        if let Some(start) = seat_state.frame_touches.get(&id) {
+            if (position.0 - start.position.0).hypot(position.1 - start.position.1) < 4.0 {
+                return;
+            }
+            // Consume once, even if the frame was replaced during the gesture.
+            let start = seat_state.frame_touches.remove(&id).unwrap();
+            let Some(parent) = start.surface.data::<SurfaceData>().and_then(|d| d.parent_surface())
+            else { return };
+            if let Some(window) = self.windows.get_mut().get(&wayland::make_wid(parent)) {
+                window.lock().unwrap().frame_touch_drag(
+                    touch.seat(), &start.surface, start.position, start.serial,
+                    Duration::from_millis(time.into()),
+                );
+            }
+            return;
+        }
+
         let touch_point = match seat_state.touch_map.get_mut(&id) {
             Some(touch_point) => touch_point,
             None => return,
@@ -156,6 +182,7 @@ impl TouchHandler for WinitState {
             },
         };
 
+        seat_state.frame_touches.clear();
         for (id, touch_point) in seat_state.touch_map.drain() {
             let window_id = wayland::make_wid(&touch_point.surface);
             let scale_factor = match self.windows.get_mut().get(&window_id) {
@@ -195,6 +222,13 @@ impl TouchHandler for WinitState {
     fn orientation(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlTouch, _: i32, _: f64) {
         // Blank.
     }
+}
+
+#[derive(Debug)]
+pub(super) struct FrameTouch {
+    surface: WlSurface,
+    position: (f64, f64),
+    serial: u32,
 }
 
 /// The state of the touch point.

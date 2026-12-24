@@ -43,9 +43,28 @@ basis, regression boundary, installation, and removal conditions.
   The [shell lifecycle guidance](../docs/SHELL.md#layout-editor-crash-2026-10-22)
   describes the retained contract and how to repeat this acceptance workflow.
 - **Removal:** upgrade the Winit version used by Xilem/Masonry to a compatible
-  upstream release containing this fix. Remove the Cargo patch, vendored package,
-  and patch file, refresh `Cargo.lock`, and rerun the regression and native
+  upstream release containing this fix. Keep the vendored package and Cargo
+  override while the touch repair is needed. Remove the cleanup patch, refresh
+  `Cargo.lock`, and rerun the regression and native
   layout editor workflow before removing this ledger entry.
+
+## Winit Wayland title-bar touch
+
+- [Local patch](winit-wayland-touch-titlebar.patch) against the same
+  [Winit 0.30.13 release](../vendor/winit/PROVENANCE.md). On GNOME, the
+  client draws its title bar on a subsurface. The upstream touch handler looks
+  up only registered windows and drops the entire gesture.
+- Save the original seat contact and serial. After four logical pixels of
+  movement, hit-test the starting point and request one compositor move for
+  a header drag. Release, cancellation and loss of touch capability clear
+  pending contacts. Frame buttons and edges do not start moves.
+- Build the debug Settings binary and run
+  [scripts/check-settings-touch](../scripts/check-settings-touch) with
+  Mutter, PyGObject, PipeWire and dbus-run-session installed. A private
+  virtual monitor and touchscreen verify the move serial, tap tolerance and
+  actual displacement. Run separately from other presentation tests.
+- Remove this repair once a compatible Winit release passes the test without
+  it. Keep the Cargo override while the window cleanup repair is needed.
 
 ## AccessKit AT-SPI adapter ordering
 

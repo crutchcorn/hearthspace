@@ -1,0 +1,201 @@
+diff --git a/src/platform_impl/linux/wayland/seat/mod.rs b/src/platform_impl/linux/wayland/seat/mod.rs
+index eaecd93b..0144ac19 100644
+--- a/src/platform_impl/linux/wayland/seat/mod.rs
++++ b/src/platform_impl/linux/wayland/seat/mod.rs
+@@ -43,6 +43,9 @@ pub struct WinitSeatState {
+     /// The mapping from touched points to the surfaces they're present.
+     touch_map: AHashMap<i32, TouchPoint>,
+
++    /// Title-bar contacts waiting for drag motion, separate from application input.
++    frame_touches: AHashMap<i32, touch::FrameTouch>,
++
+     /// The text input bound on the seat.
+     text_input: Option<Arc<ZwpTextInputV3>>,
+
+@@ -164,6 +167,7 @@ impl SeatHandler for WinitState {
+
+         match capability {
+             SeatCapability::Touch => {
++                seat_state.frame_touches.clear();
+                 if let Some(touch) = seat_state.touch.take() {
+                     if touch.version() >= 3 {
+                         touch.release();
+diff --git a/src/platform_impl/linux/wayland/seat/touch/mod.rs b/src/platform_impl/linux/wayland/seat/touch/mod.rs
+index 124504fe..6f01fa57 100644
+--- a/src/platform_impl/linux/wayland/seat/touch/mod.rs
++++ b/src/platform_impl/linux/wayland/seat/touch/mod.rs
+@@ -1,5 +1,8 @@
+ //! Touch handling.
+
++use std::time::Duration;
++
++use sctk::compositor::SurfaceData;
+ use tracing::warn;
+
+ use sctk::reexports::client::protocol::wl_seat::WlSeat;
+@@ -21,18 +24,12 @@ impl TouchHandler for WinitState {
+         _: &Connection,
+         _: &QueueHandle<Self>,
+         touch: &WlTouch,
+-        _: u32,
++        serial: u32,
+         _: u32,
+         surface: WlSurface,
+         id: i32,
+         position: (f64, f64),
+     ) {
+-        let window_id = wayland::make_wid(&surface);
+-        let scale_factor = match self.windows.get_mut().get(&window_id) {
+-            Some(window) => window.lock().unwrap().scale_factor(),
+-            None => return,
+-        };
+-
+         let seat_state = match self.seats.get_mut(&touch.seat().id()) {
+             Some(seat_state) => seat_state,
+             None => {
+@@ -41,6 +38,19 @@ impl TouchHandler for WinitState {
+             },
+         };
+
++        if let Some(parent) = surface.data::<SurfaceData>().and_then(|data| data.parent_surface()) {
++            if self.windows.get_mut().contains_key(&wayland::make_wid(parent)) {
++                seat_state.frame_touches.insert(id, FrameTouch { surface, position, serial });
++            }
++            return;
++        }
++
++        let window_id = wayland::make_wid(&surface);
++        let scale_factor = match self.windows.get_mut().get(&window_id) {
++            Some(window) => window.lock().unwrap().scale_factor(),
++            None => return,
++        };
++
+         // Update the state of the point.
+         let location = LogicalPosition::<f64>::from(position);
+         seat_state.touch_map.insert(id, TouchPoint { surface, location });
+@@ -76,7 +86,7 @@ impl TouchHandler for WinitState {
+             },
+         };
+
+-        // Remove the touch point.
++        seat_state.frame_touches.remove(&id);
+         let touch_point = match seat_state.touch_map.remove(&id) {
+             Some(touch_point) => touch_point,
+             None => return,
+@@ -107,7 +117,7 @@ impl TouchHandler for WinitState {
+         _: &Connection,
+         _: &QueueHandle<Self>,
+         touch: &WlTouch,
+-        _: u32,
++        time: u32,
+         id: i32,
+         position: (f64, f64),
+     ) {
+@@ -119,7 +129,23 @@ impl TouchHandler for WinitState {
+             },
+         };
+
+-        // Remove the touch point.
++        if let Some(start) = seat_state.frame_touches.get(&id) {
++            if (position.0 - start.position.0).hypot(position.1 - start.position.1) < 4.0 {
++                return;
++            }
++            // Consume once, even if the frame was replaced during the gesture.
++            let start = seat_state.frame_touches.remove(&id).unwrap();
++            let Some(parent) = start.surface.data::<SurfaceData>().and_then(|d| d.parent_surface())
++            else { return };
++            if let Some(window) = self.windows.get_mut().get(&wayland::make_wid(parent)) {
++                window.lock().unwrap().frame_touch_drag(
++                    touch.seat(), &start.surface, start.position, start.serial,
++                    Duration::from_millis(time.into()),
++                );
++            }
++            return;
++        }
++
+         let touch_point = match seat_state.touch_map.get_mut(&id) {
+             Some(touch_point) => touch_point,
+             None => return,
+@@ -156,6 +182,7 @@ impl TouchHandler for WinitState {
+             },
+         };
+
++        seat_state.frame_touches.clear();
+         for (id, touch_point) in seat_state.touch_map.drain() {
+             let window_id = wayland::make_wid(&touch_point.surface);
+             let scale_factor = match self.windows.get_mut().get(&window_id) {
+@@ -197,6 +224,13 @@ impl TouchHandler for WinitState {
+     }
+ }
+
++#[derive(Debug)]
++pub(super) struct FrameTouch {
++    surface: WlSurface,
++    position: (f64, f64),
++    serial: u32,
++}
++
+ /// The state of the touch point.
+ #[derive(Debug)]
+ pub struct TouchPoint {
+diff --git a/src/platform_impl/linux/wayland/window/state.rs b/src/platform_impl/linux/wayland/window/state.rs
+index 1ef7a065..684de4f7 100644
+--- a/src/platform_impl/linux/wayland/window/state.rs
++++ b/src/platform_impl/linux/wayland/window/state.rs
+@@ -150,6 +150,7 @@ pub struct WindowState {
+     ///
+     /// The value is the serial of the event triggered moved.
+     has_pending_move: Option<u32>,
++    frame_pointer: Option<(WlSurface, f64, f64)>,
+
+     /// The underlying SCTK window.
+     pub window: Window,
+@@ -198,6 +199,7 @@ impl WindowState {
+             frame_callback_state: FrameCallbackState::None,
+             seat_focus: Default::default(),
+             has_pending_move: None,
++            frame_pointer: None,
+             ime_allowed: false,
+             ime_purpose: ImePurpose::Normal,
+             last_configure: None,
+@@ -495,7 +497,32 @@ impl WindowState {
+         Some(false)
+     }
+
++    pub fn frame_touch_drag(
++        &mut self,
++        seat: &WlSeat,
++        surface: &WlSurface,
++        (x, y): (f64, f64),
++        serial: u32,
++        timestamp: Duration,
++    ) {
++        let Some(frame) = self.frame.as_mut() else { return };
++        if frame.click_point_moved(timestamp, &surface.id(), x, y).is_none() {
++            return;
++        }
++        // Only the header produces these press actions. Two quick drags can
++        // look like a double click to the frame. Both should still move.
++        let action = frame.on_click(timestamp, FrameClick::Normal, true);
++        frame.click_point_left();
++        if let Some((pointer, x, y)) = &self.frame_pointer {
++            frame.click_point_moved(timestamp, &pointer.id(), *x, *y);
++        }
++        if matches!(action, Some(FrameAction::Move | FrameAction::Maximize | FrameAction::UnMaximize)) {
++            self.window.move_(seat, serial);
++        }
++    }
++
+     pub fn frame_point_left(&mut self) {
++        self.frame_pointer = None;
+         if let Some(frame) = self.frame.as_mut() {
+             frame.click_point_left();
+         }
+@@ -514,6 +541,7 @@ impl WindowState {
+         let serial = self.has_pending_move.take();
+
+         if let Some(frame) = self.frame.as_mut() {
++            self.frame_pointer = Some((surface.clone(), x, y));
+             let cursor = frame.click_point_moved(timestamp, &surface.id(), x, y);
+             // If we have a cursor change, that means that cursor is over the decorations,
+             // so try to apply move.

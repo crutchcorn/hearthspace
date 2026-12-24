@@ -15,7 +15,7 @@ Apache-2.0 `LICENSE`, and attribution notices. Only the package's standalone
 The package is excluded from workspace membership. Winit 0.31 used by Smithay
 remains an unmodified registry dependency.
 
-The sole source change backports
+The first source change backports
 [`250cd01ae8d83a8969265a14496fb6957b44a34e`](https://github.com/rust-windowing/winit/commit/250cd01ae8d83a8969265a14496fb6957b44a34e),
 merged in [upstream PR 4760](https://github.com/rust-windowing/winit/pull/4760)
 on 2026-10-15. Window cleanup removes its queued compositor updates before
@@ -26,9 +26,15 @@ The upstream changelog addition is represented by this provenance and
 The exact source delta is in
 [`winit-wayland-destroyed-updates.patch`](../../patches/winit-wayland-destroyed-updates.patch).
 
+The second change is a local [Wayland title-bar touch repair](../../patches/winit-wayland-touch-titlebar.patch)
+against the same release. Winit drops touches on frame subsurfaces. The patch
+tracks them by seat and contact until drag motion, then uses the frame hit test
+and original touch serial to request a move. Drop it when an unpatched release
+passes [the Mutter regression](../../scripts/check-settings-touch).
+
 To refresh, prefer a compatible published release containing the upstream fix.
 Verify its archive checksum, replace the imported files without reformatting or
 refactoring them, and retain only patches still required. Refresh the workspace
 lockfile and rerun the real Wayland create/drop regression and native layout
-editor drag workflow. Once a compatible release passes both without this patch,
-remove the Cargo override, vendor directory, patch file, and ledger entry.
+editor drag workflow. Remove each patch and its ledger entry when its regression passes upstream.
+Remove the Cargo override and vendor directory once both repairs are redundant.
