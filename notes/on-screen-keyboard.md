@@ -1,24 +1,8 @@
 # On-screen keyboard
 
-## Stage 1 — Desktop and touch keyboard (Easy and Moderate)
-
-Stage 1 has a [first implementation](../docs/ON_SCREEN_KEYBOARD.md).
-Docked, Split and One-handed reserve the bottom strip. Floating can move
-and resize over the desktop.
-
-Physical touch, output changes and hardware feedback still need native
-acceptance. Stages 2–6 remain proposals.
-
-## Stage 2 — Wayland text input integration (Hard)
-
-Complete the application-facing [text-input-v3](https://wayland.app/protocols/text-input-unstable-v3)
-and keyboard-facing [input-method-v2](https://wayland.app/protocols/input-method-unstable-v2)
-integration using the pinned Smithay adapters. Route shortcuts as key events
-and composed text as commits. Use cursor bounds to keep the field visible.
-
-Verify preedit, commit, replacement and cancellation across focus changes.
-Discard stale updates. Suppress prediction and learning for sensitive fields
-and when field privacy is unknown. Keep typed content out of logs.
+Stages 1 and 2 are covered by the [on-screen keyboard guide](../docs/ON_SCREEN_KEYBOARD.md).
+Physical touch, output changes and hardware feedback still need acceptance.
+Stages 3–6 remain proposals.
 
 ## Stage 3 — Word prediction and autocorrection (Hard)
 

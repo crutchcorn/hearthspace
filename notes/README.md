@@ -10,7 +10,7 @@ Current contracts live in the [maintained guides](../docs/README.md). The public
 [roadmap](../docs/ROADMAP.md) collects unresolved work and acceptance priorities.
 
 - [On-screen keyboard](on-screen-keyboard.md) tracks native acceptance,
-  Wayland integration, predictive typing, swipe gestures and app compatibility.
+  predictive typing, swipe gestures and app compatibility.
 - [Richer window context](window-context.md): on-demand metadata, accessibility
   association, and an optional MCP frontend, with privacy and ownership questions.
 - [Window activity and resource policy](window-idle-lifecycle.md): the existing

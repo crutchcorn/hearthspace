@@ -23,7 +23,9 @@ your layout, preferred hand, split gap and floating bounds until logout.
   Closing the keyboard restores the desktop without changing saved positions.
 - **Floating** releases the reserved space. Drag the bar beneath the keys
   to move the keyboard. Drag an edge or the bottom-right corner to resize.
-  Changes take effect on release.
+  Changes take effect on release. When an app reports its caret position,
+  the floating panel moves clear if there is room and returns to your chosen
+  position when the caret moves away.
 - **Split** separates the keys for two thumbs. Open the layout menu again
   for **Gap−** and **Gap+**. Space spans both halves.
 - **One-handed** puts the keys on the right. Tap the chevron beside the
@@ -49,7 +51,9 @@ example, tap Ctrl, then C. Tap a pending modifier again to clear it.
 
 Hold a vowel for accents, slide to a choice in the second row and release.
 Lift away from the choices to cancel. Drag horizontally on Space to move
-the caret. Hold Back to repeat deletion.
+the caret. Hold Back to repeat deletion. Wayland editors with active
+text-input-v3 receive a temporary preview as you slide, followed by the chosen
+text on release. Other apps receive only the final character.
 
 The smile opens a local emoji picker. Type a name to filter results,
 tap the category to change it and use the arrows to page. Tap the search text
@@ -71,6 +75,20 @@ layout snapshots to the shell. The shell draws the rows defined by the shared
 keyboard model. Each contact belongs to the seat until release or cancellation.
 A latched or held modifier becomes part of the next complete key stroke on
 a dedicated Smithay source. The keyboard works with remote input disabled.
+
+The compositor connects a private input-method-v2 client over a socket pair.
+Only that connection can bind the manager. The keyboard sends printable text
+as commits to the active text-input-v3 editor. Shortcuts, navigation and
+function keys remain key events. Smithay checks the input method serial before
+forwarding an edit batch and sends the editor its own commit count. Leaving a
+field invalidates unfinished edits.
+
+For ordinary text and alphabetic fields, the keyboard can use a fresh
+surrounding-text update to delete one grapheme. It retains only a byte count,
+consumes it once and falls back to a Backspace key event for selections,
+missing context and private or unclassified fields. Hidden text, sensitive
+data, passwords and PINs cannot opt into context use. The keyboard does not
+predict, learn or log typed text.
 
 The [headless tests](E2E_TESTING.md) include a text-input-v3 client and check
 focus, simultaneous fingers, cancellation and Unicode delivery. For physical
