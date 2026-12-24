@@ -57,13 +57,6 @@ pub(super) fn app_logic(
             .on_close(ShellState::stop)
     });
     let mut windows = vec![watcher];
-    if let Some((id, panel)) = &state.keyboard {
-        windows.push(super::soft_keyboard::window(
-            *id,
-            panel,
-            state.appearance.palette,
-        ));
-    }
     windows.extend(super::desktop::windows(state));
     windows.extend(super::canvas_search::windows(state));
     windows.extend(super::window_switcher::window(state));

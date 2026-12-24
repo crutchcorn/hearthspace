@@ -1,11 +1,6 @@
-//! Local seat input. The shell receives paint snapshots and no key injection capability.
-use super::{
-    App, ManagedWindowKind, shell_integration::command_socket_path, windows::window_app_id,
-};
-use hearthspace_common::{
-    shell_event_socket_path,
-    soft_keyboard::{Layer, MODS, Mode, Page, Panel, alternatives},
-};
+//! Seat contact ownership and placement. The client interprets contacts.
+use super::{App, ManagedWindowKind, windows::window_app_id};
+use hearthspace_keyboard_engine::{Action, Input, Mode};
 use smithay::{
     backend::input::{InputTime, KeyState, TouchSlot},
     input::keyboard::{KeyboardSource, Keysym},
@@ -21,27 +16,24 @@ use wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
     ContentHint, ContentPurpose,
 };
 use wayland_server::protocol::wl_surface::WlSurface;
-mod gestures;
+mod contacts;
+#[cfg(any(test, feature = "e2e"))]
+mod fixture;
 mod ime;
-mod keys;
 mod placement;
-use hearthspace_desktop::media;
 
 type Location = Point<i32, Logical>;
 type Contact = (String, TouchSlot);
-struct Press {
-    key: String,
-    start: Location,
-    last: Location,
-    next: Instant,
-    used: bool,
-    choosing: bool,
-    mods: u8,
+struct Geometry {
+    id: String,
+    width: i32,
+    height: i32,
+    mode: Mode,
 }
 pub(super) struct Keyboard {
     pub(super) source: KeyboardSource,
     pub(super) origin: Location,
-    panel: Panel,
+    panel: Geometry,
     visible: bool,
     automatic: bool,
     touched: Option<(Instant, Location, WlSurface)>,
@@ -50,18 +42,25 @@ pub(super) struct Keyboard {
     output: Option<String>,
     floating: [i32; 4],
     cursor: Option<Rectangle<i32, Logical>>,
-    held: HashMap<Contact, Option<Press>>,
-    sticky: u8,
+    held: HashMap<Contact, bool>,
     dirty: bool,
-    media: media::Player,
-    ime: Option<ime::KeyboardIme>,
+    epoch: u64,
+    pending: Vec<Input>,
+    peer: Option<ime::Peer>,
+    #[cfg(any(test, feature = "e2e"))]
+    fixture: Option<fixture::Fixture>,
 }
 impl Default for Keyboard {
     fn default() -> Self {
         Self {
             source: KeyboardSource::new_auxiliary(),
             origin: (0, 0).into(),
-            panel: Panel::default(),
+            panel: Geometry {
+                id: hearthspace_keyboard_engine::instance(),
+                width: 0,
+                height: 0,
+                mode: Mode::Dock,
+            },
             visible: false,
             automatic: false,
             touched: None,
@@ -71,40 +70,35 @@ impl Default for Keyboard {
             floating: [50, 120, 650, 355],
             cursor: None,
             held: HashMap::new(),
-            sticky: 0,
             dirty: false,
-            media: Default::default(),
-            ime: None,
+            epoch: 0,
+            pending: Vec::new(),
+            peer: None,
+            #[cfg(any(test, feature = "e2e"))]
+            fixture: None,
         }
     }
 }
 impl Keyboard {
+    fn available(&self) -> bool {
+        #[cfg(any(test, feature = "e2e"))]
+        if self.fixture.is_some() {
+            return true;
+        }
+        self.peer.is_some()
+    }
     pub(super) fn timeout(&self) -> Option<Duration> {
-        if self.dirty {
-            return Some(Duration::from_millis(150));
+        #[cfg(any(test, feature = "e2e"))]
+        if let Some(f) = &self.fixture {
+            return f.engine.timeout();
         }
-        if !self.visible {
-            return None;
-        }
-        let now = Instant::now();
-        self.held
-            .values()
-            .flatten()
-            .map(|press| press.next.saturating_duration_since(now))
-            .chain((self.panel.page == Page::Media).then_some(Duration::from_millis(300)))
-            .min()
+        None
     }
     fn cancel(&mut self) {
-        self.cancel_preedit();
-        for press in self.held.values_mut() {
-            *press = None
-        }
-        self.sticky = 0;
-        self.panel.mods = 0;
-        self.panel.pressed.clear();
-        self.panel.hover = None;
-        self.panel.choices.clear();
-        self.dirty = true;
+        self.epoch = self.epoch.wrapping_add(1);
+        self.held.values_mut().for_each(|held| *held = false);
+        self.pending.clear();
+        self.pending.push(Input::Cancel);
     }
     pub(super) fn focus_changed(&mut self) {
         if self.visible {
@@ -120,56 +114,21 @@ impl Keyboard {
             self.cancel_device(device);
             return;
         }
-        if let Some(press) = self.held.remove(&(device.into(), slot)).flatten() {
-            if press.choosing {
-                self.cancel_preedit();
-                self.panel.choices.clear();
-                self.dirty = true;
-            }
-            self.refresh_mods();
+        if self.held.remove(&(device.into(), slot)) == Some(true) {
+            self.pending
+                .push(Input::CancelContact(device.into(), i32::from(slot)));
         }
     }
     pub(super) fn cancel_device(&mut self, device: &str) {
-        if self
-            .held
-            .iter()
-            .any(|((name, _), p)| name == device && p.as_ref().is_some_and(|p| p.choosing))
-        {
-            self.cancel_preedit();
-            self.panel.choices.clear();
-            self.dirty = true;
-        }
         self.held.retain(|(name, _), _| name != device);
-        self.refresh_mods();
+        self.pending.push(Input::CancelDevice(device.into()));
     }
     pub(super) fn hide(&mut self) {
         self.cancel();
         self.visible = false;
         self.automatic = false;
-        self.panel = Panel {
-            mode: self.panel.mode,
-            left: self.panel.left,
-            gap: self.panel.gap,
-            ..Default::default()
-        };
-
-        self.media = Default::default();
-    }
-    fn publish(&mut self) {
-        let panel = self.visible.then_some(&self.panel);
-        let Ok(data) =
-            serde_json::to_vec(&serde_json::json!({"version":1,"action":"keyboard","panel":panel}))
-        else {
-            return;
-        };
-        if let Ok(socket) = UnixDatagram::unbound()
-            && socket.set_nonblocking(true).is_ok()
-        {
-            self.dirty = socket
-                .send_to(&data, shell_event_socket_path(&command_socket_path()))
-                .is_err()
-                && self.visible;
-        }
+        self.dirty = true;
+        self.panel.id = hearthspace_keyboard_engine::instance();
     }
     fn place(&mut self, origin: Location, w: i32, h: i32) {
         let [x, y, width, height] = self.floating;
@@ -199,9 +158,10 @@ impl Keyboard {
         }
         if (width, height) != (self.panel.width, self.panel.height) || pos != self.origin {
             self.cancel();
+            self.dirty = true;
             self.origin = pos;
             if (width, height) != (self.panel.width, self.panel.height) {
-                self.panel.id = hearthspace_common::soft_keyboard::instance();
+                self.panel.id = hearthspace_keyboard_engine::instance();
                 self.panel.width = width;
                 self.panel.height = height;
             }
@@ -244,7 +204,7 @@ impl App {
             self.soft.hide();
             self.soft.dismissed = true;
             self.soft.touched = None;
-        } else if !self.session_locked() {
+        } else if !self.session_locked() && self.soft.available() {
             self.soft.visible = true;
             self.soft.automatic = false;
             self.soft.dirty = true;
@@ -275,7 +235,7 @@ impl App {
         }
     }
     pub(super) fn keyboard_tick(&mut self, active: bool) {
-        self.sync_ime();
+        self.check_keyboard_peer();
         if !active || self.session_locked() {
             self.soft.touched = None;
         } else if !self.soft.visible {
@@ -285,7 +245,7 @@ impl App {
             self.soft.hide();
         }
         if self.soft.visible {
-            if !self.soft.held.values().any(Option::is_some) {
+            if !self.soft.held.values().any(|v| *v) {
                 self.soft.cursor = self.editor_cursor();
             }
             let outputs = self.capture_outputs();
@@ -324,28 +284,27 @@ impl App {
             } else {
                 self.soft.hide();
             }
-            if self.soft.panel.page == Page::Media && self.keyboard_ready() {
-                let capabilities = self.soft.media.poll();
-                if capabilities != self.soft.panel.media
-                    || self.soft.media.title != self.soft.panel.title
-                    || self.soft.media.playing != self.soft.panel.playing
-                {
-                    self.soft.panel.title.clone_from(&self.soft.media.title);
-                    self.soft.panel.playing = self.soft.media.playing;
-                    self.soft.panel.media = capabilities;
-                    self.soft.dirty = true;
-                }
-            }
-            if self.keyboard_ready() {
-                self.repeat_keyboard(Instant::now())
-            } else if self.soft.held.values().any(Option::is_some) {
+            if !self.keyboard_ready() && self.soft.held.values().any(|held| *held) {
                 self.soft.cancel();
             }
         }
-        if self.soft.dirty {
-            self.soft.publish();
+        if std::mem::take(&mut self.soft.dirty) {
+            let p = &self.soft.panel;
+            self.soft.pending.push(if self.soft.visible {
+                Input::Show {
+                    id: p.id.clone(),
+                    width: p.width,
+                    height: p.height,
+                    mode: p.mode,
+                }
+            } else {
+                Input::Hide
+            });
             self.request_redraw();
         }
+        self.flush_keyboard_inputs();
+        #[cfg(any(test, feature = "e2e"))]
+        self.tick_fixture();
     }
 }
 impl TextInputActivation for App {
@@ -374,25 +333,13 @@ mod tests {
         k.panel.mode = Mode::Float;
         k.place((0, 0).into(), 1280, 800);
         let old = k.panel.id.clone();
-        k.sticky = 1;
-        k.held.insert(
-            ("screen".into(), Some(7).into()),
-            Some(Press {
-                key: "c".into(),
-                start: k.origin,
-                last: k.origin,
-                next: Instant::now(),
-                used: false,
-                choosing: false,
-                mods: 1,
-            }),
-        );
+        k.held.insert(("screen".into(), Some(7).into()), true);
         k.place((-400, 0).into(), 400, 300);
         assert_ne!(old, k.panel.id);
         assert_eq!(k.origin, (-400, 0).into());
         assert_eq!((k.panel.width, k.panel.height), (400, 300));
-        assert_eq!(k.sticky, 0);
-        assert!(matches!(k.held.values().next(), Some(None)));
+
+        assert!(matches!(k.held.values().next(), Some(false)));
         k.place((0, 0).into(), 1280, 800);
         assert_eq!(k.origin, (500, 300).into());
         assert_eq!((k.panel.width, k.panel.height), (650, 360));

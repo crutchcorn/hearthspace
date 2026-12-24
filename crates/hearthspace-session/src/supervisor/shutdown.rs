@@ -6,6 +6,7 @@ impl Supervisor {
         self.ai.take();
         self.power.take();
         terminate_process(&mut self.wayvnc);
+        terminate_process(&mut self.keyboard);
         terminate_process(&mut self.shell);
         terminate_process(&mut self.compositor);
         terminate_process(&mut self.settingsd);
@@ -16,6 +17,7 @@ impl Supervisor {
         self.appearance_portal.take();
 
         wait_then_kill_process(&mut self.wayvnc);
+        wait_then_kill_process(&mut self.keyboard);
         wait_then_kill_process(&mut self.shell);
         wait_then_kill_process(&mut self.compositor);
         wait_then_kill_process(&mut self.settingsd);

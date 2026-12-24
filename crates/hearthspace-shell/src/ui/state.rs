@@ -39,7 +39,6 @@ pub(super) struct ShellState {
     pub(super) notifications_error: Option<String>,
     pub(super) outputs: Vec<ShellOutputInstance>,
     pub(super) watcher_window_id: WindowId,
-    pub(super) keyboard: Option<(WindowId, hearthspace_common::soft_keyboard::Panel)>,
     running: bool,
 }
 
@@ -126,7 +125,6 @@ impl ShellState {
             notifications_error: None,
             outputs: Vec::new(),
             watcher_window_id: WindowId::next(),
-            keyboard: None,
             running: true,
         };
         state.apply_output_names(output_names);

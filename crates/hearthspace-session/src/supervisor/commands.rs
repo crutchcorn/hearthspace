@@ -25,11 +25,12 @@ impl Supervisor {
         fs::write(
             self.paths.session_dir.join("processes.json"),
             format!(
-                "{{\"supervisor\":{},\"settingsd\":{},\"compositor\":{},\"shell\":{},\"notifications\":{},\"session_bus\":{},\"wayvnc\":{}{}}}\n",
+                "{{\"supervisor\":{},\"settingsd\":{},\"compositor\":{},\"shell\":{},\"keyboard\":{},\"notifications\":{},\"session_bus\":{},\"wayvnc\":{}{}}}\n",
                 std::process::id(),
                 pid(&self.settingsd),
                 pid(&self.compositor),
                 pid(&self.shell),
+                pid(&self.keyboard),
                 pid(&self.notifications),
                 pid(&self.session_bus),
                 pid(&self.wayvnc),

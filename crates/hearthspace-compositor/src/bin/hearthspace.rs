@@ -4,6 +4,9 @@ use hearthspace_compositor as hearthspace;
 use tracing::{debug, info};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--keyboard")) {
+        return hearthspace_keyboard::run();
+    }
     if std::env::args_os().nth(1).as_deref()
         == Some(std::ffi::OsStr::new(
             hearthspace_desktop::file_launch::NATIVE_GIO_FLAG,

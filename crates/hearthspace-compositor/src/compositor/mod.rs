@@ -769,7 +769,7 @@ pub(in crate::compositor) fn initialize_app(
         satellite_interaction: Default::default(),
     };
 
-    app.connect_keyboard_ime(&mut display)?;
+    app.start_keyboard(&mut display, options.start_shell)?;
     #[cfg(feature = "xwayland")]
     app.start_xwayland(&dh);
 

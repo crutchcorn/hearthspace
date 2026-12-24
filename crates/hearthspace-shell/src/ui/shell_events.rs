@@ -158,7 +158,6 @@ struct ShellRequest {
 
 #[derive(Clone, Debug, PartialEq)]
 enum Event {
-    Keyboard(Option<hearthspace_common::soft_keyboard::Panel>),
     Request(ShellRequest),
     Gesture(super::favorite_events::GestureEvent),
     Desktop(super::desktop::Event),
@@ -179,11 +178,6 @@ fn parse_event(bytes: &[u8]) -> Option<Event> {
     let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
     if value["version"].as_u64()? != 1 {
         return None;
-    }
-    if value["action"] == "keyboard" {
-        return Some(Event::Keyboard(
-            serde_json::from_value(value.get("panel")?.clone()).ok()?,
-        ));
     }
     if value["action"] == "cancel-shell-popups" {
         value["popup_epoch"].as_u64().map(|epoch| {
@@ -310,16 +304,6 @@ pub(super) fn shell_events_task()
 
 fn apply_event(state: &mut ShellState, event: Event) {
     match event {
-        Event::Keyboard(panel) => {
-            state.keyboard = panel.map(|panel| {
-                let id = state
-                    .keyboard
-                    .as_ref()
-                    .filter(|(_, old)| old.id == panel.id)
-                    .map_or_else(xilem::WindowId::next, |(id, _)| *id);
-                (id, panel)
-            });
-        }
         Event::Request(request) => apply_request(state, request),
         Event::Gesture(event) => super::favorite_events::apply(state, event),
         Event::Desktop(event) => super::desktop::apply_event(state, event),

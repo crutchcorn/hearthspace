@@ -87,7 +87,7 @@ pub(super) fn window_kind_for_toplevel(surface: &ToplevelSurface) -> ManagedWind
     let app_id = toplevel_app_id(surface);
     if app_id
         .as_deref()
-        .is_some_and(|s| s.starts_with(hearthspace_common::soft_keyboard::PREFIX))
+        .is_some_and(|s| s.starts_with(hearthspace_keyboard_engine::PREFIX))
     {
         return ManagedWindowKind::SoftKeyboard;
     }

@@ -5,7 +5,7 @@ use super::{
     shell_panels::{click, connect},
     *,
 };
-use hearthspace_common::soft_keyboard::Panel;
+use hearthspace_keyboard_engine::Panel;
 use std::os::unix::net::UnixDatagram;
 const GREEN: [u8; 4] = [0x66, 0xcc, 0, 0xff];
 fn next_panel(events: &UnixDatagram) -> Option<Panel> {
@@ -92,7 +92,7 @@ fn touch_activation_commits_emoji_and_disable_dismisses() {
     client.add(panel.id, (1280, 344), (0, 0), GREEN);
     click(&compositor, 1206., 485.);
     let emoji = next_panel(&events).unwrap();
-    assert_eq!(emoji.page, hearthspace_common::soft_keyboard::Page::Emoji);
+    assert_eq!(emoji.page, hearthspace_keyboard_engine::Page::Emoji);
     click(&compositor, 388., 485.);
     assert_eq!(client.commits(), &["😀"]);
     assert_eq!(client.focus(), Some(app));
@@ -206,7 +206,7 @@ fn physical_ctrl_split_chords_and_retiring_targets_keep_ownership() {
     click(&compositor, 32., 485.);
     click(&compositor, 110., 614.);
     let split = next_panel(&events).unwrap();
-    assert_eq!(split.mode, hearthspace_common::soft_keyboard::Mode::Split);
+    assert_eq!(split.mode, hearthspace_keyboard_engine::Mode::Split);
     click(&compositor, 32., 485.);
     click(&compositor, 250., 570.);
     assert_eq!(next_panel(&events).unwrap().gap, split.gap + 1);
@@ -272,7 +272,7 @@ fn docked_controls_repeat_levels_and_leave_osd_above_keyboard() {
     action(&compositor, "touch-up test 0");
     assert_eq!(
         next_panel(&events).unwrap().page,
-        hearthspace_common::soft_keyboard::Page::Media
+        hearthspace_keyboard_engine::Page::Media
     );
     let control = |expected: &str| {
         loop {
@@ -330,7 +330,7 @@ fn dock_reserves_space_and_restores_pointer_mapping_on_hide() {
     click(&compositor, 110., 614.);
     assert_eq!(
         next_panel(&events).unwrap().mode,
-        hearthspace_common::soft_keyboard::Mode::Split
+        hearthspace_keyboard_engine::Mode::Split
     );
     assert_eq!(sample(&mut client), docked);
     click(&compositor, 1248., 485.);
@@ -343,7 +343,7 @@ fn dock_reserves_space_and_restores_pointer_mapping_on_hide() {
 
 #[test]
 fn one_handed_swap_cancels_the_old_contact_and_remembers_the_side() {
-    use hearthspace_common::soft_keyboard::Mode;
+    use hearthspace_keyboard_engine::Mode;
     let _guard = headless_test_guard();
     let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
     drop(compositor.wait_for_socket());

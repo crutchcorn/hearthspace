@@ -71,6 +71,9 @@ elif binary == "hearthspace-compositor":
                         "output": "fixture", "presentation": "page-flip", "frame_id": 2,
                     }).encode() + b"\n\x89PNG\r\n\x1a\n"
                 peer.sendall(("ok %d\n" % len(payload)).encode() + payload)
+elif binary == "hearthspace-keyboard":
+    assert socket.socket(fileno=0).type == socket.SOCK_DGRAM
+    signal.pause()
 elif binary == "hearthspace-shell":
     os.environ["HEARTHSPACE_TEST_DEV_BUS_CHILD"] = "1"
     executable = os.environ["HEARTHSPACE_TEST_DEV_BUS_EXE"]

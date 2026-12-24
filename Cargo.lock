@@ -2794,7 +2794,6 @@ dependencies = [
 name = "hearthspace-common"
 version = "0.1.0"
 dependencies = [
- "emojis",
  "fend-core",
  "serde",
  "serde_json",
@@ -2818,6 +2817,8 @@ dependencies = [
  "hearthspace-common",
  "hearthspace-desktop",
  "hearthspace-ipc",
+ "hearthspace-keyboard",
+ "hearthspace-keyboard-engine",
  "hearthspace-shell",
  "hearthspace-ui-components",
  "hex",
@@ -2840,7 +2841,6 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
- "unicode-segmentation",
  "waydriver",
  "waydriver-hearthspace",
  "wayland-client",
