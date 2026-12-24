@@ -79,11 +79,34 @@ impl App {
     pub(super) fn key_action(&mut self, key: &str, mods: u8) {
         let k = &mut self.soft;
         let panel = &mut k.panel;
+        let layer = match key {
+            "123" => Some(Layer::Numbers),
+            "#+=" => Some(Layer::Symbols),
+            "ABC" => Some(Layer::Letters),
+            _ => None,
+        };
+        if let Some(layer) = layer {
+            panel.layer = layer;
+            k.cancel();
+            return;
+        }
+        if matches!(key, "Layout" | "Dismiss" | "Hand") {
+            panel.menu = key == "Layout";
+            if key == "Hand" {
+                panel.left = !panel.left;
+            }
+            k.cancel();
+            return;
+        }
         let page = match key {
-            "ABC" => Some(Page::Letters),
-            "#+=" => Some(Page::Symbols),
+            "Done" => Some(Page::Letters),
+            "Edit" => Some(Page::Edit),
             "Fn" => Some(Page::Navigation),
-            "Emoji" => Some(Page::Emoji),
+            "Emoji" => Some(if panel.page == Page::Emoji {
+                Page::Letters
+            } else {
+                Page::Emoji
+            }),
             "Media" => Some(Page::Media),
             _ => None,
         };
@@ -91,30 +114,47 @@ impl App {
             if page != Page::Media {
                 k.media = Default::default();
                 panel.media = [false; 3];
+                panel.title.clear();
+                panel.playing = false;
             }
             panel.page = page;
+            panel.strip = 0;
             panel.search.clear();
             panel.offset = 0;
             k.cancel();
             return;
         }
         let mode = match key {
+            "One-handed" => Some(Mode::OneHanded),
             "Dock" => Some(Mode::Dock),
             "Split" => Some(Mode::Split),
             "Float" => Some(Mode::Float),
             _ => None,
         };
         if let Some(mode) = mode {
+            panel.menu = false;
             panel.mode = mode;
+            panel.strip = 0;
             k.cancel();
             return;
         }
         match key {
+            "Track" => return,
+            "Dots" => {
+                let page = match panel.page {
+                    Page::Media => "Fn",
+                    Page::Navigation => "Done",
+                    _ => "Media",
+                };
+                self.key_action(page, 0);
+                return;
+            }
             "Hide" => {
                 self.toggle_keyboard();
                 return;
             }
             "Gap+" | "Gap−" => {
+                panel.menu = false;
                 panel.gap = if key == "Gap+" {
                     (panel.gap + 1).min(6)
                 } else {
@@ -146,7 +186,20 @@ impl App {
             let _ = self.send_device_control(c);
             return;
         }
+        if key.is_empty() {
+            return;
+        }
         k.sticky = 0;
+        if let Some(shortcut) = match key {
+            "Cut" => Some(45),
+            "Copy" => Some(46),
+            "Paste" => Some(47),
+            "Select" => Some(30),
+            _ => None,
+        } {
+            self.stroke(shortcut, 1);
+            return;
+        }
         if panel.page == Page::Emoji {
             k.dirty = true;
             match key {
@@ -154,8 +207,8 @@ impl App {
                     panel.category = (panel.category + 1) % Panel::groups();
                     panel.offset = 0;
                 }
-                "Prev" => panel.offset = panel.offset.saturating_sub(10),
-                "Next" => panel.offset = (panel.offset + 10).min(5000),
+                "Prev" => panel.offset = panel.offset.saturating_sub(panel.emoji_count()),
+                "Next" => panel.offset = (panel.offset + panel.emoji_count()).min(5000),
                 "Back" => {
                     panel.search.pop();
                     panel.offset = 0;

@@ -8,6 +8,10 @@ struct TestPlayer(SyncSender<&'static str>);
 #[zbus::interface(name = "org.mpris.MediaPlayer2.Player")]
 impl TestPlayer {
     #[zbus(property)]
+    fn metadata(&self) -> std::collections::HashMap<&str, zbus::zvariant::Value<'_>> {
+        [("xesam:title", zbus::zvariant::Value::from("Track\n One"))].into()
+    }
+    #[zbus(property)]
     fn playback_status(&self) -> &str {
         "Playing"
     }
@@ -68,6 +72,8 @@ fn capabilities_follow_the_current_player_and_disable_on_exit() {
         .unwrap();
     let mut player = Player::default();
     wait_for(&mut player, [false, true, true]);
+    assert!(player.playing);
+    assert_eq!(player.title, "Track One");
     player.play(Transport::Previous);
     player.play(Transport::PlayPause);
     assert_eq!(
@@ -76,4 +82,5 @@ fn capabilities_follow_the_current_player_and_disable_on_exit() {
     );
     drop(server);
     wait_for(&mut player, [false; 3]);
+    assert!(!player.playing && player.title.is_empty());
 }

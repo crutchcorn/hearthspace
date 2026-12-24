@@ -4,7 +4,7 @@ use super::{
 };
 use hearthspace_common::{
     shell_event_socket_path,
-    soft_keyboard::{MODS, Mode, Page, Panel, alternatives},
+    soft_keyboard::{Layer, MODS, Mode, Page, Panel, alternatives},
 };
 use smithay::{
     backend::input::{InputTime, KeyState, TouchSlot},
@@ -61,7 +61,7 @@ impl Default for Keyboard {
             anchor: None,
             dismissed: false,
             output: None,
-            floating: [24, 80, 720, 320],
+            floating: [50, 120, 650, 355],
             held: HashMap::new(),
             sticky: 0,
             dirty: false,
@@ -91,6 +91,8 @@ impl Keyboard {
         }
         self.sticky = 0;
         self.panel.mods = 0;
+        self.panel.pressed.clear();
+        self.panel.hover = None;
         self.panel.choices.clear();
         self.dirty = true;
     }
@@ -132,7 +134,12 @@ impl Keyboard {
         self.cancel();
         self.visible = false;
         self.automatic = false;
-        self.panel = Panel::default();
+        self.panel = Panel {
+            mode: self.panel.mode,
+            left: self.panel.left,
+            gap: self.panel.gap,
+            ..Default::default()
+        };
 
         self.media = Default::default();
     }
@@ -155,8 +162,13 @@ impl Keyboard {
     fn place(&mut self, origin: Location, w: i32, h: i32) {
         let [x, y, width, height] = self.floating;
         let (width, height) = match self.panel.mode {
-            Mode::Float => (width.max(320).min(w), height.max(210).min(h)),
-            _ => (w, (h * 2 / 5).clamp(245, 420).min((h / 2).max(1))),
+            Mode::Float => (width.max(320).min(w), height.max(300).min(h)),
+            _ => (
+                w,
+                ((h * 43 + 50) / 100)
+                    .clamp(310, 430)
+                    .min((h * 3 / 5).max(1)),
+            ),
         };
         let (x, y) = if self.panel.mode == Mode::Float {
             (x.clamp(0, w - width), y.clamp(0, h - height))
@@ -281,7 +293,12 @@ impl App {
             }
             if self.soft.panel.page == Page::Media && self.keyboard_ready() {
                 let capabilities = self.soft.media.poll();
-                if capabilities != self.soft.panel.media {
+                if capabilities != self.soft.panel.media
+                    || self.soft.media.title != self.soft.panel.title
+                    || self.soft.media.playing != self.soft.panel.playing
+                {
+                    self.soft.panel.title.clone_from(&self.soft.media.title);
+                    self.soft.panel.playing = self.soft.media.playing;
                     self.soft.panel.media = capabilities;
                     self.soft.dirty = true;
                 }

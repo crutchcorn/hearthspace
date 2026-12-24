@@ -4,6 +4,16 @@ fn modifier(key: &str) -> Option<u8> {
 }
 impl Keyboard {
     pub(super) fn refresh_mods(&mut self) {
+        let pressed = self
+            .held
+            .values()
+            .flatten()
+            .map(|p| p.key.clone())
+            .collect::<Vec<_>>();
+        if pressed != self.panel.pressed {
+            self.panel.pressed = pressed;
+            self.dirty = true;
+        }
         let mods = self
             .held
             .values()
@@ -72,13 +82,8 @@ impl App {
             self.soft.held.insert((device.into(), slot), None);
             return true;
         }
-        let key = if k.panel.mode == Mode::Float
-            && (local.x >= k.panel.width - 8 || local.y >= k.panel.height - 8)
-        {
-            "Resize".to_owned()
-        } else {
-            k.hit(pos).unwrap_or_default()
-        };
+        let key = k.hit(pos).unwrap_or_default();
+        self.soft.panel.hover = None;
         self.soft
             .begin((device.into(), slot), key, pos, Instant::now());
         true
@@ -93,6 +98,20 @@ impl App {
         if self.soft.held.contains_key(&id) && !self.keyboard_ready() {
             self.soft.cancel();
             return true;
+        }
+        let choosing = self
+            .soft
+            .held
+            .get(&id)
+            .is_some_and(|press| press.as_ref().is_some_and(|p| p.choosing));
+        if self.soft.visible
+            && (choosing || (device.is_empty() && !self.soft.held.contains_key(&id)))
+        {
+            let hovered = self.soft.hit(at.to_i32_floor());
+            if hovered != self.soft.panel.hover {
+                self.soft.panel.hover = hovered;
+                self.soft.dirty = true;
+            }
         }
         let Some(entry) = self.soft.held.get_mut(&id) else {
             return false;
@@ -122,7 +141,43 @@ impl App {
             self.soft.cancel();
             return true;
         }
-        if let Some(bit) = modifier(&p.key) {
+        let delta = p.last - p.start;
+        let local = p.start - self.soft.origin;
+        if !self.soft.panel.menu
+            && local.y >= 9
+            && local.y < 49
+            && delta.x.abs() >= 32
+            && delta.x.abs() > delta.y.abs()
+            && !matches!(
+                p.key.as_str(),
+                "Layout" | "Hide" | "Emoji" | "West" | "East"
+            )
+        {
+            let panel = &mut self.soft.panel;
+            if p.key != "Dots" && matches!(panel.page, Page::Edit | Page::Navigation) {
+                let count = panel.strip_count();
+                let end = 14 - count;
+                let current = panel.strip.min(end);
+                let next = if delta.x < 0 {
+                    (current + count).min(end)
+                } else {
+                    current.saturating_sub(count)
+                };
+                if next != current {
+                    panel.strip = next;
+                    self.soft.cancel();
+                    return true;
+                }
+            }
+            let page = match (self.soft.panel.page, delta.x < 0) {
+                (Page::Media, true) | (Page::Letters | Page::Edit | Page::Emoji, false) => "Fn",
+                (Page::Navigation, false) | (Page::Letters | Page::Edit | Page::Emoji, true) => {
+                    "Media"
+                }
+                _ => "Done",
+            };
+            self.key_action(page, 0);
+        } else if let Some(bit) = modifier(&p.key) {
             if !p.used
                 && self
                     .soft
@@ -131,9 +186,10 @@ impl App {
             {
                 self.soft.sticky ^= bit;
             }
-        } else if matches!(p.key.as_str(), "Move" | "Resize") {
-            let i = if p.key == "Move" { 0 } else { 2 };
-            let delta = p.last - p.start;
+        } else if matches!(
+            p.key.as_str(),
+            "Move" | "Resize" | "East" | "West" | "North" | "South"
+        ) {
             let origin = self.soft.origin;
             let panel = &self.soft.panel;
             if let Some(o) = self
@@ -147,8 +203,29 @@ impl App {
                     panel.width,
                     panel.height,
                 ];
-                self.soft.floating[i] += delta.x;
-                self.soft.floating[i + 1] += delta.y;
+                let [x, y, w, h] = &mut self.soft.floating;
+                match p.key.as_str() {
+                    "Move" => {
+                        *x += delta.x;
+                        *y += delta.y;
+                    }
+                    "North" => {
+                        let d = delta.y.max(-*y).min((*h - 300).max(0));
+                        *y += d;
+                        *h -= d;
+                    }
+                    "West" => {
+                        let d = delta.x.max(-*x).min((*w - 320).max(0));
+                        *x += d;
+                        *w -= d;
+                    }
+                    "South" => *h += delta.y,
+                    "East" => *w += delta.x,
+                    _ => {
+                        *w += delta.x;
+                        *h += delta.y;
+                    }
+                }
             }
         } else if p.choosing {
             if let Some(choice) = self.soft.hit(p.last)
@@ -156,6 +233,7 @@ impl App {
             {
                 self.commit_string(&choice);
             }
+            self.soft.panel.hover = None;
             self.soft.panel.choices.clear();
             self.soft.dirty = true;
             self.soft.sticky = 0;
@@ -187,7 +265,11 @@ impl App {
                 && self.soft.panel.choices.is_empty()
                 && self.soft.panel.page != Page::Emoji
             {
-                self.soft.panel.choices = alternatives(&p.key);
+                self.soft.panel.choices = alternatives(&if p.mods & 8 != 0 {
+                    p.key.to_uppercase()
+                } else {
+                    p.key.clone()
+                });
                 p.choosing = !self.soft.panel.choices.is_empty();
                 self.soft.dirty |= p.choosing;
             }

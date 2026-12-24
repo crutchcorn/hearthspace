@@ -1,7 +1,7 @@
 # On-screen keyboard
 
 Choose **On-screen keyboard** in the Canvas tools chooser or press
-**Super+F8**. **Hide** closes the keyboard. Super+K still opens canvas
+**Super+F8**. The down chevron hides it. Super+K still opens canvas
 search. The keyboard targets the focused app. Tap the field first if the app
 doesn't have focus.
 
@@ -15,22 +15,35 @@ don't signal editable focus, including X11 apps.
 
 ## Layouts
 
-- **Dock** pins the keyboard to the bottom of the display. Windows move
+Open **Keyboard layout** at the left of the toolbar. The keyboard remembers
+your layout, preferred hand, split gap and floating bounds until logout.
+
+- **Docked** pins the keyboard to the bottom of the display. Windows move
   up to clear it. Taller windows temporarily scale down to fit above it.
   Closing the keyboard restores the desktop without changing saved positions.
-- **Float** lets you drag **Move** or **Resize**. You can also drag the
-  bottom or right edge to resize. Changes take effect on release. This mode
-  floats over the app and releases the space reserved by Dock or Split.
-- **Split** keeps the bottom space reserved and separates the keys for two
-  thumbs. Adjust the gap with **Gap−** and **Gap+** on the letters page.
+- **Floating** releases the reserved space. Drag the bar beneath the keys
+  to move the keyboard. Drag an edge or the bottom-right corner to resize.
+  Changes take effect on release.
+- **Split** separates the keys for two thumbs. Open the layout menu again
+  for **Gap−** and **Gap+**. Space spans both halves.
+- **One-handed** puts the keys on the right. Tap the chevron beside the
+  keys to switch sides. As in Split, the whole bottom strip stays reserved.
 
 Changing layout cancels unfinished touches. Other displays keep their
 existing work areas.
 
 ## Typing
 
-The first layout targets English with a US keymap. **ABC**, **#+=** and
-**Fn** switch between letters, symbols and function/navigation keys.
+The first layout targets English with a US keymap. Tap **123** for numbers,
+**#+=** for more symbols and **ABC** to return to letters. You can also hold
+a top-row letter and slide to a digit.
+
+Swipe the toolbar left for Media or right for function keys. Tap the dots to
+cycle pages. The letter keys stay in place. Choose **Edit** for clipboard
+commands and navigation, then **Done** to return. On narrow layouts swipe
+through the commands, or use the dots to skip directly to the next page.
+Clipboard actions send the usual Ctrl shortcuts to the app.
+
 Hold a modifier and tap another key, or tap modifiers in sequence. For
 example, tap Ctrl, then C. Tap a pending modifier again to clear it.
 
@@ -38,16 +51,17 @@ Hold a vowel for accents, slide to a choice in the second row and release.
 Lift away from the choices to cancel. Drag horizontally on Space to move
 the caret. Hold Back to repeat deletion.
 
-**Emoji** opens a local picker. Type a name to filter results, use **Group**
-to cycle categories and **Prev** or **Next** to page. Select a result to
-insert the whole sequence. **ABC** returns to typing. Clients supporting
+The smile opens a local emoji picker. Type a name to filter results,
+tap the category to change it and use the arrows to page. Tap the search text
+to clear it. Select a result to insert the whole sequence. Tap the smile
+again to return to typing. Clients supporting
 text-input-v3 receive a single text commit. Other clients get temporary
 keysym input through Smithay. Support for this fallback and glyph coverage
 varies across applications and fonts.
 
 **Media** provides [volume and brightness](AUDIO_AND_BRIGHTNESS.md) with the
 usual on-screen feedback. Playback uses an MPRIS player on the session bus.
-A dot before a transport label indicates an unavailable action. When several
+Unavailable transport buttons are dimmed. When several
 players are open the first discovered player supplies the controls.
 
 ## Implementation and checks

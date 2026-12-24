@@ -13,15 +13,38 @@ struct Request {
     owner: String,
     when: std::time::Instant,
 }
+#[derive(Default)]
+struct Update {
+    owner: String,
+    enabled: [bool; 3],
+    title: String,
+    playing: bool,
+}
 struct Worker {
     sender: SyncSender<Request>,
-    updates: Receiver<(String, [bool; 3])>,
+    updates: Receiver<Update>,
 }
 #[derive(Default)]
 pub struct Player {
     worker: Option<Worker>,
+    pub title: String,
+    pub playing: bool,
     owner: String,
     enabled: [bool; 3],
+}
+fn track_title(player: &Proxy<'_>) -> String {
+    use std::collections::HashMap;
+    use zbus::zvariant::OwnedValue;
+    let Ok(data) = player.get_property::<HashMap<String, OwnedValue>>("Metadata") else {
+        return String::new();
+    };
+    data.get("xesam:title")
+        .and_then(|v| <&str>::try_from(v).ok())
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(80)
+        .collect()
 }
 impl Player {
     pub fn poll(&mut self) -> [bool; 3] {
@@ -55,8 +78,11 @@ impl Player {
                             .ok()
                         });
                     let mut enabled = [false; 3];
+                    let mut title = String::new();
+                    let mut playing = false;
                     if let Some(p) = &player {
-                        let playing = p
+                        title = track_title(p);
+                        playing = p
                             .get_property::<String>("PlaybackStatus")
                             .is_ok_and(|s| s == "Playing");
                         enabled = [
@@ -70,7 +96,13 @@ impl Player {
                         .as_ref()
                         .map(|p| p.destination().to_string())
                         .unwrap_or_default();
-                    if updates.send((owner.clone(), enabled)).is_err() {
+                    let update = Update {
+                        owner: owner.clone(),
+                        enabled,
+                        title,
+                        playing,
+                    };
+                    if updates.send(update).is_err() {
                         break;
                     }
                     match requests.recv_timeout(Duration::from_millis(700)) {
@@ -94,7 +126,15 @@ impl Player {
                 updates: rx,
             }
         });
-        if let Ok((owner, enabled)) = worker.updates.try_recv() {
+        if let Ok(Update {
+            owner,
+            enabled,
+            title,
+            playing,
+        }) = worker.updates.try_recv()
+        {
+            self.title = title;
+            self.playing = playing;
             self.owner = owner;
             self.enabled = enabled
         }

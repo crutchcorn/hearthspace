@@ -3,7 +3,7 @@
 ## Stage 1 — Desktop and touch keyboard (Easy and Moderate)
 
 Stage 1 has a [first implementation](../docs/ON_SCREEN_KEYBOARD.md).
-Dock and Split reserve space at the bottom of the display. Float can move
+Docked, Split and One-handed reserve the bottom strip. Floating can move
 and resize over the desktop.
 
 Physical touch, output changes and hardware feedback still need native

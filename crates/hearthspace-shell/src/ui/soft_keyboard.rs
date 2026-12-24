@@ -1,76 +1,286 @@
-//! Paint only. The seat owns contacts, including releases outside this surface.
+//! The compositor owns input. These paint the same keycaps it hit-tests.
 use super::{popup, state::ShellState};
-use hearthspace_common::soft_keyboard::{MODS, Panel};
-use hearthspace_ui_components::{ButtonSurface, button_surface};
+use hearthspace_common::soft_keyboard::{Cell, MODS, Mode, Page, Panel, Role};
+use hearthspace_ui_components::{
+    ButtonSurface, Palette, button_surface,
+    icons::{Icon, icon},
+    semantic_button,
+};
 use xilem::{
-    WindowId, WindowView,
+    AnyWidgetView, WidgetView, WindowId, WindowView,
     dpi::LogicalSize,
-    masonry::{layout::AsUnit, properties::LineBreaking},
+    masonry::{
+        layout::{AsUnit, UnitPoint},
+        properties::LineBreaking,
+    },
     style::Style,
-    view::{button, flex_col, flex_row, label, sized_box},
+    view::{flex_row, label, sized_box, transformed, zstack},
 };
 
-pub(super) fn window(
-    id: WindowId,
-    panel: &Panel,
-    palette: hearthspace_ui_components::Palette,
-) -> WindowView<ShellState> {
-    let rows = panel.rows();
-    let h = f64::from(panel.height) / rows.len() as f64;
-    let w = f64::from(panel.width);
-    let content = flex_col(
-        rows.into_iter()
-            .map(|row| {
-                let width = w / row.len() as f64;
-                flex_row(
-                    row.into_iter()
-                        .map(|name| {
-                            let active = MODS
-                                .iter()
-                                .position(|m| *m == name)
-                                .is_some_and(|i| panel.mods & (1 << i) != 0)
-                                || name == format!("{:?}", panel.mode);
-                            let size = (width * 1.6 / name.chars().count().max(2) as f64)
-                                .min(h * 0.5)
-                                .clamp(8., 20.);
-                            sized_box(button_surface(
-                                button(
-                                    label(name)
-                                        .text_size(size as f32)
-                                        .line_break_mode(LineBreaking::Clip),
-                                    |_: &mut ShellState| {},
-                                )
-                                .background_color(if active {
-                                    palette.accent
-                                } else {
-                                    palette.surface_raised
-                                })
-                                .border_color(palette.border)
-                                .border_width(1.px())
-                                .padding(0.px())
-                                .width(width.px())
-                                .height(h.px())
-                                .corner_radius(5.px()),
-                                ButtonSurface::Raised,
-                                active,
-                            ))
-                            .fixed_width(width.px())
-                            .fixed_height(h.px())
+type View = Box<AnyWidgetView<ShellState>>;
+
+fn caption(panel: &Panel, key: &str) -> String {
+    match key {
+        "Dock" => "Docked",
+        "Float" => "Floating",
+        "Enter" => "↵",
+        "Back" => "⌫",
+        "Shift" => "⇧",
+        "Super" => "❖",
+        "Space" => "English",
+        "Emoji" => "☺",
+        "Previous" => "◀|",
+        "Play/Pause" => {
+            if panel.playing {
+                "Ⅱ"
+            } else {
+                "▶"
+            }
+        }
+        "Track" => {
+            return if panel.title.is_empty() {
+                "Media".into()
+            } else {
+                panel
+                    .title
+                    .chars()
+                    .take(if panel.key_width() < 520. { 8 } else { 23 })
+                    .collect()
+            };
+        }
+        "Skip" => "|▶",
+        "Dim" => "☀−",
+        "Bright" => "☀+",
+        "Mute" => "Muted",
+        "Group" => return panel.category_name(),
+        "Clear" => {
+            return if panel.search.is_empty() {
+                "Search".into()
+            } else {
+                panel.search.clone()
+            };
+        }
+        "Prev" => "‹",
+        "Next" => "›",
+        "Select" => "All",
+        "Move" => "━━━━━━",
+        k if k.len() == 1 && panel.mods & 8 != 0 => return k.to_uppercase(),
+        k => k,
+    }
+    .into()
+}
+fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
+    let key = c.key.as_str();
+    let compact = panel.key_width() < 600.;
+    let special = MODS.contains(&key) || matches!(key, "Enter" | "Back" | "ABC" | "123" | "#+=");
+    let selected = matches!(
+        (panel.mode, key),
+        (Mode::Dock, "Dock")
+            | (Mode::Split, "Split")
+            | (Mode::Float, "Float")
+            | (Mode::OneHanded, "One-handed")
+    );
+    let latched = MODS
+        .iter()
+        .position(|k| *k == key)
+        .is_some_and(|i| panel.mods & (1 << i) != 0);
+    let disabled = match key {
+        "Previous" => !panel.media[0],
+        "Play/Pause" => !panel.media[1],
+        "Skip" => !panel.media[2],
+        _ => false,
+    };
+    let active = key == "Enter"
+        || latched
+        || (!disabled && panel.pressed.contains(&c.key) && !key.is_empty());
+    let hovered = panel.hover.as_deref() == Some(key) && !disabled && !active;
+    let marked = (hovered && c.role == Role::Hint)
+        || selected
+        || (key == "Layout" && panel.menu)
+        || (key == "Emoji" && panel.page == Page::Emoji);
+    let bg = if active {
+        p.accent_base
+    } else if marked {
+        p.accent_soft
+    } else if special
+        || c.role == Role::Switch
+        || matches!(key, "Edit" | "Done" | "Paste" | "Gap+" | "Gap−")
+    {
+        p.utility_key()
+    } else if matches!(c.role, Role::Key | Role::Backdrop) {
+        p.surface_raised
+    } else {
+        p.surface.with_alpha(0.)
+    };
+    let fg = if active {
+        p.accent_ink
+    } else if marked {
+        p.accent_strong
+    } else if disabled {
+        p.muted.with_alpha(0.4)
+    } else if matches!(key, "Space" | "Move" | "Hand" | "Clear") {
+        p.muted
+    } else {
+        p.text
+    };
+    let glyph = match key {
+        "Enter" => Some(Icon::CornerDownLeft),
+        "Back" => Some(Icon::Backspace),
+        "Layout" => Some(Icon::FrameLayout),
+        "Hide" => Some(Icon::ChevronDown),
+        "Hand" => Some(if panel.left {
+            Icon::ChevronRight
+        } else {
+            Icon::ChevronLeft
+        }),
+        "Mute" => Some(Icon::VolumeMuted),
+        _ => None,
+    };
+    let title = caption(panel, key);
+    let size = match key {
+        "Space" if compact => 10.,
+        "Shift" | "Back" | "Super" | "Emoji" => 21.,
+        "Enter" => 20.,
+        _ if c.role == Role::Hint => 21.,
+        _ if c.role == Role::Tool
+            && key.chars().next().is_some_and(|c| c as u32 >= 0x2600)
+            && !matches!(key, "Dim" | "Bright") =>
+        {
+            22.
+        }
+        _ if c.role != Role::Key => 13.,
+        _ if special || key == "Space" => (panel.key_width() * 0.017).clamp(11., 17.),
+        _ => (panel.key_width() * 0.024).clamp(15., 28.),
+    };
+    let content: View = if let Some(kind) = glyph {
+        icon(kind, if key == "Hand" { 24. } else { 18. })
+            .color(fg)
+            .boxed()
+    } else if key == "Dots" {
+        let which = match panel.page {
+            Page::Media => 0,
+            Page::Navigation => 1,
+            _ => 2,
+        };
+        flex_row(
+            (0..3)
+                .map(|i| {
+                    label("●")
+                        .text_size(if compact { 6. } else { 9. })
+                        .color(if i == which {
+                            p.accent_base
+                        } else {
+                            p.control_track
                         })
-                        .collect::<Vec<_>>(),
+                })
+                .collect::<Vec<_>>(),
+        )
+        .gap(if compact { 1.px() } else { 4.px() })
+        .boxed()
+    } else {
+        let text = if selected {
+            format!("✓  {title}")
+        } else {
+            title
+        };
+        let size = size
+            .min(c.h * 0.78)
+            .min(c.w * 1.65 / text.chars().count().max(1) as f64)
+            .max(7.);
+        label(text)
+            .font("Liberation Sans")
+            .text_size(size as f32)
+            .line_break_mode(LineBreaking::Clip)
+            .color(fg)
+            .boxed()
+    };
+    let name = match key {
+        "Dots" => "Switch toolbar",
+        "Layout" => "Keyboard layout",
+        "Hand" if panel.left => "Move keyboard to the right",
+        "Hand" => "Move keyboard to the left",
+        "Clear" => "Clear emoji search",
+        "Hide" => "Hide keyboard",
+        k => k,
+    };
+    let control = button_surface(
+        semantic_button(
+            content,
+            name,
+            MODS.contains(&key).then_some(latched),
+            |_: &mut ShellState| {},
+        )
+        .background_color(bg)
+        .border_color(if marked || hovered {
+            p.accent_border
+        } else {
+            p.border.with_alpha(0.)
+        })
+        .border_width(if marked || hovered { 1.px() } else { 0.px() })
+        .padding(0.px())
+        .width(c.w.px())
+        .height(c.h.px())
+        .corner_radius(10.px()),
+        if active {
+            ButtonSurface::Primary
+        } else if c.role == Role::Key {
+            ButtonSurface::Raised
+        } else {
+            ButtonSurface::Bare
+        },
+        active,
+    );
+    let cap = sized_box(control)
+        .fixed_width(c.w.px())
+        .fixed_height(c.h.px());
+    transformed(cap).translate((c.x, c.y)).boxed()
+}
+
+pub(super) fn window(id: WindowId, panel: &Panel, p: Palette) -> WindowView<ShellState> {
+    let mut layers = vec![];
+    for cell in panel.cells() {
+        if matches!(cell.role, Role::Key | Role::Backdrop) {
+            layers.push(
+                transformed(
+                    sized_box(label(""))
+                        .fixed_width(cell.w.px())
+                        .fixed_height(cell.h.px())
+                        .background_color(p.border.with_alpha(0.08))
+                        .corner_radius(10.px()),
                 )
-                .gap(0.px())
-            })
-            .collect::<Vec<_>>(),
-    )
-    .gap(0.px());
+                .translate((cell.x, cell.y + 2.))
+                .boxed(),
+            );
+        }
+        layers.push(view(panel, &cell, p));
+        if cell.role == Role::Key
+            && panel.key_width() >= 600.
+            && cell.key.len() == 1
+            && let Some(i) = "qwertyuiop".find(&cell.key)
+        {
+            layers.push(
+                transformed(
+                    label(((i + 1) % 10).to_string())
+                        .text_size((panel.key_width() * 0.011).clamp(9., 13.) as f32)
+                        .color(p.muted),
+                )
+                .translate((cell.x + cell.w * 0.9 - 8., cell.y + cell.h * 0.07))
+                .boxed(),
+            );
+        }
+    }
+    let w = panel.width as f64;
+    let h = panel.height as f64;
+    let content = sized_box(zstack(layers).alignment(UnitPoint::TOP_LEFT))
+        .fixed_width(w.px())
+        .fixed_height(h.px());
     popup::window(
         id,
         "Keyboard",
         panel.id.clone(),
-        LogicalSize::new(w, panel.height.into()),
+        LogicalSize::new(w, h),
         content,
         |_| {},
     )
-    .with_base_color(palette.app_background)
+    .with_base_color(p.surface)
 }
