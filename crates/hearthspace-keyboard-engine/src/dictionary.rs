@@ -39,6 +39,22 @@ fn keys(word: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 impl Dictionary {
+    pub(super) fn swipe_words<'a>(
+        &'a self,
+        previous: &str,
+    ) -> impl Iterator<Item = (&'a str, f32)> + 'a {
+        let context = self.next.get(previous);
+        self.words
+            .iter()
+            .filter(|(w, _)| (2..=20).contains(&w.len()))
+            .map(move |(&word, &count)| {
+                let pair = context
+                    .and_then(|c| c.get(word))
+                    .copied()
+                    .unwrap_or_default();
+                (word, (count + 100 * pair) as f32)
+            })
+    }
     pub fn known(&self, word: &str) -> bool {
         self.words.contains_key(word)
     }

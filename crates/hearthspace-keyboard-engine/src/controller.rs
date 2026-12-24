@@ -28,6 +28,7 @@ pub enum Input {
     },
     Hide,
     Cancel,
+    CancelTouches,
     CancelDevice(String),
     CancelContact(String, i32),
     Down(String, i32, [i32; 2]),
@@ -47,6 +48,7 @@ pub enum Action {
     Text(String),
     Preedit(String),
     Back,
+    Swipe(Vec<String>),
     Suggest(String),
     Learn,
     Forget,
@@ -59,12 +61,20 @@ pub struct Controller {
     pub dirty: bool,
     pub(crate) held: HashMap<Contact, Press>,
     pub(crate) sticky: u8,
+    pub(crate) swipe_context: Option<(u64, String)>,
+    pub(crate) trace: Option<tracing::Trace>,
+    pub(crate) encoder: Option<Box<dyn swipe::Encoder>>,
     pub(crate) letters: [f64; 26],
     pub(crate) actions: Vec<Action>,
 }
 
 impl Controller {
     pub fn refresh_predictions(&mut self, predictor: &prediction::Predictor) {
+        let context = predictor.swipe_context();
+        if self.swipe_context != context {
+            self.stop_trace();
+            self.swipe_context = context;
+        }
         if self.letters != predictor.letters {
             self.letters = predictor.letters;
             for press in self.held.values_mut() {
@@ -84,6 +94,7 @@ impl Controller {
     }
     pub fn process_with_modifiers(&mut self, input: Input, modified: bool) -> Vec<Action> {
         if modified {
+            self.stop_trace();
             for press in self.held.values_mut() {
                 press.target = None;
             }
@@ -107,11 +118,12 @@ impl Controller {
                     mode: self.panel.mode,
                     left: self.panel.left,
                     gap: self.panel.gap,
+                    futo: self.panel.futo,
                     fixed_targets: self.panel.fixed_targets,
                     ..Panel::default()
                 };
             }
-            Input::Cancel => self.cancel(),
+            Input::Cancel | Input::CancelTouches => self.cancel(),
             Input::CancelContact(device, slot) => self.cancel_contact(&device, slot),
             Input::CancelDevice(device) => self.cancel_device(&device),
             Input::Down(device, slot, pos) => self.down((device, slot), pos.into(), modified),
@@ -119,6 +131,7 @@ impl Controller {
             Input::Up(device, slot) => self.up(&device, slot),
             Input::Tick => self.repeat_keyboard(Instant::now()),
         }
+        self.prune_trace();
         std::mem::take(&mut self.actions)
     }
     pub(crate) fn stroke(&mut self, c: u32, mods: u8) {
@@ -140,6 +153,7 @@ impl Controller {
     }
     pub(crate) fn cancel(&mut self) {
         self.cancel_preedit();
+        self.stop_trace();
         self.held.clear();
         self.sticky = 0;
         self.panel.mods = 0;

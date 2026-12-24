@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 #[derive(Default)]
 pub struct Predictor {
+    revision: u64,
     current: Option<Context>,
     expected: Option<Echo>,
     suggestions: Vec<String>,
@@ -25,6 +26,10 @@ enum History {
     #[default]
     None,
     Typed,
+    Swipe {
+        choices: Vec<String>,
+        inserted: u32,
+    },
     Undo(String, u32),
     Rejected,
 }
@@ -144,6 +149,7 @@ impl Predictor {
                 self.expected = Some(echo);
             }
         }
+        self.revision = self.revision.wrapping_add(1);
         self.current = Some(Context {
             text,
             cursor,
@@ -156,6 +162,12 @@ impl Predictor {
     fn rank(&mut self) {
         self.suggestions.clear();
         let Some(c) = &self.current else { return };
+        if let History::Swipe { choices, .. } = &c.history
+            && c.complete
+        {
+            self.suggestions = choices.iter().skip(1).cloned().collect();
+            return;
+        }
         let Some((prior, word)) = c.tokens() else {
             return;
         };
@@ -219,6 +231,42 @@ impl Predictor {
         }
         self.rank();
     }
+    pub(crate) fn swipe_context(&self) -> Option<(u64, String)> {
+        let c = self.current.as_ref()?;
+        let (left, right) = c.text.split_at(c.cursor);
+        if !c.complete || right.starts_with(|ch| !boundary(ch)) || self.expected.is_some() {
+            return None;
+        }
+        let previous = left
+            .trim_end_matches([' ', '\t'])
+            .rsplit(boundary)
+            .next()
+            .unwrap_or("");
+        Some((self.revision, previous.to_ascii_lowercase()))
+    }
+
+    pub fn swipe(&mut self, choices: Vec<String>) -> Option<Replacement> {
+        self.swipe_context()?;
+        let c = self.current.as_ref()?;
+        let first = choices.first()?;
+        let left = &c.text[..c.cursor];
+        let space = left.ends_with(|ch: char| ch.is_alphanumeric() || ",.!?;:".contains(ch));
+        let edit = Replacement {
+            before: 0,
+            text: format!("{}{first}", if space { " " } else { "" }),
+        };
+        let echo = c.echo(
+            &edit,
+            History::Swipe {
+                choices,
+                inserted: edit.text.len() as u32,
+            },
+        );
+        self.clear();
+        self.expected = Some(echo);
+        Some(edit)
+    }
+
     pub fn choose(&mut self, word: &str) -> Option<Replacement> {
         if !self.suggestions.iter().any(|w| w == word) {
             return None;
@@ -239,6 +287,12 @@ impl Predictor {
         let c = self.current.take();
         self.clear();
         let c = c?;
+        if let History::Swipe { inserted, .. } = &c.history {
+            return Some(Replacement {
+                before: *inserted,
+                text: String::new(),
+            });
+        }
         let History::Undo(original, before) = &c.history else {
             return None;
         };

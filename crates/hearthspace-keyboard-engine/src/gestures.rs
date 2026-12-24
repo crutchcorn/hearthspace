@@ -70,10 +70,12 @@ impl Controller {
         } else {
             self.touch_target(&key, pos)
         };
+        self.start_trace(&id, &key, pos, modified);
         self.begin(id, key, pos, Instant::now(), target);
     }
     pub(crate) fn motion(&mut self, device: &str, slot: i32, at: Location) {
         let id = (device.to_owned(), slot);
+        self.extend_trace(&id, at);
         let choosing = self.held.get(&id).is_some_and(|press| press.choosing);
         if choosing || (device.is_empty() && !self.held.contains_key(&id)) {
             let hovered = self.hit(at);
@@ -107,9 +109,14 @@ impl Controller {
         }
     }
     pub(crate) fn up(&mut self, device: &str, slot: i32) {
-        let Some(p) = self.held.remove(&(device.to_owned(), slot)) else {
+        let id = (device.to_owned(), slot);
+        let Some(p) = self.held.remove(&id) else {
             return;
         };
+        if self.finish_trace(&id) {
+            self.refresh_mods();
+            return;
+        }
         let delta = p.last - p.start;
         let local = p.start;
         if !self.panel.menu
@@ -190,6 +197,10 @@ impl Controller {
         self.refresh_mods();
     }
     pub(super) fn repeat_keyboard(&mut self, now: Instant) {
+        // A held key stays a long press even when it has no accent menu.
+        if self.panel.trail.is_empty() && self.held.values().any(|press| now >= press.next) {
+            self.stop_trace();
+        }
         let mut actions = Vec::new();
         let mut preview = None;
         for p in self.held.values_mut() {
@@ -223,6 +234,7 @@ impl Controller {
             }
         }
         if let Some(text) = preview {
+            self.stop_trace();
             self.actions.push(Action::Preedit(text));
         }
         for (key, mods) in actions {
