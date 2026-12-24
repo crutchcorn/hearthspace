@@ -35,6 +35,18 @@ exited successfully, the harness restored tty2 from tty7, and both session
 and application scopes stopped. The private runtime was removed. The run
 did not exercise sleep, hotplug, or a display-manager login.
 
+### Live camera effects
+
+On the same Fedora 45 system, branch revision `e0106095` used the built-in
+ASUS 5M color camera through V4L2, RVM MobileNetV3 on RADV and a 1280×720
+I420 PipeWire source. A desktop GStreamer client selected the virtual
+camera by node name. Two readers shared capture and the physical camera
+closed after the last reader disconnected. A separate headless session
+with software desktop rendering and hardware inference switched from
+Green screen to Blur through Settings while a reader received 155 frames.
+The supervisor stopped the worker on exit. This did not exercise a native
+VT, the camera portal, browser conferencing or direct V4L2 consumers.
+
 ## Xilem/Masonry 0.5 on GPD, 2026-12-11
 
 The GPD above ran the debug runtime from the implementation recorded in
@@ -591,15 +603,3 @@ remains a performance limitation. There were no harness captures during these
 phases, but the transfer fallback performs internal readback. The measurements
 support reduced motion overhead, not sustained 60-Hz motion on every display,
 client callback throughput, or a controlled comparison with the ThinkPad.
-
-### Live camera effects
-
-On the same Fedora 45 system, branch revision `e0106095` used the built-in
-ASUS 5M color camera through V4L2, RVM MobileNetV3 on RADV and a 1280×720
-I420 PipeWire source. A desktop GStreamer client selected the virtual
-camera by node name. Two readers shared capture and the physical camera
-closed after the last reader disconnected. A separate headless session
-with software desktop rendering and hardware inference switched from
-Green screen to Blur through Settings while a reader received 155 frames.
-The supervisor stopped the worker on exit. This did not exercise a native
-VT, the camera portal, browser conferencing or direct V4L2 consumers.
