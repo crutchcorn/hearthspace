@@ -68,7 +68,11 @@ the portal start on systems that require an active graphical session. The
 service watches the supervisor through a Linux process file descriptor. On
 logout or a supervisor crash it releases its dependency immediately, even if
 the cleanup guard is still waiting for detached processes to exit.
-Other desktops retain their own dependencies on the target. Private harness
+On systems where the display portal declares the target as a requisite,
+the watcher also asks that login’s portal frontend to exit. It checks the
+desktop, private runtime and systemd invocation before signalling the exact
+process through a file descriptor. Other desktops retain their own dependencies
+on the target. Private harness
 sessions leave the host target alone.
 
 The same login service requests and waits for the optional systemd user alias

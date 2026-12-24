@@ -1,7 +1,7 @@
 //! Tie a complete graphical login to its supervisor, including crash cleanup.
 use std::{
     env, fs, io,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::Command,
     sync::atomic::AtomicBool,
     thread,
@@ -126,7 +126,7 @@ pub(crate) fn start_graphical_session(
     cancelled: &AtomicBool,
 ) -> io::Result<()> {
     let mut command = user_service(paths);
-    graphical_dependencies(&mut command, guard);
+    graphical_dependencies(&mut command, guard, &paths.session_dir);
     let output = bounded_command::output(&mut command, deadline, cancelled)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
@@ -138,7 +138,7 @@ pub(crate) fn start_graphical_session(
     Ok(())
 }
 
-fn graphical_dependencies(command: &mut Command, guard: &LoginGuard) {
+fn graphical_dependencies(command: &mut Command, guard: &LoginGuard, runtime: &Path) {
     // Some providers (oo7) need startup during the PAM handoff and cannot
     // be bus-activated. Follow the system's optional alias, never a vendor unit.
     command
@@ -154,14 +154,14 @@ fn graphical_dependencies(command: &mut Command, guard: &LoginGuard) {
             "--property=Wants=dbus-org.freedesktop.secrets.service",
             "--property=After=dbus-org.freedesktop.secrets.service",
         ])
-        .arg(format!("--property=BindsTo={}", guard.unit))
         .arg(format!("--property=After={}", guard.unit))
         // The guard may spend another 100 seconds draining the login scope.
         // Release this dependency on supervisor exit even during crash cleanup.
         .arg(&guard.helper)
         .arg("--watch-supervisor")
         .arg(guard.pid.to_string())
-        .arg(&guard.start);
+        .arg(&guard.start)
+        .arg(runtime);
 }
 
 #[cfg(test)]
@@ -180,6 +180,7 @@ mod tests {
                 pid: 42,
                 start: "987".into(),
             },
+            Path::new("/run/user/1000/hearthspace/session-42"),
         );
         let args: Vec<_> = command.get_args().map(|s| s.to_str().unwrap()).collect();
         for dependency in [
@@ -187,7 +188,6 @@ mod tests {
             "--property=After=graphical-session.target",
             "--property=Wants=dbus-org.freedesktop.secrets.service",
             "--property=After=dbus-org.freedesktop.secrets.service",
-            "--property=BindsTo=hearthspace-login-42-987.service",
             "--property=After=hearthspace-login-42-987.service",
             "--service-type=exec",
         ] {
@@ -198,8 +198,15 @@ mod tests {
             "/bin/hearthspace-login-guard",
             "--watch-supervisor",
             "42",
-            "987"
+            "987",
+            "/run/user/1000/hearthspace/session-42"
         ]));
+        // Guard completion must not interrupt portal retirement.
+        assert!(
+            !args
+                .iter()
+                .any(|arg| arg.starts_with("--property=BindsTo="))
+        );
         assert!(!args.contains(&"--remain-after-exit"));
         assert!(!args.contains(&"--no-block"));
     }
