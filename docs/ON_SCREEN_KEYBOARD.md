@@ -68,6 +68,25 @@ usual on-screen feedback. Playback uses an MPRIS player on the session bus.
 Unavailable transport buttons are dimmed. When several
 players are open the first discovered player supplies the controls.
 
+## Suggestions and corrections
+
+In a compatible Wayland editor, tap a word between **Edit** and **Paste** to
+complete the current word. Space starts a new word and shows likely next words.
+Up to three choices fit, depending on the layout. The offline dictionary
+covers common English words using unaccented letters.
+
+When an editor requests spellchecking, the keyboard offers spelling alternatives.
+A short list of common lowercase mistakes such as `teh` changes automatically
+on Space or punctuation. Press Back immediately to restore the original text,
+including after a manual choice. Pressing Space again keeps the rejected spelling.
+Undo requires an editor that confirms the exact replacement and caret position.
+
+To personalize completions, open **Keyboard layout** and tap **Learn off**
+to switch it on. This remembers up to 512 lowercase words typed entirely on
+this keyboard in fields requesting completion. **Forget** clears them while
+keeping learning enabled. Switching learning off or restarting the keyboard
+also clears them. The keyboard starts with learning off.
+
 ## Implementation and checks
 
 The session runs `hearthspace-keyboard` as a separate Wayland application.
@@ -92,12 +111,16 @@ before forwarding an edit batch. The compositor rejects delayed key requests
 after focus changes, dismissal and lock. An ordinary Wayland client cannot
 gain these privileges by copying the keyboard app ID.
 
-For ordinary text and alphabetic fields, the keyboard can use a fresh
-surrounding-text update to delete one grapheme. It retains only a byte count,
-consumes it once and falls back to a Backspace key event for selections,
-missing context and private or unclassified fields. Hidden text, sensitive
-data, passwords and PINs cannot opt into context use. The keyboard does not
-predict, learn or log typed text.
+The keyboard waits for the complete Wayland update before using context.
+Only ordinary and alphabetic fields qualify. Hidden, sensitive, password,
+PIN and unclassified fields are excluded. Backspace consumes a fresh grapheme
+length once, falling back to a key event when unavailable. Prediction requires
+the [text-input-v3](https://wayland.app/protocols/text-input-unstable-v3)
+completion or spellcheck hint and a valid caret without a selection.
+The engine keeps the current or expected surrounding text in memory for
+ranking and undo. Focus changes discard that state. The keyboard neither
+logs text nor sends it to an online service. See the [dictionary sources
+and benchmarks](../crates/hearthspace-keyboard-engine/data/README.md).
 
 The [headless tests](E2E_TESTING.md) include a text-input-v3 client and check
 focus, simultaneous fingers, cancellation and Unicode delivery. With the

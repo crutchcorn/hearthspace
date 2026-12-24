@@ -2,22 +2,19 @@
 
 Stages 1 and 2 are covered by the [on-screen keyboard guide](../docs/ON_SCREEN_KEYBOARD.md).
 Physical touch, output changes and hardware feedback still need acceptance.
-Stages 3–6 remain proposals.
+Stages 4–6 remain proposals.
 
 ## Stage 2.5 — Dedicated keyboard application and engine
 
 Implemented in `hearthspace-keyboard` and `hearthspace-keyboard-engine`.
 The [keyboard guide](../docs/ON_SCREEN_KEYBOARD.md#implementation-and-checks)
 covers the process boundary, private input connection, and recovery checks.
-Use the engine for Stage 3 so prediction stays independent of Wayland and Xilem.
 
-## Stage 3 — Word prediction and autocorrection (Hard)
+## Stage 3 — Word prediction and autocorrection
 
-Keep the Rust typing engine independent of rendering. Evaluate offline
-dictionaries and their redistribution terms. Rank completions and next words,
-offer alternatives and let Backspace undo a correction. Make personal learning
-optional and erasable. Test names, punctuation, manual corrections and private
-fields with synthetic text.
+Implemented in the renderer-independent engine and the keyboard input method.
+See [suggestions and corrections](../docs/ON_SCREEN_KEYBOARD.md#suggestions-and-corrections)
+for editor requirements, limitations, undo and optional session learning.
 
 ## Stage 4 — Predictive touch targets (Hard)
 
