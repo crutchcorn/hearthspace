@@ -44,6 +44,9 @@ impl App {
     }
 
     fn publish_clipboard_text(&mut self, bytes: Arc<[u8]>) {
+        if !self.session_locked() {
+            self.history.record(&bytes);
+        }
         let mime_types = MIME_TYPES.iter().map(|mime| (*mime).to_owned()).collect();
         set_data_device_selection(
             &self.display_handle,

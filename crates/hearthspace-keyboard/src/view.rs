@@ -21,6 +21,22 @@ use xilem::{
 type View = Box<AnyWidgetView<State>>;
 
 fn caption(panel: &Panel, key: &str) -> String {
+    if let Some(page) = &panel.history {
+        if key == "History title" {
+            return if page.total == 0 {
+                "History".into()
+            } else {
+                format!("History  {}/{}", page.selected + 1, page.total)
+            };
+        }
+        if let Some(id) = key
+            .strip_prefix("Clip:")
+            .and_then(|s| s.parse::<u64>().ok())
+            && let Some((_, text)) = page.rows.iter().find(|(row, _)| *row == id)
+        {
+            return text.clone();
+        }
+    }
     if let Some(word) = key.strip_prefix("Suggest:") {
         return word.to_owned();
     }
@@ -90,6 +106,15 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         .position(|k| *k == key)
         .is_some_and(|i| panel.mods & (1 << i) != 0);
     let disabled = match key {
+        "Clear all" => panel.history.as_ref().is_some_and(|p| p.total == 0),
+        "Next" if panel.history.is_some() => panel.history.as_ref().is_some_and(|p| {
+            p.selected / hearthspace_keyboard_engine::HISTORY_ROWS + 1
+                >= p.total.div_ceil(hearthspace_keyboard_engine::HISTORY_ROWS)
+        }),
+        "Prev" if panel.history.is_some() => panel
+            .history
+            .as_ref()
+            .is_some_and(|p| p.selected < hearthspace_keyboard_engine::HISTORY_ROWS),
         "Previous" => !panel.media[0],
         "Play/Pause" => !panel.media[1],
         "Skip" => !panel.media[2],
@@ -99,7 +124,13 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         || latched
         || (!disabled && panel.pressed.contains(&c.key) && !key.is_empty());
     let hovered = panel.hover.as_deref() == Some(key) && !disabled && !active;
-    let marked = (hovered && c.role == Role::Hint)
+    let highlighted = panel.history.as_ref().is_some_and(|page| {
+        page.rows
+            .get(page.selected % hearthspace_keyboard_engine::HISTORY_ROWS)
+            .is_some_and(|(id, _)| key == format!("Clip:{id}"))
+    });
+    let marked = highlighted
+        || (hovered && c.role == Role::Hint)
         || selected
         || (key == "Layout" && panel.menu)
         || (key == "Emoji" && panel.page == Page::Emoji);
@@ -109,7 +140,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         p.accent_soft
     } else if special
         || c.role == Role::Switch
-        || matches!(key, "Edit" | "Done" | "Paste" | "Gap+" | "Gap−")
+        || matches!(key, "Edit" | "Done" | "History" | "Paste" | "Gap+" | "Gap−")
     {
         p.utility_key()
     } else if matches!(c.role, Role::Key | Role::Backdrop) {
@@ -143,6 +174,8 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
     };
     let title = caption(panel, key);
     let size = match key {
+        "History title" | "Clear all" | "History" if compact => 11.,
+        _ if key.starts_with("Clip:") => 15.,
         _ if key.starts_with("Suggest:") => (c.w * 1.4 / title.len() as f64).clamp(9., 16.),
         "Space" if compact => 10.,
         "Shift" | "Back" | "Super" | "Emoji" => 21.,
@@ -187,7 +220,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         let text = if selected {
             format!("✓  {title}")
         } else {
-            title
+            title.clone()
         };
         let size = size
             .min(c.h * 0.78)
@@ -207,6 +240,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         "Hand" => "Move keyboard to the left",
         "Clear" => "Clear emoji search",
         "Hide" => "Hide keyboard",
+        k if k.starts_with("Clip:") => title.as_str(),
         k => k.strip_prefix("Suggest:").unwrap_or(k),
     };
     let control = button_surface(

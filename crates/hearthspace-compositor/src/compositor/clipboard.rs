@@ -11,6 +11,8 @@ use smithay::{
 };
 
 mod files;
+mod history;
+pub(super) use history::History;
 mod text;
 pub(in crate::compositor) use text::send_bytes;
 
@@ -24,6 +26,20 @@ pub(super) enum SelectionData {
 
 impl SelectionHandler for App {
     type SelectionUserData = SelectionData;
+    fn new_selection(
+        &mut self,
+        target: SelectionTarget,
+        source: Option<smithay::wayland::selection::SelectionSource>,
+        _seat: Seat<Self>,
+    ) {
+        if target == SelectionTarget::Clipboard {
+            self.history.offer(
+                source
+                    .filter(|_| !self.session_locked())
+                    .map(|s| s.mime_types()),
+            );
+        }
+    }
 
     fn send_selection(
         &mut self,

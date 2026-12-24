@@ -20,6 +20,7 @@ pub(crate) struct Press {
 
 #[derive(Serialize, Deserialize)]
 pub enum Input {
+    History(Option<HistoryPage>),
     Show {
         id: String,
         width: i32,
@@ -39,6 +40,7 @@ pub enum Input {
 
 #[derive(Serialize, Deserialize)]
 pub enum Action {
+    History(HistoryAction),
     Hide,
     Layout(Mode),
     Adjust(String, [i32; 2]),
@@ -104,6 +106,11 @@ impl Controller {
             }
         }
         match input {
+            Input::History(page) => {
+                self.cancel();
+                self.panel.menu = false;
+                self.panel.history = page;
+            }
             Input::Show {
                 id,
                 width,

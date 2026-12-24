@@ -1,3 +1,5 @@
+#[path = "soft_keyboard/history.rs"]
+mod history;
 #[path = "soft_keyboard/ime.rs"]
 mod ime;
 #[cfg(feature = "xwayland")]

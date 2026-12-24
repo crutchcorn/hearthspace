@@ -19,6 +19,7 @@ use wayland_server::protocol::wl_surface::WlSurface;
 mod contacts;
 #[cfg(any(test, feature = "e2e"))]
 mod fixture;
+mod history;
 mod ime;
 mod placement;
 mod x11;
@@ -34,6 +35,7 @@ struct Geometry {
 pub(super) struct Keyboard {
     pub(super) source: KeyboardSource,
     overlay: Option<x11::Overlay>,
+    picker: Option<history::Picker>,
     pub(super) origin: Location,
     panel: Geometry,
     visible: bool,
@@ -57,6 +59,7 @@ impl Default for Keyboard {
         Self {
             source: KeyboardSource::new_auxiliary(),
             overlay: None,
+            picker: None,
             origin: (0, 0).into(),
             panel: Geometry {
                 id: hearthspace_keyboard_engine::instance(),
@@ -101,7 +104,8 @@ impl Keyboard {
     fn retire_contacts(&mut self) {
         self.epoch = self.epoch.wrapping_add(1);
         self.held.values_mut().for_each(|held| *held = false);
-        self.pending.clear();
+        self.pending
+            .retain(|input| matches!(input, Input::History(None)));
     }
     fn cancel_touches(&mut self) {
         self.retire_contacts();
@@ -112,10 +116,13 @@ impl Keyboard {
         self.pending.push(Input::Cancel);
     }
     pub(super) fn focus_changed(&mut self) {
+        let picker = self.picker.take();
         if self.visible {
             self.cancel();
-            if self.automatic {
+            if self.automatic || picker.as_ref().is_some_and(|p| p.temporary) {
                 self.hide()
+            } else if picker.is_some() {
+                self.pending.push(Input::History(None));
             }
         }
         self.dismissed = false;
@@ -135,6 +142,7 @@ impl Keyboard {
         self.pending.push(Input::CancelDevice(device.into()));
     }
     pub(super) fn hide(&mut self) {
+        self.picker = None;
         self.cancel();
         self.visible = false;
         self.automatic = false;
@@ -278,6 +286,7 @@ impl App {
                 self.soft.cancel();
             }
         }
+        self.sync_history();
         if std::mem::take(&mut self.soft.dirty) {
             let p = &self.soft.panel;
             self.soft.pending.push(if self.soft.visible {
@@ -298,7 +307,11 @@ impl App {
     }
 }
 impl TextInputActivation for App {
-    fn activated(&mut self, _: Option<(ContentHint, ContentPurpose)>) {
+    fn activated(&mut self, content: Option<(ContentHint, ContentPurpose)>) {
+        self.history.sensitive = content.is_some_and(|(hint, purpose)| {
+            hint.intersects(ContentHint::HiddenText | ContentHint::SensitiveData)
+                || matches!(purpose, ContentPurpose::Password | ContentPurpose::Pin)
+        });
         if self.soft.visible {
             // Activate already reset the IME. This commit can also contain
             // the new field's only surrounding-text snapshot.
@@ -307,6 +320,7 @@ impl TextInputActivation for App {
     }
 
     fn deactivated(&mut self) {
+        self.history.sensitive = false;
         self.soft.focus_changed();
     }
 }

@@ -40,6 +40,23 @@ impl Controller {
     pub(super) fn key_action(&mut self, key: &str, mods: u8) {
         let k = &mut *self;
         let panel = &mut k.panel;
+        if key == "History" || panel.history.is_some() {
+            let action = match key {
+                "History" => HistoryAction::Toggle,
+                "Done" => HistoryAction::Close,
+                "Clear all" => HistoryAction::Clear,
+                "Prev" => HistoryAction::Move(-(HISTORY_ROWS as i32)),
+                "Next" => HistoryAction::Move(HISTORY_ROWS as i32),
+                _ => {
+                    let Some(id) = key.strip_prefix("Clip:").and_then(|s| s.parse().ok()) else {
+                        return;
+                    };
+                    HistoryAction::Choose(id)
+                }
+            };
+            k.actions.push(Action::History(action));
+            return;
+        }
         if let Some(word) = key.strip_prefix("Suggest:") {
             if mods & 7 == 0 {
                 k.actions.push(Action::Suggest(word.into()));

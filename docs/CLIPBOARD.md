@@ -2,8 +2,35 @@
 
 Copy and paste between Wayland and X11 applications with their usual shortcuts.
 Selecting text and middle-clicking uses a separate primary selection, leaving
-the ordinary clipboard unchanged. Hearthspace keeps no clipboard history, so
-closing the application that owns copied data can make that data unavailable.
+the ordinary clipboard unchanged.
+
+## Clipboard history
+
+Press **Super+C** or tap **History** beside **Paste** on the
+[on-screen keyboard](ON_SCREEN_KEYBOARD.md). Release the shortcut keys,
+then use **↑** and **↓** to highlight a copy and **Enter** to paste.
+The chevrons move between pages of four. You can also tap an entry.
+**Escape** or **Done** dismisses the picker. If the keyboard was already
+open, it returns to its previous view. **Super+V** still selects desktop
+items on the canvas.
+
+Choosing an entry puts its full text on the ordinary clipboard and sends
+**Ctrl+V** to the focused app. If your app uses a different paste binding,
+use its own shortcut after choosing. **Clear all** removes the saved copies
+and cancels pending reads. It leaves the current clipboard intact.
+
+History holds the last 20 distinct UTF-8 text copies of up to 16 KiB each,
+newest first. It lives in session memory and clears on lock or exit.
+Hearthspace skips primary selections, file lists, image-only offers,
+recognized password-manager markers and fields identified as sensitive
+when Wayland text input activates. Apps can copy secrets without marking
+them. Clear history after copying sensitive data from such apps.
+
+The compositor requests plain text asynchronously without taking ownership.
+Once saved, a copy can be selected even if the original app exits. A source
+that closes too early or takes more than two seconds to finish can be
+missed. Only the visible page of shortened previews goes to the keyboard
+client while the picker is open.
 
 ## Selection ownership
 
@@ -18,8 +45,7 @@ keyboard focus. A client-restricted standard data-control manager permits that
 export. Satellite ignores the manager's host offers and reads host selections
 through ordinary clipboard/primary offers. Each transfer retains its source
 identity; a cancelled or destroyed source cannot serve a newer owner's data.
-Hearthspace keeps no clipboard history or application clipboard contents in
-window metadata.
+Window metadata contains no clipboard contents or history.
 
 Desktop-file drags use Smithay's host offers. Satellite translates URI-list Copy
 offers into XDND for X11 destinations, using the X backing origin rather than

@@ -36,6 +36,10 @@ existing work areas.
 
 ## Typing
 
+Tap **History** beside **Paste** or press **Super+C** for
+[clipboard history](CLIPBOARD.md#clipboard-history). Tap a previous copy
+to paste it. Choose **Done** to return without pasting.
+
 The first layout targets English with a US keymap. Tap **123** for numbers,
 **#+=** for more symbols and **ABC** to return to letters. You can also hold
 a top-row letter and slide to a digit.
@@ -198,7 +202,9 @@ all fixtures. Pass a subset of the names for individual checks. Scaling
 applies only to the isolated test profile. The launcher records PNGs,
 capture metadata and `artifacts/results.json` in the session directory.
 Both GTK backends must accept a long-press accent and an ordinary emoji
-tap. XWayland also exercises the optional GTK shortcut. The unlocked
+tap. Both must paste an older copy after the current clipboard is replaced.
+Wayland checks the physical shortcut and XWayland checks the toolbar button.
+XWayland also exercises the optional GTK shortcut. The unlocked
 control status reports
 `soft_keyboard` geometry, output and activation mode only when mapped.
 It contains no typed text.

@@ -75,6 +75,7 @@ impl App {
             return;
         }
         match action {
+            Action::History(action) => self.history_action(action),
             Action::Hide => self.toggle_keyboard(),
             Action::Layout(mode) => {
                 self.soft.panel.mode = mode;

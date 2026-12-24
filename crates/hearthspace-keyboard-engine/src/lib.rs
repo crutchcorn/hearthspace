@@ -42,7 +42,28 @@ pub const CTRL_SHIFT: u8 = 1 | 8;
 pub const MODS: [&str; 4] = ["Ctrl", "Alt", "Super", "Shift"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HistoryPage {
+    pub rows: Vec<(u64, String)>,
+    pub selected: usize,
+    pub total: usize,
+}
+
+pub const HISTORY_ROWS: usize = 4;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HistoryAction {
+    Toggle,
+    Close,
+    Clear,
+    Move(i32),
+    Choose(u64),
+    Accept,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Panel {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history: Option<HistoryPage>,
     pub id: String,
     pub width: i32,
     pub height: i32,
@@ -73,6 +94,7 @@ pub struct Panel {
 impl Default for Panel {
     fn default() -> Self {
         Self {
+            history: None,
             id: instance(),
             width: 800,
             height: 320,

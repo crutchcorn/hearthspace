@@ -30,6 +30,12 @@ pub(crate) fn view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
                 shortcut.description,
             )
         })
+        .chain([row(
+            palette,
+            "Clipboard history",
+            "❖ + C".into(),
+            "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",
+        )])
         .collect();
     let pointer_rows = vec![
         row(

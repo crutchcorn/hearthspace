@@ -34,6 +34,11 @@ fn shortcut_text() -> impl Iterator<Item = (&'static str, &'static str, &'static
         .iter()
         .zip(["❖ + V", "❖ + H", "❖ + K", "❖ + G", "❖ + A", "❖ + O"])
         .map(|(shortcut, chord)| (shortcut.label, chord, shortcut.description))
+        .chain([(
+            "Clipboard history",
+            "❖ + C",
+            "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",
+        )])
         .chain(POINTER_SHORTCUTS.iter().copied())
 }
 

@@ -119,7 +119,8 @@ impl Controller {
         }
         let delta = p.last - p.start;
         let local = p.start;
-        if !self.panel.menu
+        if self.panel.history.is_none()
+            && !self.panel.menu
             && local.y >= 9
             && local.y < 49
             && delta.x.abs() >= 32

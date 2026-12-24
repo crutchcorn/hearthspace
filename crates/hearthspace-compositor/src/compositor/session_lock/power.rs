@@ -39,6 +39,7 @@ impl App {
     }
 
     pub(in crate::compositor) fn arm_session_shield(&mut self) {
+        self.history.clear();
         self.remote_capture.stop();
         self.reset_session_input();
         self.session_lock.previous_focus = self.focused_normal_window_id;

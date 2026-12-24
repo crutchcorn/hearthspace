@@ -9,6 +9,7 @@ from contextlib import ExitStack
 from .clipboard import ClipboardRun, stop_client
 from .control import ControlError
 from .daily_checks import read_line
+from .input import Input
 from .keyboard_apps import check
 from .viewport_fixture import set_viewport
 
@@ -33,6 +34,8 @@ def targets(output):
         "Ctrl": (width * 0.045, top + 51 + row * 3.5),
         "Emoji": (width - 73, top + 27),
         "😀": (360, top + 27),
+        "History": (width - 205, top + 27),
+        "Second clip": (width / 2, top + 54 + row * 1.5),
         "Hide": (width - 32, top + 27),
     }
     return {
@@ -112,6 +115,32 @@ def editor(run, keys, backend):
         ),
     )
     run.smoke.capture(f"{backend}-paste")
+    # Replace the current clipboard so ordinary paste cannot pass this check.
+    keys("Ctrl", "a")
+    before_paste = run.read(client)["paste_completed"]
+    run.control.request("clipboard-set " + b"Newer copy".hex())
+    with Input(run.control) as inputs:
+        if backend == "wayland":
+            inputs.chord("super+c")
+            inputs.chord("down")
+        else:
+            keys("History")
+        time.sleep(0.25)
+        run.smoke.capture(f"{backend}-history")
+        if backend == "wayland":
+            inputs.chord("enter")
+        else:
+            keys("Second clip")
+    run.wait(
+        client,
+        "paste previous clipboard entry",
+        lambda s: (
+            s.get("paste_completed", 0) > before_paste
+            and s.get("text") == text
+            and s.get("focused")
+        ),
+    )
+    run.smoke.record("keyboard-history", backend=backend, exact_text=True)
     run.smoke.record(
         "keyboard-copy", backend=backend, text=text, automatic=backend == "wayland"
     )

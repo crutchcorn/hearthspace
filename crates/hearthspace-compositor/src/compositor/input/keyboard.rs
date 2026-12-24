@@ -26,6 +26,7 @@ pub(in crate::compositor) struct KeyboardShortcuts {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shortcut {
     Keyboard,
+    History(hearthspace_keyboard_engine::HistoryAction),
     CanvasSearch(i32),
     Canvas(CanvasAction),
     CanvasPanCancel,
@@ -179,6 +180,31 @@ impl App {
                     .shortcuts
                     .meta
                     .observe(code, state, modifiers, symbol, available);
+                if app.history_open()
+                    && available
+                    && state == KeyState::Pressed
+                    && !modifiers.logo
+                    && !modifiers.ctrl
+                    && !modifiers.alt
+                    && !modifiers.shift
+                {
+                    use hearthspace_keyboard_engine::HistoryAction;
+                    let action = match symbol {
+                        keysyms::KEY_Escape => Some(HistoryAction::Close),
+                        keysyms::KEY_Down => Some(HistoryAction::Move(1)),
+                        keysyms::KEY_Up => Some(HistoryAction::Move(-1)),
+                        keysyms::KEY_Return | keysyms::KEY_KP_Enter => Some(HistoryAction::Accept),
+                        _ => None,
+                    };
+                    if let Some(action) = action {
+                        return FilterResult::Intercept(
+                            app.shortcuts
+                                .intercepted
+                                .insert(code)
+                                .then_some(Shortcut::History(action)),
+                        );
+                    }
+                }
                 if pan_escape && state == KeyState::Pressed && symbol == keysyms::KEY_Escape {
                     FilterResult::Intercept(
                         app.shortcuts
@@ -333,6 +359,9 @@ fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
         return None;
     }
     match symbol {
+        keysyms::KEY_c | keysyms::KEY_C => Some(Shortcut::History(
+            hearthspace_keyboard_engine::HistoryAction::Toggle,
+        )),
         keysyms::KEY_l => Some(Shortcut::Lock),
         keysyms::KEY_Return => Some(Shortcut::Terminal),
         keysyms::KEY_space => Some(Shortcut::Launcher),

@@ -1,4 +1,5 @@
 //! Cells paint in order and hit-test in reverse.
+mod history;
 use super::{Layer, Mode, Page, Panel};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -78,6 +79,9 @@ impl Panel {
         let top = if h < 240. { 39. } else { 54. };
         let bottom = if floating { 32. } else { 14. };
         let height = ((h - top - bottom - gap * 3.) / 4.).max(1.);
+        if let Some(history) = &self.history {
+            return history.cells([x, w, top, h - bottom], height, gap);
+        }
         let split = if self.mode == Mode::Split {
             w * (0.14 + 0.04 * self.gap as f64)
         } else {
@@ -253,11 +257,13 @@ impl Panel {
                 let b = if compact { 42. } else { 66. };
                 push("Edit", left, b);
                 push("Paste", left + width - b, b);
-                let space = width - 2. * b - 2. * g;
+                let history = if compact { 50. } else { 76. };
+                push("History", left + width - b - g - history, history);
+                let space = width - 2. * b - history - 3. * g;
                 let count = self.suggestions.len().min(((space / 64.) as usize).max(1));
                 if count > 0 && space >= 38. {
                     let step = (space / count as f64).min(175.);
-                    let start = left + (width - step * count as f64) / 2.;
+                    let start = left + b + g + (space - step * count as f64) / 2.;
                     for (i, word) in self.suggestions.iter().take(count).enumerate() {
                         push(
                             &format!("Suggest:{word}"),
@@ -362,39 +368,4 @@ impl Panel {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn all_key_centers_route_correctly_in_both_hands_and_across_pages() {
-        for width in [320, 390, 720, 1280, 2560] {
-            for mode in [Mode::Dock, Mode::Split, Mode::OneHanded, Mode::Float] {
-                for left in [true, false] {
-                    for page in [
-                        Page::Letters,
-                        Page::Navigation,
-                        Page::Edit,
-                        Page::Media,
-                        Page::Emoji,
-                    ] {
-                        let p = Panel {
-                            mode,
-                            left,
-                            width,
-                            page,
-                            ..Default::default()
-                        };
-                        for c in p.cells() {
-                            assert!(c.x >= 0. && c.x + c.w <= width as f64 + 0.01, "{c:?}");
-                            assert_eq!(
-                                p.hit((c.x + 0.5 * c.w) as i32, (c.y + 0.5 * c.h) as i32)
-                                    .as_deref(),
-                                Some(c.key.as_str()),
-                                "{c:?} in {mode:?}"
-                            );
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
+mod tests;

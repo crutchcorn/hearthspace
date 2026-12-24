@@ -216,3 +216,25 @@ fn overview_chord_uses_canvas_admission_instead_of_global_navigation() {
         Some(CanvasAction::Map)
     );
 }
+
+#[test]
+fn history_uses_only_super_c_and_keeps_application_copy_and_shifted_paste() {
+    let mut mods = ModifiersState {
+        logo: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        shortcut(&mods, keysyms::KEY_c),
+        Some(Shortcut::History(
+            hearthspace_keyboard_engine::HistoryAction::Toggle
+        ))
+    );
+    mods.shift = true;
+    assert_eq!(shortcut(&mods, keysyms::KEY_C), None);
+    assert_eq!(shortcut(&mods, keysyms::KEY_V), None);
+    mods.logo = false;
+    mods.ctrl = true;
+    assert_eq!(shortcut(&mods, keysyms::KEY_V), None);
+    mods.shift = false;
+    assert_eq!(shortcut(&mods, keysyms::KEY_c), None);
+}
