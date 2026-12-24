@@ -79,3 +79,37 @@ tested. Operators can fall back to CPU. Gate the effect on a hardware device,
 verified inference and measured frame budget under concurrent desktop load.
 Check each vendor with the same model hashes, CPU reference and visual
 fixtures before advertising support. Keep pass-through available everywhere.
+
+## Streaming prototype
+
+The selected model is RVM MobileNetV3. In the prepared scratch directory,
+run these checks with FFmpeg, PipeWire, pw-link and the GStreamer fdsrc,
+rawvideoparse, identity, pipewiresink and pipewiresrc elements available.
+
+```bash
+env/bin/python -m unittest discover -s "$scripts"
+env/bin/python "$scripts/pipewire_smoke.py"
+```
+
+The smoke test sends 90 recorded frames through the worker into a private
+PipeWire Video/Source. It explicitly links a second GStreamer process and
+checks 15 received frames for changing content, green background and a
+remaining foreground. It owns the server and child processes for this run.
+This checks frame delivery without a session manager, camera hardware,
+portal discovery or changes to default routing.
+
+For a standalone filter, feed tightly packed 1280×720 I420 on standard
+input. Output uses the same format. Use `--height 1080` for 1920×1080.
+Green is the default. Add `--blur` or `--background image.jpg` to select
+one effect for the stream. Background images stretch to fill the frame.
+
+```bash
+ffmpeg -loglevel error -i foreman.y4m -vf crop=352:198,scale=1280:720 -pix_fmt yuv420p -f rawvideo - |
+  env/bin/python "$scripts/rvm_stream.py" --blur |
+  ffmpeg -loglevel error -f rawvideo -pix_fmt yuv420p -s 1280x720 -r 30000/1001 -i - -c:v libx264 blur.mp4
+```
+
+The prototype processes input in order with backpressure. A live worker
+still needs bounded capture queues, timestamps, idle release and live
+effect changes. In a separate restart check, five frames processed twice
+with intervening blur and image streams produced identical green outputs.

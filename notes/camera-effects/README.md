@@ -1,5 +1,12 @@
 # Camera effects investigation
 
+## Selected prototype
+
+Use **RVM MobileNetV3 through ncnn Vulkan**. The [GPU comparison](vulkan.md)
+covers timing and provenance. The [streaming test](vulkan.md#streaming-prototype)
+uses recorded frames and a private PipeWire graph. The next milestone is
+demand-driven physical capture and discovery through normal desktop apps.
+
 The goal is to select **Hearthspace Camera** once in a call and switch between
 the original feed, solid green, an image and blur while the call continues.
 Keep physical cameras selectable. Apps that remember a physical device can
@@ -41,9 +48,9 @@ See [architecture](../../docs/ARCHITECTURE.md) for ownership and
 
 ## CPU benchmark results
 
-Start the worker prototype with the landscape model and quarter-size blur.
-It leaves room for transport at 30 fps on the [test host](../../docs/TESTED_ENVIRONMENTS.md#fedora-45-on-asus-rog-flow-z13-2026-12-23).
-A GPU backend can wait until we measure sustained power use and slower CPUs.
+The initial CPU candidate used the landscape model and quarter-size blur.
+The CPU baseline leaves room for transport at 30 fps on the [test host](../../docs/TESTED_ENVIRONMENTS.md#fedora-45-on-asus-rog-flow-z13-2026-12-23).
+The later Vulkan experiment supersedes this initial model choice.
 These are processing times on one machine. They exclude camera capture,
 decode, PipeWire, app buffering and display latency.
 
