@@ -10,7 +10,7 @@ env/bin/python -m pip install --no-deps pnnx==20261020
 curl -fLsS -o modnet.onnx https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx
 curl -fLsS -o rvm.onnx https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx
 sha256sum -c "$scripts/models.sha256"
-env/bin/python "$scripts/freeze.py"
+env/bin/python "$scripts/../../camera/freeze.py"
 converter=env/lib/python3.12/site-packages/pnnx/pnnx
 "$converter" modnet.onnx 'inputshape=[1,3,288,512]' fp16=0
 "$converter" fixed.onnx 'inputshape=[1,3,288,512],[1,16,144,256],[1,20,72,128],[1,40,36,64],[1,64,18,32]' fp16=0
