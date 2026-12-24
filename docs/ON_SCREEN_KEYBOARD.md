@@ -16,7 +16,7 @@ don't signal editable focus, including X11 apps.
 ## Layouts
 
 Open **Keyboard layout** at the left of the toolbar. The keyboard remembers
-your layout, preferred hand, split gap and floating bounds until logout.
+your layout, preferred hand, split gap and floating bounds until it exits.
 
 - **Docked** pins the keyboard to the bottom of the display. Windows move
   up to clear it. Taller windows temporarily scale down to fit above it.
@@ -70,18 +70,27 @@ players are open the first discovered player supplies the controls.
 
 ## Implementation and checks
 
-The compositor keeps the keyboard surface out of keyboard focus and sends
-layout snapshots to the shell. The shell draws the rows defined by the shared
-keyboard model. Each contact belongs to the seat until release or cancellation.
-A latched or held modifier becomes part of the next complete key stroke on
-a dedicated Smithay source. The keyboard works with remote input disabled.
+The session runs `hearthspace-keyboard` as a separate Wayland application.
+It owns the Xilem windows, local emoji search, media controls and the
+input-method-v2 client. The shell provides the toggle and hardware feedback.
+The session can restart the keyboard independently up to three times. After
+a restart, tap the editor or use Super+F8 to reopen it. Layout preferences
+last for the lifetime of the keyboard process.
 
-The compositor connects a private input-method-v2 client over a socket pair.
-Only that connection can bind the manager. The keyboard sends printable text
-as commits to the active text-input-v3 editor. Shortcuts, navigation and
-function keys remain key events. Smithay checks the input method serial before
-forwarding an edit batch and sends the editor its own commit count. Leaving a
-field invalidates unfinished edits.
+The compositor places the surface without giving it keyboard focus. It owns
+each contact through release or cancellation and sends local coordinates to
+the keyboard. The renderer-independent `hearthspace-keyboard-engine` crate
+interprets gestures, modifiers, repeats and composition. The application
+sends printable text to the active text-input-v3 editor. Shortcuts, navigation
+and function keys go back to the compositor for delivery on a dedicated
+Smithay source. The keyboard works with remote input disabled.
+
+The session passes a private socket to the compositor and keyboard at startup.
+Each launch supplies a fresh control socket and a private Wayland connection.
+Only that connection can bind the input method. Smithay validates the serial
+before forwarding an edit batch. The compositor rejects delayed key requests
+after focus changes, dismissal and lock. An ordinary Wayland client cannot
+gain these privileges by copying the keyboard app ID.
 
 For ordinary text and alphabetic fields, the keyboard can use a fresh
 surrounding-text update to delete one grapheme. It retains only a byte count,
@@ -91,7 +100,12 @@ data, passwords and PINs cannot opt into context use. The keyboard does not
 predict, learn or log typed text.
 
 The [headless tests](E2E_TESTING.md) include a text-input-v3 client and check
-focus, simultaneous fingers, cancellation and Unicode delivery. For physical
+focus, simultaneous fingers, cancellation and Unicode delivery. With the
+headless test shell disabled, the test adapter runs the same engine and
+input-method client inline and reports snapshots to the fixture. Exercise
+the separate processes in a managed session too. Check that restarting the
+keyboard during a press drops the release, removes the inset and leaves the
+shell, compositor and editor running. For physical
 acceptance, also exercise combined hardware and touch input, output changes,
 locking mid-press, and hardware feedback under the
 [native harness](NATIVE_TESTING.md).
