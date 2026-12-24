@@ -254,3 +254,37 @@ Native display-mode fallbacks use the system **libxcvt** timing generator.
 `libxcvt-dev` is required when building the compositor with `udev`;
 `libxcvt0` is required at runtime (also used by the owned Xwayland server).
 No display settings, driver parameters, or kernel modules need changing.
+
+## Optional camera effects
+
+Prepare this per user from the checkout before starting Hearthspace. The
+worker uses PipeWire 1.x with a session manager, V4L2, hardware Vulkan,
+a C compiler, pkg-config, PipeWire development headers, curl, sha256sum
+and uv. The build needs libpipewire-0.3-dev on Ubuntu or pipewire-devel
+on Fedora. No kernel module or system service is installed.
+
+List stable device paths and identify the color camera. For example, follow
+each symlink with `readlink -f` and check the matching name under
+`/sys/class/video4linux/videoN/name`. Pick a capture endpoint supporting
+MJPEG at 1280×720 and 30 fps. Do not select an infrared or metadata endpoint.
+
+```sh
+ls -l /dev/v4l/by-id/ /dev/v4l/by-path/
+scripts/prepare-camera /dev/v4l/by-id/REPLACE_WITH_YOUR_CAMERA-video-index0
+```
+
+The script prepares an isolated Python 3.12 environment with OpenCV, NumPy,
+and ncnn. It downloads [RVM MobileNetV3](https://github.com/PeterL1n/RobustVideoMatting/releases/tag/v1.0.0),
+checks its SHA-256 digest and converts the model locally with ONNX and pnnx.
+Review the [upstream license](https://github.com/PeterL1n/RobustVideoMatting/blob/master/LICENSE)
+before distributing weights. No model is committed to this repository.
+Keep the uv-managed interpreter installed. The helper and converted weights
+live under `${XDG_DATA_HOME:-$HOME/.local/share}/hearthspace/camera`.
+To remove the feature, log out of Hearthspace and move that directory
+outside the Hearthspace data directory. Delete the moved copy once you
+no longer need it. Repeat preparation after worker changes or to select a
+different camera. Existing installations are never overwritten.
+
+For [camera testing](CAMERA.md#verification), install the PipeWire tools,
+GStreamer command-line tools and the PipeWire GStreamer plugin. The
+regular desktop worker does not require GStreamer.

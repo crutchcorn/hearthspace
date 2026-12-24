@@ -18,7 +18,8 @@ Open **Hearthspace Settings** from Apps List to adjust the desktop:
 - **AI:** explicitly enable or remove the local model for
   [gathering similar windows](WINDOW_GROUPS.md#optional-local-model).
 - **System:** open [Change layout](SHELL.md#change-layout), allow Canvas tools
-  to be hidden, or restore them.
+  to be hidden, restore them or select [camera effects](CAMERA.md) when the
+  optional worker is installed.
 
 Changes to appearance, background, and display placement save through the session
 daemon and update connected consumers. Errors remain visible in Settings; a local

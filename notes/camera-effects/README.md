@@ -4,8 +4,8 @@
 
 Use **RVM MobileNetV3 through ncnn Vulkan**. The [GPU comparison](vulkan.md)
 covers timing and provenance. The [streaming test](vulkan.md#streaming-prototype)
-uses recorded frames and a private PipeWire graph. The next milestone is
-demand-driven physical capture and discovery through normal desktop apps.
+uses recorded frames and a private PipeWire graph. See the [camera guide](../../docs/CAMERA.md) for
+live capture and Settings. Remaining work includes portal and direct V4L2 compatibility.
 
 The goal is to select **Hearthspace Camera** once in a call and switch between
 the original feed, solid green, an image and blur while the call continues.
