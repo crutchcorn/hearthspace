@@ -142,3 +142,160 @@ fn space_drag_long_press_and_mode_changes_own_the_whole_contact() {
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }
+
+#[test]
+fn already_editing_touch_opens_once_until_editing_ends() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    let app = client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    let tap = || {
+        for command in [
+            "touch-down test 1 320 250",
+            "touch-up test 1",
+            "touch-frame test",
+        ] {
+            action(&compositor, command);
+        }
+    };
+    tap();
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id, (1280, 320), (0, 0), GREEN);
+    click(&compositor, 1216., 500.);
+    assert!(next_panel(&events).is_none());
+    tap();
+    // Use a manual toggle as a barrier. Reopening on the second tap would
+    // produce an extra show and cause the toggle to close it instead.
+    action(&compositor, "toggle-keyboard");
+    let manual = next_panel(&events).unwrap();
+    client.add(manual.id, (1280, 320), (0, 0), GREEN);
+    click(&compositor, 64., 640.);
+    assert_eq!(client.focus(), Some(app));
+    assert_eq!(client.keys(), &[16, 16]);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}
+
+#[test]
+fn physical_ctrl_split_chords_and_retiring_targets_keep_ownership() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    let editor = client.add("org.example.First".into(), (1280, 800), (0, 0), GREEN);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id, (1280, 320), (0, 0), GREEN);
+    click(&compositor, 320., 500.);
+    let split = next_panel(&events).unwrap();
+    assert_eq!(split.mode, hearthspace_common::soft_keyboard::Mode::Split);
+    click(&compositor, 160., 548.);
+    assert_eq!(next_panel(&events).unwrap().gap, split.gap + 1);
+
+    // Holding the same Ctrl from two sources must emit only the outer pair.
+    for command in [
+        "key-down 29",
+        "touch-down test 0 60 778",
+        "touch-down test 1 1230 640",
+        "touch-up test 1",
+        "touch-up test 0",
+    ] {
+        action(&compositor, command);
+    }
+    assert_eq!(client.keys(), &[29, 25, 25]);
+    action(&compositor, "key-up 29");
+    assert_eq!(client.keys(), &[29, 25, 25, 29]);
+    assert_eq!(client.focus(), Some(editor));
+
+    action(&compositor, "touch-down test 0 1230 640");
+    let second = client.add("org.example.Second".into(), (500, 300), (0, 0), GREEN);
+    assert_eq!(client.focus(), Some(second));
+    action(&compositor, "touch-up test 0");
+    action(&compositor, "touch-down test 0 1230 640");
+    client.destroy(second);
+    action(&compositor, "touch-up test 0");
+    assert_eq!(client.keys(), &[29, 25, 25, 29]);
+    assert!(client.releases().is_empty());
+
+    action(&compositor, "touch-down test 0 1230 640");
+    let socket = compositor
+        .runtime_dir
+        .path()
+        .join(format!("hearthspace-test-{}", std::process::id()));
+    let mut locker = super::session_lock::lock_client::LockClient::connect(&socket);
+    locker.wait_locked();
+    locker.unlock();
+    action(&compositor, "touch-up test 0");
+    assert_eq!(client.keys(), &[29, 25, 25, 29]);
+    assert!(client.releases().is_empty());
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}
+
+#[test]
+fn full_screen_controls_repeat_levels_and_leave_osd_above_keyboard() {
+    use hearthspace_common::{CONTROL_OSD_APP_ID, SHELL_BAR_APP_ID};
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    let app = client.add("org.example.Player".into(), (1280, 800), (0, 0), GREEN);
+    client.add(SHELL_BAR_APP_ID.into(), (1280, 54), (0, 0), GREEN);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id, (1280, 320), (0, 0), GREEN);
+    click(&compositor, 448., 500.);
+    let full = next_panel(&events).unwrap();
+    client.add(full.id, (1280, 800), (0, 0), [0xff, 0, 0, 0xff]);
+    click(&compositor, 1088., 56.);
+    assert_eq!(
+        next_panel(&events).unwrap().page,
+        hearthspace_common::soft_keyboard::Page::Media
+    );
+    let control = |expected: &str| {
+        loop {
+            let event = super::shell_events::next_action(&events).unwrap();
+            if event["action"] == "device-control" {
+                assert_eq!(event["control"], expected);
+                action(
+                    &compositor,
+                    format!("shell-event-accept {}", event["token"]),
+                );
+                break;
+            }
+        }
+    };
+    click(&compositor, 640., 400.);
+    control("volume-mute");
+    click(&compositor, 980., 285.);
+    control("brightness-up");
+    action(&compositor, "touch-down test 0 1000 400");
+    control("volume-up");
+    control("volume-up");
+    action(&compositor, "touch-up test 0");
+    client.add(CONTROL_OSD_APP_ID.into(), (300, 90), (8, 6), GREEN);
+    super::device_controls::green_pixel(&compositor, 500, 680);
+    assert_eq!(client.focus(), Some(app));
+    assert!(client.keys().is_empty());
+    click(&compositor, 448., 56.);
+    assert_eq!(
+        next_panel(&events).unwrap().mode,
+        hearthspace_common::soft_keyboard::Mode::Dock
+    );
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}

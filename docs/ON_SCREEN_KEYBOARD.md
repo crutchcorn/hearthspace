@@ -5,8 +5,10 @@ Choose **On-screen keyboard** in the Canvas tools chooser or press
 search. The keyboard targets the focused app. Tap the field first if the app
 doesn't have focus.
 
-After a touch, an app that enables Wayland text-input-v3 within one second
-can open the keyboard automatically. Disabling text input or leaving that
+Touching an app surface opens the keyboard automatically if Wayland
+text-input-v3 is active on that surface or becomes active within one second.
+The signal identifies the surface, so a tap outside an active field on the
+same surface can also open the keyboard. Disabling text input or leaving that
 app closes an automatically opened keyboard. A manually opened keyboard can
 stay visible while you change focus. Use the manual toggle for apps that
 don't signal editable focus, including X11 apps.

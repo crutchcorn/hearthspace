@@ -59,7 +59,12 @@ impl App {
             || local.y >= k.panel.height
         {
             if !device.is_empty() {
-                self.soft.touched = Some((Instant::now(), pos));
+                self.soft.touched = match self.hit_test(at) {
+                    Some(crate::compositor::HitTarget::Client { surface, .. }) => {
+                        Some((Instant::now(), pos, surface))
+                    }
+                    _ => None,
+                };
             }
             return false;
         }

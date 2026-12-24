@@ -17,9 +17,7 @@ use std::{
     os::unix::net::UnixDatagram,
     time::{Duration, Instant},
 };
-use wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
-    ContentHint, ContentPurpose,
-};
+use wayland_server::protocol::wl_surface::WlSurface;
 mod gestures;
 mod keys;
 use hearthspace_desktop::media;
@@ -41,7 +39,7 @@ pub(super) struct Keyboard {
     panel: Panel,
     visible: bool,
     automatic: bool,
-    touched: Option<(Instant, Location)>,
+    touched: Option<(Instant, Location, WlSurface)>,
     anchor: Option<Location>,
     dismissed: bool,
     output: Option<String>,
@@ -137,7 +135,7 @@ impl Keyboard {
         self.visible = false;
         self.automatic = false;
         self.panel = Panel::default();
-        self.touched = None;
+
         self.media = Default::default();
     }
     fn publish(&mut self) {
@@ -196,6 +194,7 @@ impl App {
         if self.soft.visible {
             self.soft.hide();
             self.soft.dismissed = true;
+            self.soft.touched = None;
         } else if !self.session_locked() {
             self.soft.visible = true;
             self.soft.automatic = false;
@@ -204,7 +203,34 @@ impl App {
             self.soft.anchor = None;
         }
     }
+    // A toolkit can enable the field either before or after the tap. Only
+    // consume that tap for the same live surface, never for a later window.
+    fn show_for_editor(&mut self) {
+        let Some((time, pos, surface)) = &self.soft.touched else {
+            return;
+        };
+        if time.elapsed() >= Duration::from_secs(1) || self.soft.dismissed {
+            self.soft.touched = None;
+            return;
+        }
+        let mut matches = false;
+        self._seat
+            .text_input()
+            .with_active_text_input(|_, focused| matches = surface == focused);
+        if matches {
+            let anchor = *pos;
+            self.soft.touched = None;
+            self.toggle_keyboard();
+            self.soft.automatic = true;
+            self.soft.anchor = Some(anchor);
+        }
+    }
     pub(super) fn keyboard_tick(&mut self, active: bool) {
+        if !active || self.session_locked() {
+            self.soft.touched = None;
+        } else if !self.soft.visible {
+            self.show_for_editor();
+        }
         if self.soft.visible && (!active || self.session_locked()) {
             self.soft.hide();
         }
@@ -257,18 +283,6 @@ impl App {
     }
 }
 impl TextInputActivation for App {
-    fn activated(&mut self, _: Option<(ContentHint, ContentPurpose)>) {
-        if !self.session_locked()
-            && !self.soft.visible
-            && !self.soft.dismissed
-            && let Some((time, pos)) = self.soft.touched.take()
-            && time.elapsed() < Duration::from_secs(1)
-        {
-            self.toggle_keyboard();
-            self.soft.automatic = true;
-            self.soft.anchor = Some(pos);
-        }
-    }
     fn deactivated(&mut self) {
         self.soft.focus_changed();
     }
