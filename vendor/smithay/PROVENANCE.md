@@ -135,3 +135,9 @@ The failure fixture substitutes only buffer storage recognition; no native DRM
 or driver-fault validation is implied. Remove this repair only after compatible
 upstream code passes the independent cases without it. Preserve the other
 patches until their separate removal conditions are satisfied.
+
+The [input method patch](../../patches/smithay-input-method-transactions.patch)
+on the same revision makes edits transactional across focus changes and exposes
+`InputMethodHandle::context` for caret placement. It also redacts pending text
+in debug output. See the [ledger](../../patches/README.md#smithay-input-method-transactions)
+for regression coverage and the removal condition.
