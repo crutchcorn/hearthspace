@@ -2,7 +2,7 @@
 
 Stages 1 and 2 are covered by the [on-screen keyboard guide](../docs/ON_SCREEN_KEYBOARD.md).
 Physical touch, output changes and hardware feedback still need acceptance.
-Stages 4–6 remain proposals.
+Stages 5–6 remain proposals.
 
 ## Stage 2.5 — Dedicated keyboard application and engine
 
@@ -16,13 +16,10 @@ Implemented in the renderer-independent engine and the keyboard input method.
 See [suggestions and corrections](../docs/ON_SCREEN_KEYBOARD.md#suggestions-and-corrections)
 for editor requirements, limitations, undo and optional session learning.
 
-## Stage 4 — Predictive touch targets (Hard)
+## Stage 4 — Predictive touch targets
 
-Keep visible keys fixed. Combine distance from neighboring key centers with
-the likelihood of each next letter. Preserve deliberate center taps, bound
-the influence of predictions and allow disabling the feature. Replay the same
-taps with and without prediction, comparing errors on prose, names and code.
-Check that shortcuts and password entry retain fixed targets.
+Implemented in the keyboard engine. See [predictive touch targets](../docs/ON_SCREEN_KEYBOARD.md#predictive-touch-targets)
+for the toggle, fixed regions and paired replay results.
 
 ## Stage 5 — Swipe typing (Very hard)
 

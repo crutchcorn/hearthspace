@@ -87,6 +87,24 @@ this keyboard in fields requesting completion. **Forget** clears them while
 keeping learning enabled. Switching learning off or restarting the keyboard
 also clears them. The keyboard starts with learning off.
 
+## Predictive touch targets
+
+**Smart taps** is on by default. Open **Keyboard layout** and tap **Smart taps**
+to switch to **Fixed taps**. The choice lasts until the keyboard exits. This
+setting leaves word suggestions, correction and learning unchanged.
+
+After two or more lowercase letters in a field requesting completion, a tap
+near a letter's edge can enter the more likely neighboring letter. For example,
+after `th`, a touch just inside the left edge of R can produce E. To enter R
+deliberately, tap its center. The keys stay still.
+
+The central 70% of each letter's width and height stays fixed. Gaps remain
+inert. Mouse clicks, modifiers, shortcuts, long presses, capitalized prefixes
+and private fields keep their usual targets. Fixed taps can help with unusual
+names and code in editors that request word completions. See the
+[paired tap replay](../crates/hearthspace-keyboard-engine/data/README.md#touch-target-replay)
+for the scoring rules and measured tradeoffs.
+
 ## Implementation and checks
 
 The session runs `hearthspace-keyboard` as a separate Wayland application.

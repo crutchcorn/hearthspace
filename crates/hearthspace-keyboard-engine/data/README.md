@@ -60,3 +60,34 @@ query. Warm timings repeat each prompt 100 times, including ranking but
 excluding rendering and Wayland. The prompts are smoke tests, too few to
 estimate real typing accuracy. The spelling score measures suggestions,
 not automatic replacement.
+
+## Touch target replay
+
+Run `cargo run --release --locked -p hearthspace-keyboard-engine --example targets`.
+The [replay](../examples/targets.rs) holds the prefix and touch coordinates
+constant between fixed and predictive runs. For each intended letter it sweeps
+both axes from the center to 70% of the key dimension in 5% increments on the
+default 800 × 320 layout. Only taps landing on letter keys count. These are
+synthetic boundary tests with correct preceding context, not an estimate of
+human error rates. Names are also replayed in lowercase to exercise prediction.
+
+| Sample | Taps | Fixed errors | Smart errors | Repaired | Introduced |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prose | 8,852 | 1,341 | 843 | 499 | 1 |
+| Capitalized names | 6,984 | 1,010 | 1,010 | 0 | 0 |
+| Lowercase names | 6,984 | 1,010 | 985 | 27 | 2 |
+| Code | 6,896 | 1,026 | 945 | 82 | 1 |
+
+The Rust engine sums word counts and weighted preceding-word pair counts by
+next letter over every matching dictionary completion. Adding 25 to the total
+before normalization discounts rare prefixes. A neighboring letter needs a
+score of at least 0.30 and a higher score than the touched letter. The engine
+compares squared distances to key centers in units of the touched key's width
+and height. The language advantage can reduce squared distance by at most 0.40.
+A candidate must also lie within 0.72 key dimensions on both axes. The center
+guard and fixed gaps apply before ranking.
+
+The implementation uses the existing dictionary and geometry. It incorporates
+no Android source or models. [FUTO Keyboard](https://github.com/futo-org/android-keyboard)
+targets Android and its [license](https://github.com/futo-org/android-keyboard/blob/master/LICENSE.md)
+restricts modification and distribution to noncommercial uses.
