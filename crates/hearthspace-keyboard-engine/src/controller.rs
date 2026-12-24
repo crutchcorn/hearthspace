@@ -20,6 +20,7 @@ pub(crate) struct Press {
 
 #[derive(Serialize, Deserialize)]
 pub enum Input {
+    Emoji(EmojiKey),
     History(Option<HistoryPage>),
     Show {
         id: String,
@@ -40,6 +41,7 @@ pub enum Input {
 
 #[derive(Serialize, Deserialize)]
 pub enum Action {
+    CloseEmoji,
     History(HistoryAction),
     Hide,
     Layout(Mode),
@@ -106,9 +108,13 @@ impl Controller {
             }
         }
         match input {
+            Input::Emoji(key) => self.emoji_key(key),
             Input::History(page) => {
                 self.cancel();
                 self.panel.menu = false;
+                if page.is_some() {
+                    self.panel.emoji = None;
+                }
                 self.panel.history = page;
             }
             Input::Show {
@@ -122,6 +128,7 @@ impl Controller {
                 self.panel.width = width;
                 self.panel.height = height;
                 self.panel.mode = mode;
+                self.resize_emoji();
             }
             Input::Hide => {
                 self.cancel();

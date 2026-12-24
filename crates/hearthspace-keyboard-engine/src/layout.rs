@@ -22,7 +22,7 @@ pub struct Cell {
     pub role: Role,
 }
 impl Cell {
-    fn new(key: &str, role: Role, x: f64, y: f64, w: f64, h: f64) -> Self {
+    pub(super) fn new(key: &str, role: Role, x: f64, y: f64, w: f64, h: f64) -> Self {
         Self {
             key: key.into(),
             x,
@@ -79,6 +79,9 @@ impl Panel {
         let top = if h < 240. { 39. } else { 54. };
         let bottom = if floating { 32. } else { 14. };
         let height = ((h - top - bottom - gap * 3.) / 4.).max(1.);
+        if let Some(picker) = &self.emoji {
+            return picker.cells([x, w, top, h - bottom], height, gap);
+        }
         if let Some(history) = &self.history {
             return history.cells([x, w, top, h - bottom], height, gap);
         }

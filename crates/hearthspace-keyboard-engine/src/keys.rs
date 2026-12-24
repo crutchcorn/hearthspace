@@ -38,6 +38,16 @@ fn code(key: &str) -> Option<u32> {
 }
 impl Controller {
     pub(super) fn key_action(&mut self, key: &str, mods: u8) {
+        if self.panel.emoji.is_some() {
+            match key {
+                "Done" => self.actions.push(Action::CloseEmoji),
+                "Prev" => self.emoji_key(EmojiKey::Page(-1)),
+                "Next" => self.emoji_key(EmojiKey::Page(1)),
+                "Clear" => self.emoji_key(EmojiKey::Clear),
+                _ => self.pick_emoji(key),
+            }
+            return;
+        }
         let k = &mut *self;
         let panel = &mut k.panel;
         if key == "History" || panel.history.is_some() {

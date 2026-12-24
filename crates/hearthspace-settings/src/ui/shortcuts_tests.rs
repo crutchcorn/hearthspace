@@ -35,6 +35,11 @@ fn shortcut_text() -> impl Iterator<Item = (&'static str, &'static str, &'static
         .zip(["❖ + V", "❖ + H", "❖ + K", "❖ + G", "❖ + A", "❖ + O"])
         .map(|(shortcut, chord)| (shortcut.label, chord, shortcut.description))
         .chain([(
+            "Emoji picker",
+            "❖ + .",
+            "Type a name, use the arrow keys to choose an emoji, then press Enter to insert it.",
+        )])
+        .chain([(
             "Clipboard history",
             "❖ + C",
             "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",

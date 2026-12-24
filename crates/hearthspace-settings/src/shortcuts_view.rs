@@ -32,6 +32,12 @@ pub(crate) fn view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
         })
         .chain([row(
             palette,
+            "Emoji picker",
+            "❖ + .".into(),
+            "Type a name, use the arrow keys to choose an emoji, then press Enter to insert it.",
+        )])
+        .chain([row(
+            palette,
             "Clipboard history",
             "❖ + C".into(),
             "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",

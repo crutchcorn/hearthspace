@@ -34,7 +34,8 @@ foot 1.28.0, Qt 6.12.1, Firefox 162.0.2, Electron 45.8.2 and pygame-ce
 A follow-up run at 100% verified accents and emoji in GTK through XWayland
 key events and Wayland text-input-v3. Ctrl+C also interrupted a process
 in foot. At 100%, the clipboard history picker restored an earlier Unicode
-copy using Super+C in Wayland GTK and a touch in XWayland GTK.
+copy using Super+C in Wayland GTK and a touch in XWayland GTK. Both editors
+also received 🚀 through Super+period, a search for `rocket` and Enter.
 
 The harness injected touch contacts through the compositor. Frame captures,
 widget contents, game state and a foreground signal handler supplied evidence.

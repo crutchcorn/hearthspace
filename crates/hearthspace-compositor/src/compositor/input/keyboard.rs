@@ -26,6 +26,7 @@ pub(in crate::compositor) struct KeyboardShortcuts {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shortcut {
     Keyboard,
+    Emoji(hearthspace_keyboard_engine::EmojiKey),
     History(hearthspace_keyboard_engine::HistoryAction),
     CanvasSearch(i32),
     Canvas(CanvasAction),
@@ -180,6 +181,19 @@ impl App {
                     .shortcuts
                     .meta
                     .observe(code, state, modifiers, symbol, available);
+                if available
+                    && state == KeyState::Pressed
+                    && source != app.soft.source
+                    && let Some(action) =
+                        app.emoji_shortcut(modifiers, symbol, || key.modified_sym().key_char())
+                {
+                    return FilterResult::Intercept(
+                        app.shortcuts
+                            .intercepted
+                            .insert(code)
+                            .then_some(Shortcut::Emoji(action)),
+                    );
+                }
                 if app.history_open()
                     && available
                     && state == KeyState::Pressed
@@ -359,6 +373,7 @@ fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
         return None;
     }
     match symbol {
+        keysyms::KEY_period => Some(Shortcut::Emoji(hearthspace_keyboard_engine::EmojiKey::Open)),
         keysyms::KEY_c | keysyms::KEY_C => Some(Shortcut::History(
             hearthspace_keyboard_engine::HistoryAction::Toggle,
         )),

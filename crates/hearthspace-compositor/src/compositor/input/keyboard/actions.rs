@@ -6,6 +6,10 @@ use hearthspace_ipc::command::{ShellCommand, SpawnTarget};
 impl App {
     pub(super) fn run_shortcut(&mut self, shortcut: Shortcut) {
         match shortcut {
+            Shortcut::Emoji(key) => {
+                self.emoji_action(key);
+                return;
+            }
             Shortcut::History(action) => {
                 self.history_action(action);
                 return;
@@ -93,6 +97,7 @@ impl App {
         let command = match shortcut {
             Shortcut::Keyboard
             | Shortcut::History(_)
+            | Shortcut::Emoji(_)
             | Shortcut::DeviceControl(_)
             | Shortcut::Canvas(_)
             | Shortcut::CanvasPanCancel

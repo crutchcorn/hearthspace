@@ -1,3 +1,5 @@
+#[path = "soft_keyboard/emoji.rs"]
+mod emoji;
 #[path = "soft_keyboard/history.rs"]
 mod history;
 #[path = "soft_keyboard/ime.rs"]

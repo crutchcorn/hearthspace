@@ -59,8 +59,17 @@ the caret. Hold Back to repeat deletion. Wayland editors with active
 text-input-v3 receive a temporary preview as you slide, followed by the chosen
 text on release. Other apps receive only the final character.
 
-The smile opens a local emoji picker. Type a name to filter results,
-tap the category to change it and use the arrows to page. Tap the search text
+### Emoji
+
+With an editor focused, press **Super+.** (Super and the period key).
+Type a name such as `rocket` to filter the grid. Use Backspace to edit the
+search, arrow keys to move the highlight and Page Up or Page Down to browse.
+Press **Enter** or tap a result to insert it. **Escape**, **Done** or the
+same shortcut dismisses the picker. The editor keeps focus. If the keyboard
+was already visible, it returns to its previous view.
+
+On the touch keyboard, the smile opens the emoji toolbar. Type a name to
+filter results, tap the category to change it and use the arrows to page. Tap the search text
 to clear it. Select a result to insert the whole sequence. Tap the smile
 again to return to typing. Clients supporting
 text-input-v3 receive a single text commit. Other clients receive key events.
@@ -68,13 +77,15 @@ Under XWayland, tap an emoji or choose a long-press accent normally.
 Support for Unicode key events and glyph coverage varies across applications
 and fonts.
 
-If an emoji disappears in a GTK editor under XWayland, open the emoji
-picker, tap **Ctrl** and **Shift** on the keyboard, then tap the emoji.
+If an emoji disappears in a GTK editor under XWayland, open the touch
+keyboard’s emoji toolbar, tap **Ctrl** and **Shift** on the keyboard, then tap the emoji.
 **U+** appears while the shortcut is armed. This sends GTK's Ctrl+Shift+U
 entry sequence for each Unicode code point and leaves the clipboard alone.
 The next unmodified selection uses normal emoji insertion again. Use this
 only in editors that support GTK Unicode entry. Other apps may interpret
 the sequence as commands or literal digits.
+
+### Media controls
 
 **Media** provides [volume and brightness](AUDIO_AND_BRIGHTNESS.md) with the
 usual on-screen feedback. Playback uses an MPRIS player on the session bus.
@@ -201,12 +212,13 @@ The first command runs GTK on both backends and foot. The second runs
 all fixtures. Pass a subset of the names for individual checks. Scaling
 applies only to the isolated test profile. The launcher records PNGs,
 capture metadata and `artifacts/results.json` in the session directory.
-Both GTK backends must accept a long-press accent and an ordinary emoji
-tap. Both must paste an older copy after the current clipboard is replaced.
-Wayland checks the physical shortcut and XWayland checks the toolbar button.
+Both GTK backends must insert 🚀 from a physical keyboard search without
+changing the clipboard. They must also accept a long-press accent and an
+ordinary emoji tap. Both must paste an older copy after the current clipboard
+is replaced. Wayland checks the history shortcut and XWayland checks the
+toolbar button.
 XWayland also exercises the optional GTK shortcut. The unlocked
-control status reports
-`soft_keyboard` geometry, output and activation mode only when mapped.
+control status reports `soft_keyboard` geometry, output and activation mode only when mapped.
 It contains no typed text.
 
 The compositor tests use simulated outputs to exercise negative origins,
@@ -272,8 +284,9 @@ For the focused Satellite connection, Hearthspace extends the seat map with
 temporary bindings on unbound, unheld X11 keycodes. It keeps recent bindings
 stable across taps while space permits. The bindings are visible to other
 clients sharing that X server. The compositor restores the seat map after
-500 ms without another text injection, when focus leaves the target, when
-the keyboard closes or when a real event needs a borrowed code.
+500 ms without another text injection, when focus leaves the target,
+on lock or when a real event needs a borrowed code. Closing a temporary
+picker leaves this brief window open for the final key event.
 
 The timeout bounds how long idle bindings remain visible. A stalled client
 can miss that window. A sequence requiring more distinct symbols than there

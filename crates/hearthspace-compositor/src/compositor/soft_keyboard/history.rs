@@ -12,7 +12,7 @@ impl App {
         self.soft.picker.is_some()
     }
 
-    fn close_history(&mut self) {
+    pub(super) fn close_history(&mut self) {
         if let Some(picker) = self.soft.picker.take() {
             if picker.temporary {
                 self.toggle_keyboard();
@@ -28,6 +28,7 @@ impl App {
             return;
         }
         if action == HistoryAction::Toggle && !self.history_open() {
+            self.close_emoji();
             let temporary = !self.soft.visible;
             if temporary {
                 self.toggle_keyboard();

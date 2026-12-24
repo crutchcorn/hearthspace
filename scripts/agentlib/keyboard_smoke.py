@@ -146,6 +146,35 @@ def editor(run, keys, backend):
     )
     if backend == "x11":
         keys("Hide")
+    # The temporary picker must commit even as its XWayland surface closes.
+    before = run.read(client)["clipboard_revision"]
+    with Input(run.control) as inputs:
+        inputs.chord("super+evdev:52")
+        run.smoke.until(
+            "emoji picker mapped", lambda: run.control.status().get("soft_keyboard")
+        )
+        time.sleep(0.25)
+        run.smoke.capture(f"{backend}-emoji-grid")
+        inputs.type("rocket")
+        time.sleep(0.25)
+        run.smoke.capture(f"{backend}-emoji-search")
+        inputs.chord("enter")
+    run.wait(
+        client,
+        "physical emoji selection",
+        lambda s: (
+            s.get("text") == text + "🚀"
+            and s.get("focused")
+            and s.get("clipboard_revision") == before
+        ),
+    )
+    run.smoke.until(
+        "previous keyboard visibility",
+        lambda: (
+            bool(run.control.status().get("soft_keyboard")) == (backend == "wayland")
+        ),
+    )
+    run.smoke.record("physical-emoji", backend=backend, exact_text=True)
     # Leave the automatic keyboard visible when the Wayland client exits.
     stop_client(client["process"])
     run.smoke.until("editor exit", lambda: run.window(client) is None)

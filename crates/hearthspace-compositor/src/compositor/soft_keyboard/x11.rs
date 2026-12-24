@@ -143,12 +143,7 @@ impl App {
             .keyboard
             .current_focus()
             .is_some_and(|f| f.surface() == &overlay.target);
-        if focused
-            && active
-            && self.soft.visible
-            && !self.session_locked()
-            && !overlay.remaining().is_zero()
-        {
+        if focused && active && !self.session_locked() && !overlay.remaining().is_zero() {
             return;
         }
         let client = overlay.bridge.clone();

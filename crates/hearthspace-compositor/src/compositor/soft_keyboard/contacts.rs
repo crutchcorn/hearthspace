@@ -75,6 +75,7 @@ impl App {
             return;
         }
         match action {
+            Action::CloseEmoji => self.close_emoji(),
             Action::History(action) => self.history_action(action),
             Action::Hide => self.toggle_keyboard(),
             Action::Layout(mode) => {

@@ -1,5 +1,7 @@
 //! Renderer-independent keyboard interaction, layout and editing policy.
 mod controller;
+mod emoji;
+pub use emoji::{EmojiKey, EmojiPicker};
 mod gestures;
 mod keys;
 pub mod swipe;
@@ -63,6 +65,8 @@ pub enum HistoryAction {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Panel {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emoji: Option<EmojiPicker>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<HistoryPage>,
     pub id: String,
     pub width: i32,
@@ -94,6 +98,7 @@ pub struct Panel {
 impl Default for Panel {
     fn default() -> Self {
         Self {
+            emoji: None,
             history: None,
             id: instance(),
             width: 800,
@@ -136,12 +141,7 @@ impl Panel {
             .category
             .checked_sub(1)
             .and_then(|i| emojis::Group::iter().nth(i));
-        emojis::iter()
-            .filter(|e| {
-                group.is_none_or(|g| g == e.group())
-                    && e.name().to_lowercase().contains(&self.search)
-            })
-            .flat_map(|e| e.skin_tones().map_or_else(|| vec![e], Iterator::collect))
+        emoji::matches(&self.search, group)
             .skip(self.offset)
             .take(10)
             .map(|e| e.as_str().to_owned())

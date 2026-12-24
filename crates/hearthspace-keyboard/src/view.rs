@@ -21,6 +21,15 @@ use xilem::{
 type View = Box<AnyWidgetView<State>>;
 
 fn caption(panel: &Panel, key: &str) -> String {
+    if let Some(picker) = &panel.emoji
+        && key == "Clear"
+    {
+        return if picker.query.is_empty() {
+            "Search emoji".into()
+        } else {
+            format!("{}  ×", picker.query)
+        };
+    }
     if let Some(page) = &panel.history {
         if key == "History title" {
             return if page.total == 0 {
@@ -106,6 +115,8 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         .position(|k| *k == key)
         .is_some_and(|i| panel.mods & (1 << i) != 0);
     let disabled = match key {
+        "Next" if panel.emoji.is_some() => panel.emoji.as_ref().is_some_and(|p| !p.more),
+        "Prev" if panel.emoji.is_some() => panel.emoji.as_ref().is_some_and(|p| p.offset == 0),
         "Clear all" => panel.history.as_ref().is_some_and(|p| p.total == 0),
         "Next" if panel.history.is_some() => panel.history.as_ref().is_some_and(|p| {
             p.selected / hearthspace_keyboard_engine::HISTORY_ROWS + 1
@@ -129,7 +140,11 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
             .get(page.selected % hearthspace_keyboard_engine::HISTORY_ROWS)
             .is_some_and(|(id, _)| key == format!("Clip:{id}"))
     });
-    let marked = highlighted
+    let marked = panel
+        .emoji
+        .as_ref()
+        .is_some_and(|p| p.results.get(p.selected) == Some(&c.key))
+        || highlighted
         || (hovered && c.role == Role::Hint)
         || selected
         || (key == "Layout" && panel.menu)
@@ -174,6 +189,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
     };
     let title = caption(panel, key);
     let size = match key {
+        _ if panel.emoji.is_some() && c.role == Role::Key => 30.,
         "History title" | "Clear all" | "History" if compact => 11.,
         _ if key.starts_with("Clip:") => 15.,
         _ if key.starts_with("Suggest:") => (c.w * 1.4 / title.len() as f64).clamp(9., 16.),
@@ -222,18 +238,27 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         } else {
             title.clone()
         };
-        let size = size
-            .min(c.h * 0.78)
-            .min(c.w * 1.65 / text.chars().count().max(1) as f64)
-            .max(7.);
+        let glyphs = if panel.emoji.is_some() && c.role == Role::Key {
+            1
+        } else {
+            text.chars().count().max(1)
+        };
+        let size = size.min(c.h * 0.78).min(c.w * 1.65 / glyphs as f64).max(7.);
         label(text)
-            .font("Liberation Sans")
+            .font(if panel.emoji.is_some() && c.role == Role::Key {
+                "Noto Color Emoji"
+            } else {
+                "Liberation Sans"
+            })
             .text_size(size as f32)
             .line_break_mode(LineBreaking::Clip)
             .color(fg)
             .boxed()
     };
     let name = match key {
+        _ if panel.emoji.is_some() && c.role == Role::Key => {
+            hearthspace_keyboard_engine::EmojiPicker::name(key).unwrap_or(key)
+        }
         "Dots" => "Switch toolbar",
         "Layout" => "Keyboard layout",
         "Hand" if panel.left => "Move keyboard to the right",
