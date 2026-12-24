@@ -237,6 +237,10 @@ fn check_clock_orientation(time: ClockTimeFormat) {
         let horizontal = Ui::new(state, view, size);
         let before = bounds(&horizontal, control(&horizontal));
         let horizontal_text = caption(&horizontal, false, None);
+        assert!(
+            horizontal_text.center().distance(before.center()) <= 1.0,
+            "{horizontal_text:?} in {before:?}"
+        );
         assert_eq!(before.height(), 44.0, "{format:?}");
 
         let mut state = status_state("clock", true);
@@ -252,6 +256,10 @@ fn check_clock_orientation(time: ClockTimeFormat) {
         let vertical = Ui::new(state, view, size);
         let after = bounds(&vertical, control(&vertical));
         let vertical_text = caption(&vertical, true, None);
+        assert!(
+            vertical_text.center().distance(after.center()) <= 1.0,
+            "{vertical_text:?} in {after:?}"
+        );
         assert_eq!(after.width(), 44.0, "{format:?}");
         assert!((after.height() - before.width()).abs() <= 1.0, "{format:?}");
         assert!(
@@ -286,7 +294,7 @@ fn icon_only_clock_and_notifications_stay_upright_44_pixel_squares() {
             let button = bounds(&ui, control(&ui));
             assert_eq!((button.width(), button.height()), (44.0, 44.0));
             inside(button, bounds(&ui, ui.harness.root_id()));
-            icon(&ui);
+            assert_eq!(icon(&ui).center(), button.center());
             assert!(
                 !ids(&ui.harness).into_iter().any(|id| {
                     ui.harness

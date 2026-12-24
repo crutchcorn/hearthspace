@@ -223,6 +223,7 @@ pub(super) fn content(
         }),
     ))
     .direction(axis(vertical_text))
+    .main_axis_alignment(xilem::view::MainAxisAlignment::Center)
     .gap(if id == "notifications" { 9.0 } else { 5.0 }.px());
     let control = components::button_surface(
         components::semantic_button(
