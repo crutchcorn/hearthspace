@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import select
 import shutil
 import stat
 import subprocess
@@ -294,7 +295,27 @@ def cleanup_runtime(runtime, identity):
     shutil.rmtree(runtime)
 
 
+def watch_supervisor(pid, start):
+    # Pin the process before checking its generation so PID reuse cannot
+    # extend the graphical session. This service never owns scope cleanup.
+    try:
+        fd = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return
+    try:
+        owner = process_identity(pid)
+        if owner is None or owner[0] != start or owner[2] != os.getuid():
+            return
+        poll = select.poll()
+        poll.register(fd, select.POLLIN)
+        poll.poll()
+    finally:
+        os.close(fd)
+
+
 def run(argv):
+    if len(argv) == 3 and argv[0] == "--watch-supervisor":
+        return watch_supervisor(int(argv[1]), argv[2])
     if len(argv) != 3 or not argv[0].isdecimal() or not argv[1].isdecimal():
         raise RuntimeError("expected supervisor PID, start ticks, and private runtime")
     pid, start, runtime = int(argv[0]), argv[1], Path(argv[2])

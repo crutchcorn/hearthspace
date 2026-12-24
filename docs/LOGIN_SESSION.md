@@ -65,7 +65,9 @@ deadline.
 After publishing the display environment, a shared-bus login starts a transient
 user service that requires and waits for `graphical-session.target`. This lets
 the portal start on systems that require an active graphical session. The
-service follows the login cleanup guard through logout or a supervisor crash.
+service watches the supervisor through a Linux process file descriptor. On
+logout or a supervisor crash it releases its dependency immediately, even if
+the cleanup guard is still waiting for detached processes to exit.
 Other desktops retain their own dependencies on the target. Private harness
 sessions leave the host target alone.
 

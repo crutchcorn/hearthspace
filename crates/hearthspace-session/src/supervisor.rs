@@ -32,7 +32,7 @@ pub(crate) struct Supervisor {
     mode: RunMode,
     backend: Option<Backend>,
     private_session_bus: bool,
-    login_guard: Option<String>,
+    login_guard: Option<crate::login_session::LoginGuard>,
     screen_cast_enabled: bool,
     activation_environment: Option<crate::session_bus::ActivationEnvironment>,
     binary_dir: Option<PathBuf>,
