@@ -546,6 +546,7 @@ impl SeatHandler for App {
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&KeyboardFocusTarget>) {
         self.history.sensitive = false;
+        self.history.cancel_clean();
         self.soft.focus_changed();
         self.sync_window_activation(focused.map(KeyboardFocusTarget::surface));
         set_data_device_focus(

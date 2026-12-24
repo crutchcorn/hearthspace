@@ -1,6 +1,7 @@
 mod appearance;
 pub mod canvas_peek;
 pub mod canvas_search;
+pub mod clean_text;
 mod desktop;
 mod model;
 pub use model::model_digest;

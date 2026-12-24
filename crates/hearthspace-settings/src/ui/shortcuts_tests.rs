@@ -34,6 +34,18 @@ fn shortcut_text() -> impl Iterator<Item = (&'static str, &'static str, &'static
         .iter()
         .zip(["❖ + V", "❖ + H", "❖ + K", "❖ + G", "❖ + A", "❖ + O"])
         .map(|(shortcut, chord)| (shortcut.label, chord, shortcut.description))
+        .chain([
+            (
+                "Clean copy",
+                "Ctrl + Alt + C",
+                "Copy plain text without known tracking parameters.",
+            ),
+            (
+                "Clean paste",
+                "Ctrl + Alt + V",
+                "Paste plain text without known tracking parameters.",
+            ),
+        ])
         .chain([(
             "Emoji picker",
             "❖ + .",

@@ -26,6 +26,7 @@ pub(in crate::compositor) struct KeyboardShortcuts {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shortcut {
     Keyboard,
+    Clean(hearthspace_keyboard_engine::CleanClipboard),
     Emoji(hearthspace_keyboard_engine::EmojiKey),
     History(hearthspace_keyboard_engine::HistoryAction),
     CanvasSearch(i32),
@@ -143,6 +144,9 @@ impl App {
         state: KeyState,
         time: InputTime,
     ) {
+        if state == KeyState::Pressed {
+            self.history.cancel_clean();
+        }
         self.restore_borrowed_key(code);
         if !self.activate_keyboard_source(source)
             || self.buffer_pending_search_key(source, code, state, time)
@@ -335,6 +339,19 @@ impl App {
 }
 
 fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
+    if modifiers.ctrl
+        && modifiers.alt
+        && !modifiers.logo
+        && !modifiers.shift
+        && !modifiers.iso_level3_shift
+    {
+        use hearthspace_keyboard_engine::CleanClipboard;
+        return match symbol {
+            keysyms::KEY_c | keysyms::KEY_C => Some(Shortcut::Clean(CleanClipboard::Copy)),
+            keysyms::KEY_v | keysyms::KEY_V => Some(Shortcut::Clean(CleanClipboard::Paste)),
+            _ => None,
+        };
+    }
     if modifiers.logo
         && !modifiers.shift
         && !modifiers.ctrl

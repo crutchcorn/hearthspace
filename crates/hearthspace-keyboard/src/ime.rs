@@ -284,7 +284,7 @@ impl KeyboardIme {
                 let edit = self.state.prediction.printable(&text);
                 (!self.submit(Edit::Replace(edit))).then_some(Action::Stroke(code, mods))
             }
-            Action::Stroke(..) => {
+            Action::Stroke(..) | Action::Clean(_) => {
                 self.clear_predictions();
                 Some(action)
             }

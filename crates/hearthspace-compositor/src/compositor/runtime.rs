@@ -187,6 +187,9 @@ pub(in crate::compositor) fn run_event_loop(
             break;
         }
 
+        if !data.capture_active() {
+            data.state.history.cancel_clean();
+        }
         data.state.capture_clipboard();
         data.state.keyboard_tick(data.capture_active());
         if data.capture_active() && !data.state.session_locked() {

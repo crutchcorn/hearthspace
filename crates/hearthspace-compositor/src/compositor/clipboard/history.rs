@@ -7,6 +7,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod clean;
+
 const LIMIT: usize = 20;
 const MAX: usize = 16 * 1024;
 #[derive(Default)]
@@ -14,6 +16,8 @@ pub(in crate::compositor) struct History {
     next: u64,
     entries: Vec<(u64, String)>,
     offered: Option<String>,
+    current_mime: Option<String>,
+    clean: Option<clean::Job>,
     transfers: Vec<Transfer>,
     pub(in crate::compositor) changed: bool,
     pub(in crate::compositor) sensitive: bool,
@@ -25,6 +29,17 @@ struct Transfer {
     deadline: Instant,
 }
 impl Transfer {
+    fn request(app: &App, mime: String, id: u64) -> Option<Self> {
+        let (reader, writer) = UnixStream::pair().ok()?;
+        reader.set_nonblocking(true).ok()?;
+        request_data_device_client_selection(&app._seat, mime, writer.into()).ok()?;
+        Some(Self {
+            id,
+            reader,
+            bytes: vec![],
+            deadline: Instant::now() + Duration::from_secs(2),
+        })
+    }
     fn poll(&mut self) -> io::Result<bool> {
         if Instant::now() >= self.deadline {
             return Err(io::ErrorKind::TimedOut.into());
@@ -44,6 +59,7 @@ impl Transfer {
 
 impl History {
     pub(in crate::compositor) fn clear(&mut self) {
+        self.cancel_clean();
         self.entries.clear();
         self.offered = None;
         self.transfers.clear();
@@ -52,7 +68,7 @@ impl History {
     pub(in crate::compositor) fn timeout(&self) -> Option<Duration> {
         if self.offered.is_some() {
             Some(Duration::ZERO)
-        } else if !self.transfers.is_empty() {
+        } else if !self.transfers.is_empty() || self.clean.is_some() {
             Some(Duration::from_millis(25))
         } else {
             None
@@ -61,6 +77,8 @@ impl History {
     // Smithay calls new_selection before installing the new source. Defer
     // the request until dispatch finishes, superseding any unrequested offer.
     pub(super) fn offer(&mut self, types: Option<Vec<String>>) {
+        self.new_clean_offer();
+        self.current_mime = None;
         self.offered = None;
         let Some(types) = types else { return };
         if self.sensitive
@@ -85,8 +103,11 @@ impl History {
                     .find(|m| m.eq_ignore_ascii_case(wanted))
                     .cloned()
             });
+        self.current_mime = self.offered.clone();
     }
     pub(super) fn record(&mut self, bytes: &[u8]) {
+        self.cancel_clean();
+        self.current_mime = None;
         self.offered = None;
         self.next += 1;
         self.insert(self.next, bytes);
@@ -134,22 +155,16 @@ impl App {
             return;
         }
         self.history.poll();
+        self.drive_clean_clipboard();
         if let Some(mime) = self.history.offered.take()
-            && let Ok((reader, writer)) = UnixStream::pair()
-            && reader.set_nonblocking(true).is_ok()
-            && request_data_device_client_selection(&self._seat, mime, writer.into()).is_ok()
+            && let Some(transfer) = Transfer::request(self, mime, self.history.next + 1)
         {
             let h = &mut self.history;
             if h.transfers.len() == 4 {
                 h.transfers.remove(0);
             }
             h.next += 1;
-            h.transfers.push(Transfer {
-                id: h.next,
-                reader,
-                bytes: vec![],
-                deadline: Instant::now() + Duration::from_secs(2),
-            });
+            h.transfers.push(transfer);
         }
     }
 }

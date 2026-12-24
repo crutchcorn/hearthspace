@@ -50,6 +50,8 @@ fn caption(panel: &Panel, key: &str) -> String {
         return word.to_owned();
     }
     match key {
+        "Copy" if matches!(panel.mods, 2 | 3) => "Clean copy",
+        "Paste" if matches!(panel.mods, 2 | 3) => "Clean paste",
         "Dock" => "Docked",
         "Float" => "Floating",
         "Enter" => "↵",
@@ -259,6 +261,7 @@ fn view(panel: &Panel, c: &Cell, p: Palette) -> View {
         _ if panel.emoji.is_some() && c.role == Role::Key => {
             hearthspace_keyboard_engine::EmojiPicker::name(key).unwrap_or(key)
         }
+        "Copy" | "Paste" if matches!(panel.mods, 2 | 3) => title.as_str(),
         "Dots" => "Switch toolbar",
         "Layout" => "Keyboard layout",
         "Hand" if panel.left => "Move keyboard to the right",

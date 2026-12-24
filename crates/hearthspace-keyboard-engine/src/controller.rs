@@ -39,8 +39,15 @@ pub enum Input {
     Tick,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CleanClipboard {
+    Copy,
+    Paste,
+}
+
 #[derive(Serialize, Deserialize)]
 pub enum Action {
+    Clean(CleanClipboard),
     CloseEmoji,
     History(HistoryAction),
     Hide,

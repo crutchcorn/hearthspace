@@ -171,6 +171,15 @@ impl Controller {
             return;
         }
         k.sticky = 0;
+        let clean = match (key, mods) {
+            ("Copy", 2 | 3) | ("c", 3) if panel.page != Page::Emoji => Some(CleanClipboard::Copy),
+            ("Paste", 2 | 3) | ("v", 3) if panel.page != Page::Emoji => Some(CleanClipboard::Paste),
+            _ => None,
+        };
+        if let Some(action) = clean {
+            self.actions.push(Action::Clean(action));
+            return;
+        }
         if let Some(shortcut) = match key {
             "Cut" => Some(45),
             "Copy" => Some(46),
@@ -247,17 +256,51 @@ impl Controller {
 mod tests {
     use super::*;
 
+    fn tap(c: &mut Controller, key: &str) -> Vec<Action> {
+        let cell = c.panel.cells().into_iter().find(|k| k.key == key).unwrap();
+        let point = [(cell.x + cell.w / 2.) as i32, (cell.y + cell.h / 2.) as i32];
+        c.process(Input::Down("touch".into(), 0, point));
+        c.process(Input::Up("touch".into(), 0))
+    }
+
+    #[test]
+    fn clean_shortcuts_consume_sticky_modifiers_once() {
+        let mut c = Controller::default();
+        c.panel.width = 1280;
+        c.panel.height = 344;
+        for (key, operation) in [("c", CleanClipboard::Copy), ("v", CleanClipboard::Paste)] {
+            tap(&mut c, "Ctrl");
+            tap(&mut c, "Alt");
+            assert!(
+                matches!(tap(&mut c, key).as_slice(), [Action::Clean(actual)] if *actual == operation)
+            );
+        }
+        tap(&mut c, "Alt");
+        assert!(matches!(
+            tap(&mut c, "Paste").as_slice(),
+            [Action::Clean(CleanClipboard::Paste)]
+        ));
+        assert!(matches!(
+            tap(&mut c, "Paste").as_slice(),
+            [Action::Stroke(47, 1)]
+        ));
+        tap(&mut c, "Edit");
+        tap(&mut c, "Alt");
+        assert!(matches!(
+            tap(&mut c, "Copy").as_slice(),
+            [Action::Clean(CleanClipboard::Copy)]
+        ));
+        assert!(matches!(
+            tap(&mut c, "Copy").as_slice(),
+            [Action::Stroke(46, 1)]
+        ));
+    }
+
     #[test]
     fn gtk_unicode_is_explicit_one_shot_and_cancelable() {
         let mut c = Controller::default();
         c.panel.width = 1280;
         c.panel.height = 344;
-        fn tap(c: &mut Controller, key: &str) -> Vec<Action> {
-            let cell = c.panel.cells().into_iter().find(|k| k.key == key).unwrap();
-            let point = [(cell.x + cell.w / 2.) as i32, (cell.y + cell.h / 2.) as i32];
-            c.process(Input::Down("touch".into(), 0, point));
-            c.process(Input::Up("touch".into(), 0))
-        }
         tap(&mut c, "Emoji");
         for key in ["Ctrl", "Shift"] {
             tap(&mut c, key);

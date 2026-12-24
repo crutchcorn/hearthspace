@@ -77,3 +77,34 @@ fn physical_and_virtual_history_preserve_focus_and_paste_only_on_accept() {
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }
+
+#[test]
+fn clean_paste_waits_for_release_and_cancels_on_replacement() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    action(&compositor, "clipboard-set 6f6c64");
+    for code in [29, 56, 47] {
+        action(&compositor, format!("key-down {code}"));
+    }
+    assert!(client.commits().is_empty());
+    action(
+        &compositor,
+        "clipboard-set 68747470733a2f2f612e62632f3f75746d5f783d31",
+    );
+    for code in [47, 56, 29] {
+        action(&compositor, format!("key-up {code}"));
+    }
+    assert!(client.commits().is_empty());
+    keys(&compositor, &[29, 56, 47]);
+    assert_eq!(client.commits(), &["https://a.bc/"]);
+    assert!(!client.keys().contains(&47));
+    keys(&compositor, &[29, 42, 47]);
+    assert!(client.keys().contains(&47));
+    assert_eq!(client.commits(), &["https://a.bc/"]);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}

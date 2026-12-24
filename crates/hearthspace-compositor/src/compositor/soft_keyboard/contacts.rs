@@ -76,6 +76,7 @@ impl App {
         }
         match action {
             Action::CloseEmoji => self.close_emoji(),
+            Action::Clean(operation) => self.request_clean_clipboard(operation),
             Action::History(action) => self.history_action(action),
             Action::Hide => self.toggle_keyboard(),
             Action::Layout(mode) => {
@@ -142,7 +143,7 @@ impl App {
             _ => {}
         }
     }
-    pub(super) fn stroke(&mut self, key: u32, mods: u8) {
+    pub(in crate::compositor) fn stroke(&mut self, key: u32, mods: u8) {
         let source = self.soft.source;
         let mut codes = vec![];
         for (i, c) in [29, 56, 125, 42].into_iter().enumerate() {

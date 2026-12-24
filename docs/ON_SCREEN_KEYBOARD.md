@@ -48,7 +48,9 @@ Swipe the toolbar left for Media or right for function keys. Tap the dots to
 cycle pages. The letter keys stay in place. Choose **Edit** for clipboard
 commands and navigation, then **Done** to return. On narrow layouts swipe
 through the commands, or use the dots to skip directly to the next page.
-Clipboard actions send the usual Ctrl shortcuts to the app.
+Tap **Alt** before **Copy** or **Paste** to [remove rich formatting and
+known URL tracking parameters](CLIPBOARD.md#clean-copy-and-paste).
+The same shortcuts work with **Ctrl+Alt+C** and **Ctrl+Alt+V**.
 
 Hold a modifier and tap another key, or tap modifiers in sequence. For
 example, tap Ctrl, then C. Tap a pending modifier again to clear it.

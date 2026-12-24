@@ -4,6 +4,30 @@ Copy and paste between Wayland and X11 applications with their usual shortcuts.
 Selecting text and middle-clicking uses a separate primary selection, leaving
 the ordinary clipboard unchanged.
 
+## Clean copy and paste
+
+* **Ctrl+Alt+C** copies the selection as plain text. The next ordinary
+  paste uses the cleaned version.
+* **Ctrl+Alt+V** pastes a plain-text version of the current clipboard.
+
+Release all keys to finish. On the on-screen keyboard you can also tap
+**Edit**, **Alt**, **Copy** or tap **Alt**, **Paste**. Alt applies once.
+
+Both commands use the app’s plain text, dropping rich formatting while
+keeping line breaks and literal text such as Markdown. They remove known
+tracking parameters like `utm_source`, `fbclid` and `gclid` from HTTP(S)
+and www links, including links in paragraphs. For example,
+`https://example.org/watch?id=4&utm_medium=email#intro` becomes
+`https://example.org/watch?id=4#intro`. Recognized signed links are left
+intact. This cannot remove every form of tracking.
+
+Clean Paste leaves the clipboard intact for an active Wayland text input
+when the result fits in a 4,000-byte commit. Otherwise it replaces the
+clipboard with the cleaned text and sends **Ctrl+V**. Clean Copy requires
+the app to support **Ctrl+C**. Both commands process up to 16 KiB of UTF-8
+text and skip file lists and marked secrets. If cleaning fails, the app’s
+original copy may remain on the clipboard.
+
 ## Clipboard history
 
 Press **Super+C** or tap **History** beside **Paste** on the

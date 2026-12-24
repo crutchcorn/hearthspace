@@ -31,6 +31,8 @@ def targets(output):
         "v": (width * 0.50, top + 51 + row * 2.5),
         "Shift": (width * 0.08, top + 51 + row * 2.5),
         "Back": (width * 0.92, top + 51 + row * 2.5),
+        "Alt": (width * 0.21, top + 51 + row * 3.5),
+        "Paste": (width - 130, top + 27),
         "Ctrl": (width * 0.045, top + 51 + row * 3.5),
         "Emoji": (width - 73, top + 27),
         "😀": (360, top + 27),
@@ -144,6 +146,8 @@ def editor(run, keys, backend):
     run.smoke.record(
         "keyboard-copy", backend=backend, text=text, automatic=backend == "wayland"
     )
+    run.check_clean_text(client, keys)
+    text = run.read(client)["text"]
     if backend == "x11":
         keys("Hide")
     # The temporary picker must commit even as its XWayland surface closes.

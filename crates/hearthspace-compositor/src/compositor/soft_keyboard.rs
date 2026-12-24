@@ -337,6 +337,7 @@ impl TextInputActivation for App {
 
     fn deactivated(&mut self) {
         self.history.sensitive = false;
+        self.history.cancel_clean();
         self.soft.focus_changed();
     }
 }

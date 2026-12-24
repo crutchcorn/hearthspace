@@ -30,6 +30,20 @@ pub(crate) fn view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
                 shortcut.description,
             )
         })
+        .chain([
+            row(
+                palette,
+                "Clean copy",
+                "Ctrl + Alt + C".into(),
+                "Copy plain text without known tracking parameters.",
+            ),
+            row(
+                palette,
+                "Clean paste",
+                "Ctrl + Alt + V".into(),
+                "Paste plain text without known tracking parameters.",
+            ),
+        ])
         .chain([row(
             palette,
             "Emoji picker",
