@@ -1,5 +1,8 @@
 #[path = "soft_keyboard/ime.rs"]
 mod ime;
+#[cfg(feature = "xwayland")]
+#[path = "soft_keyboard/x11.rs"]
+mod x11;
 use super::{
     navigation::{action, keys},
     shell_panels::{click, connect},

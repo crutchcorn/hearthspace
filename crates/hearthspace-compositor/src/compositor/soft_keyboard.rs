@@ -21,6 +21,7 @@ mod contacts;
 mod fixture;
 mod ime;
 mod placement;
+mod x11;
 
 type Location = Point<i32, Logical>;
 type Contact = (String, TouchSlot);
@@ -32,6 +33,7 @@ struct Geometry {
 }
 pub(super) struct Keyboard {
     pub(super) source: KeyboardSource,
+    overlay: Option<x11::Overlay>,
     pub(super) origin: Location,
     panel: Geometry,
     visible: bool,
@@ -54,6 +56,7 @@ impl Default for Keyboard {
     fn default() -> Self {
         Self {
             source: KeyboardSource::new_auxiliary(),
+            overlay: None,
             origin: (0, 0).into(),
             panel: Geometry {
                 id: hearthspace_keyboard_engine::instance(),
@@ -88,11 +91,12 @@ impl Keyboard {
         self.peer.is_some()
     }
     pub(super) fn timeout(&self) -> Option<Duration> {
+        let overlay = self.overlay.as_ref().map(x11::Overlay::remaining);
         #[cfg(any(test, feature = "e2e"))]
         if let Some(f) = &self.fixture {
-            return f.engine.timeout();
+            return f.engine.timeout().into_iter().chain(overlay).min();
         }
-        None
+        overlay
     }
     fn retire_contacts(&mut self) {
         self.epoch = self.epoch.wrapping_add(1);
@@ -254,6 +258,7 @@ impl App {
     }
     pub(super) fn keyboard_tick(&mut self, active: bool) {
         self.check_keyboard_peer();
+        self.expire_overlay(active);
         if !active || self.session_locked() {
             self.soft.touched = None;
         } else if !self.soft.visible {

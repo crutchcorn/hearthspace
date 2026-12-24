@@ -71,9 +71,8 @@ def editor(run, keys, backend):
     run.smoke.capture(f"{backend}-open")
     keys("q")
     run.wait(client, "keyboard letter", lambda s: s.get("text") == "q")
-    if backend == "wayland":
-        keys("é")
-        run.wait(client, "long-press accent", lambda s: s.get("text") == "qé")
+    keys("é")
+    accented = run.wait(client, "long-press accent", lambda s: s.get("text") == "qé")
     # A trailing letter ensures a missing X11 keysym cannot be confused
     # with an outstanding asynchronous delivery or a dead input connection.
     keys("Emoji", "😀", "Emoji", "a")
@@ -81,15 +80,12 @@ def editor(run, keys, backend):
         client, "typing after emoji", lambda s: s.get("text", "").endswith("a")
     )
     text = state["text"]
-    expected = "qé😀a" if backend == "wayland" else "q😀a"
-    if text != expected:
-        if backend != "x11" or text != "qa":
-            raise ControlError(f"unexpected {backend} text {text!r}")
-        run.smoke.record(
-            "unsupported", backend=backend, feature="emoji keysym", observed=text
-        )
+    if text != "qé😀a":
+        raise ControlError(f"unexpected {backend} text {text!r}")
+    if state["clipboard_revision"] != accented["clipboard_revision"]:
+        raise ControlError("emoji replaced the clipboard")
     if backend == "x11":
-        # The explicit GTK sequence must work even when the keysym path fails.
+        # Exercise the optional GTK shortcut independently.
         before = state["clipboard_revision"]
         keys("Emoji", "Ctrl", "Shift", "😀", "Emoji", "a")
         text += "😀a"

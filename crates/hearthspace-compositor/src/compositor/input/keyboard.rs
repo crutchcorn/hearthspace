@@ -141,6 +141,7 @@ impl App {
         state: KeyState,
         time: InputTime,
     ) {
+        self.restore_borrowed_key(code);
         if !self.activate_keyboard_source(source)
             || self.buffer_pending_search_key(source, code, state, time)
         {

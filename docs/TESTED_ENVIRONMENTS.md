@@ -26,10 +26,14 @@ The [application matrix](ON_SCREEN_KEYBOARD.md#application-compatibility)
 was exercised through commit `c9302243` on a 2560×1600 internal panel
 with AMD Strix Halo graphics, amdgpu
 and Linux 7.3.10-300.fc45.x86_64. Isolated native sessions covered 100%,
-150% and 200% scaling. Clients included GTK 4.24.2, Xwayland 24.1.15,
+150% and 200% scaling. Clients included GTK 4.24.2, managed Xwayland 24.1.14,
 foot 1.28.0, Qt 6.12.1, Firefox 162.0.2, Electron 45.8.2 and pygame-ce
 2.5.8 with SDL 2.32.10. The SDL run used
 `SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR=0` after startup stalled with libdecor.
+
+A follow-up run at 100% verified accents and emoji in GTK through XWayland
+key events and Wayland text-input-v3. Ctrl+C also interrupted a process
+in foot.
 
 The harness injected touch contacts through the compositor. Frame captures,
 widget contents, game state and a foreground signal handler supplied evidence.

@@ -59,9 +59,10 @@ The smile opens a local emoji picker. Type a name to filter results,
 tap the category to change it and use the arrows to page. Tap the search text
 to clear it. Select a result to insert the whole sequence. Tap the smile
 again to return to typing. Clients supporting
-text-input-v3 receive a single text commit. Other clients get temporary
-keysym input through Smithay. Support for this fallback and glyph coverage
-varies across applications and fonts.
+text-input-v3 receive a single text commit. Other clients receive key events.
+Under XWayland, tap an emoji or choose a long-press accent normally.
+Support for Unicode key events and glyph coverage varies across applications
+and fonts.
 
 If an emoji disappears in a GTK editor under XWayland, open the emoji
 picker, tap **Ctrl** and **Shift** on the keyboard, then tap the emoji.
@@ -165,7 +166,7 @@ and focus after paste. Each automatic keyboard must dismiss on client exit.
 | Client | Keyboard opening and input | Observed result |
 | --- | --- | --- |
 | GTK 4 TextView on Wayland | Automatic, text-input-v3 | Long-press E for é, emoji and Ctrl+A/C/V restored `qé😀a`. |
-| GTK 4 TextView on XWayland | Manual, key events and optional GTK Unicode entry | The ordinary keysym path dropped 😀. The **Ctrl** + **Shift** selection inserted it without changing clipboard ownership. Copy and paste restored `qa😀a` across both attempts. |
+| GTK 4 TextView on XWayland | Manual, key events and optional GTK Unicode entry | Long-press E and a normal emoji tap produced `qé😀a`. The optional GTK shortcut and another A extended it to `qé😀a😀a`. Copy and paste restored the full string. |
 | Qt 6 QPlainTextEdit | Automatic, Qt Wayland | The editor restored `qé😀a`. |
 | Firefox textarea | Automatic, native Wayland | The page reported `qé😀a` after paste. |
 | Electron textarea | Automatic, Wayland with IME and text-input-v3 enabled | The renderer reported `qé😀a` after paste. |
@@ -196,8 +197,9 @@ The first command runs GTK on both backends and foot. The second runs
 all fixtures. Pass a subset of the names for individual checks. Scaling
 applies only to the isolated test profile. The launcher records PNGs,
 capture metadata and `artifacts/results.json` in the session directory.
-An `unsupported` entry reports the missing default X11 emoji. The explicit
-GTK path must still succeed. The unlocked control status reports
+Both GTK backends must accept a long-press accent and an ordinary emoji
+tap. XWayland also exercises the optional GTK shortcut. The unlocked
+control status reports
 `soft_keyboard` geometry, output and activation mode only when mapped.
 It contains no typed text.
 
@@ -251,3 +253,23 @@ shell, compositor and editor running. For physical
 acceptance, also exercise combined hardware and touch input, output changes,
 locking mid-press, and hardware feedback under the
 [native harness](NATIVE_TESTING.md).
+
+### XWayland keysym delivery
+
+X11 applications can look up a keycode after the compositor has sent its
+release. Restoring the keymap immediately can change what they read.
+The small Smithay injection map also loses its compatibility section when
+compiled by `xkbcomp`. XWayland requires that section and can fall back to
+the default map, where code 9 means Escape.
+
+For the focused Satellite connection, Hearthspace extends the seat map with
+temporary bindings on unbound, unheld X11 keycodes. It keeps recent bindings
+stable across taps while space permits. The bindings are visible to other
+clients sharing that X server. The compositor restores the seat map after
+500 ms without another text injection, when focus leaves the target, when
+the keyboard closes or when a real event needs a borrowed code.
+
+The timeout bounds how long idle bindings remain visible. A stalled client
+can miss that window. A sequence requiring more distinct symbols than there
+are spare codes is skipped as a whole. The headless GTK regression checks
+rapid taps, the next letter and restoration of the X11 mapping.

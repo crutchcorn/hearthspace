@@ -84,7 +84,7 @@ impl App {
             Action::Stroke(code, mods) if code <= 127 && mods <= 15 => self.stroke(code, mods),
             Action::Text(value) => {
                 let symbols = value.chars().map(Keysym::from_char).collect::<Vec<_>>();
-                self.keyboard.clone().inject_text_keysyms(self, &symbols);
+                self.inject_symbols(&symbols);
             }
             Action::Device(key) => {
                 let control = match key.as_str() {
