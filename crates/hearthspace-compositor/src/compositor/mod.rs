@@ -627,8 +627,6 @@ pub(in crate::compositor) fn initialize_app(
         KEYBOARD_REPEAT_RATE,
     )?;
     smithay::wayland::text_input::TextInputManagerState::new::<App>(&dh);
-    smithay::wayland::text_input::TextInputSeat::text_input(&seat)
-        .set_compositor_input_method(true);
     let pointer = seat.add_pointer();
     let touch = seat.add_touch();
 
@@ -659,7 +657,7 @@ pub(in crate::compositor) fn initialize_app(
     let frame_layouts = layout_store.frame_layouts();
     let allow_hide_tools = layout_store.allow_hide_tools();
     let peek_homes = layout_store.peek_homes();
-    let app = App {
+    let mut app = App {
         display_handle: dh.clone(),
         compositor_state,
         xdg_shell_state: XdgShellState::new_with_capabilities::<App>(
@@ -771,8 +769,7 @@ pub(in crate::compositor) fn initialize_app(
         satellite_interaction: Default::default(),
     };
 
-    #[cfg(feature = "xwayland")]
-    let mut app = app;
+    app.connect_keyboard_ime(&mut display)?;
     #[cfg(feature = "xwayland")]
     app.start_xwayland(&dh);
 

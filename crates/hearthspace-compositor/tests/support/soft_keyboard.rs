@@ -1,3 +1,5 @@
+#[path = "soft_keyboard/ime.rs"]
+mod ime;
 use super::{
     navigation::{action, keys},
     shell_panels::{click, connect},
@@ -126,9 +128,12 @@ fn space_drag_long_press_and_mode_changes_own_the_whole_contact() {
         accents = next_panel(&events).unwrap();
     }
     assert!(accents.choices.starts_with('é'));
+    assert_eq!(client.preview(), Some("e"));
     action(&compositor, "touch-motion test 0 248 485");
+    assert_eq!(client.preview(), Some("é"));
     action(&compositor, "touch-up test 0");
     assert_eq!(client.commits(), &["é"]);
+    assert_eq!(client.preview(), None);
     assert!(next_panel(&events).unwrap().choices.is_empty());
 
     action(&compositor, "touch-down test 0 320 540");
@@ -178,7 +183,8 @@ fn already_editing_touch_opens_once_until_editing_ends() {
     client.add(manual.id, (1280, 344), (0, 0), GREEN);
     click(&compositor, 64., 540.);
     assert_eq!(client.focus(), Some(app));
-    assert_eq!(client.keys(), &[16, 16]);
+    assert_eq!(client.commits(), &["q"]);
+    assert!(client.keys().is_empty());
     action(&compositor, "quit");
     wait_for_exit(&mut compositor.child);
 }

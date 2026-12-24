@@ -9,6 +9,10 @@ pub(super) struct Text {
     pub(super) manager: Option<ZwpTextInputManagerV3>,
     input: Option<ZwpTextInputV3>,
     pending: Option<String>,
+    pending_preview: Option<String>,
+    preview: Option<String>,
+    deleted: Vec<(u32, u32)>,
+    serial: Option<u32>,
     commits: Vec<String>,
 }
 impl MapClient {
@@ -30,6 +34,31 @@ impl MapClient {
         input.commit();
         self.sync();
     }
+    pub(in super::super) fn context(&mut self, private: bool) {
+        use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
+            ContentHint, ContentPurpose,
+        };
+        let input = self.state.text.input.as_ref().unwrap();
+        input.set_surrounding_text("ae\u{301}".into(), 4, 4);
+        input.set_content_type(
+            if private {
+                ContentHint::SensitiveData
+            } else {
+                ContentHint::Completion
+            },
+            ContentPurpose::Normal,
+        );
+        input.commit();
+        self.sync();
+    }
+    pub(in super::super) fn preview(&mut self) -> Option<&str> {
+        self.sync();
+        self.state.text.preview.as_deref()
+    }
+    pub(in super::super) fn deletions(&mut self) -> (&[(u32, u32)], Option<u32>) {
+        self.sync();
+        (&self.state.text.deleted, self.state.text.serial)
+    }
     pub(in super::super) fn commits(&mut self) -> &[String] {
         self.sync();
         &self.state.text.commits
@@ -47,7 +76,27 @@ impl Dispatch<ZwpTextInputV3, ()> for State {
     ) {
         match event {
             Event::CommitString { text } => state.text.pending = text,
-            Event::Done { .. } => state.text.commits.extend(state.text.pending.take()),
+            Event::PreeditString {
+                text,
+                cursor_begin,
+                cursor_end,
+            } => {
+                assert_eq!(cursor_begin, cursor_end);
+                assert_eq!(
+                    cursor_end as usize,
+                    text.as_deref().unwrap_or_default().len()
+                );
+                state.text.pending_preview = text;
+            }
+            Event::DeleteSurroundingText {
+                before_length,
+                after_length,
+            } => state.text.deleted.push((before_length, after_length)),
+            Event::Done { serial } => {
+                state.text.serial = Some(serial);
+                state.text.preview = state.text.pending_preview.take();
+                state.text.commits.extend(state.text.pending.take());
+            }
             _ => {}
         }
     }

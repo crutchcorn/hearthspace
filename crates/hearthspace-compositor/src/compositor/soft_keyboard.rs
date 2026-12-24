@@ -17,9 +17,14 @@ use std::{
     os::unix::net::UnixDatagram,
     time::{Duration, Instant},
 };
+use wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
+    ContentHint, ContentPurpose,
+};
 use wayland_server::protocol::wl_surface::WlSurface;
 mod gestures;
+mod ime;
 mod keys;
+mod placement;
 use hearthspace_desktop::media;
 
 type Location = Point<i32, Logical>;
@@ -44,10 +49,12 @@ pub(super) struct Keyboard {
     dismissed: bool,
     output: Option<String>,
     floating: [i32; 4],
+    cursor: Option<Rectangle<i32, Logical>>,
     held: HashMap<Contact, Option<Press>>,
     sticky: u8,
     dirty: bool,
     media: media::Player,
+    ime: Option<ime::KeyboardIme>,
 }
 impl Default for Keyboard {
     fn default() -> Self {
@@ -62,10 +69,12 @@ impl Default for Keyboard {
             dismissed: false,
             output: None,
             floating: [50, 120, 650, 355],
+            cursor: None,
             held: HashMap::new(),
             sticky: 0,
             dirty: false,
             media: Default::default(),
+            ime: None,
         }
     }
 }
@@ -86,6 +95,7 @@ impl Keyboard {
             .min()
     }
     fn cancel(&mut self) {
+        self.cancel_preedit();
         for press in self.held.values_mut() {
             *press = None
         }
@@ -112,6 +122,7 @@ impl Keyboard {
         }
         if let Some(press) = self.held.remove(&(device.into(), slot)).flatten() {
             if press.choosing {
+                self.cancel_preedit();
                 self.panel.choices.clear();
                 self.dirty = true;
             }
@@ -124,6 +135,7 @@ impl Keyboard {
             .iter()
             .any(|((name, _), p)| name == device && p.as_ref().is_some_and(|p| p.choosing))
         {
+            self.cancel_preedit();
             self.panel.choices.clear();
             self.dirty = true;
         }
@@ -175,7 +187,16 @@ impl Keyboard {
         } else {
             (0, h - height)
         };
-        let pos = origin + Point::from((x, y));
+        let mut pos = origin + Point::from((x, y));
+        if self.panel.mode == Mode::Float
+            && let Some(cursor) = self.cursor
+        {
+            pos = placement::avoid(
+                Rectangle::new(pos, (width, height).into()),
+                Rectangle::new(origin, (w, h).into()),
+                cursor,
+            );
+        }
         if (width, height) != (self.panel.width, self.panel.height) || pos != self.origin {
             self.cancel();
             self.origin = pos;
@@ -254,6 +275,7 @@ impl App {
         }
     }
     pub(super) fn keyboard_tick(&mut self, active: bool) {
+        self.sync_ime();
         if !active || self.session_locked() {
             self.soft.touched = None;
         } else if !self.soft.visible {
@@ -263,22 +285,33 @@ impl App {
             self.soft.hide();
         }
         if self.soft.visible {
+            if !self.soft.held.values().any(Option::is_some) {
+                self.soft.cursor = self.editor_cursor();
+            }
             let outputs = self.capture_outputs();
-            let target = outputs
-                .iter()
-                .find(|o| self.soft.output.as_ref() == Some(&o.name))
+            let at = |point| {
+                outputs.iter().find(|o| {
+                    Rectangle::new(
+                        (o.logical_x, o.logical_y).into(),
+                        (o.logical_width, o.logical_height).into(),
+                    )
+                    .contains(point)
+                })
+            };
+            let target = self
+                .soft
+                .cursor
+                .and_then(|rect| at(rect.loc))
                 .or_else(|| {
-                    outputs.iter().find(|o| {
-                        smithay::utils::Rectangle::new(
-                            (o.logical_x, o.logical_y).into(),
-                            (o.logical_width, o.logical_height).into(),
-                        )
-                        .contains(
-                            self.soft
-                                .anchor
-                                .unwrap_or_else(|| self.pointer_location.to_i32_round()),
-                        )
-                    })
+                    outputs
+                        .iter()
+                        .find(|o| self.soft.output.as_ref() == Some(&o.name))
+                })
+                .or_else(|| {
+                    at(self
+                        .soft
+                        .anchor
+                        .unwrap_or_else(|| self.pointer_location.to_i32_round()))
                 })
                 .or_else(|| outputs.first());
             if let Some(o) = target {
@@ -316,6 +349,12 @@ impl App {
     }
 }
 impl TextInputActivation for App {
+    fn activated(&mut self, _: Option<(ContentHint, ContentPurpose)>) {
+        if self.soft.visible {
+            self.soft.cancel();
+        }
+    }
+
     fn deactivated(&mut self) {
         self.soft.focus_changed();
     }
@@ -329,6 +368,7 @@ mod tests {
     fn moving_between_outputs_preserves_preference_but_cancels_contacts() {
         let mut k = Keyboard {
             floating: [500, 300, 650, 360],
+            cursor: None,
             ..Default::default()
         };
         k.panel.mode = Mode::Float;

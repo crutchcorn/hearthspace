@@ -1,0 +1,76 @@
+use super::*;
+
+#[test]
+fn backspace_consumes_one_fresh_public_grapheme_and_shortcuts_stay_physical() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id.clone(), (1280, 344), (0, 0), GREEN);
+    let tap = |key: &str| {
+        let c = panel.cells().into_iter().find(|c| c.key == key).unwrap();
+        click(&compositor, c.x + c.w / 2., 456. + c.y + c.h / 2.);
+    };
+    tap("Back");
+    client.context(true);
+    tap("Back");
+    assert_eq!(client.keys(), &[14, 14, 14, 14]);
+    client.context(false);
+    tap("Back");
+    assert_eq!(client.deletions(), (&[(3, 0)][..], Some(3)));
+    tap("Back");
+    tap("Ctrl");
+    tap("c");
+    assert_eq!(client.keys(), &[14, 14, 14, 14, 14, 14, 29, 46, 46, 29]);
+    action(&compositor, "key-down 29");
+    tap("c");
+    action(&compositor, "key-up 29");
+    assert_eq!(&client.keys()[10..], &[29, 46, 46, 29]);
+    assert!(client.commits().is_empty());
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}
+
+#[test]
+fn long_press_cancels_on_lift_away_or_new_field() {
+    let _guard = headless_test_guard();
+    let mut compositor = HeadlessCompositor::spawn_with_size("1280x800");
+    drop(compositor.wait_for_socket());
+    let mut client = connect(&compositor);
+    client.add("org.example.Editor".into(), (1280, 800), (0, 0), GREEN);
+    client.editing(true);
+    let events = UnixDatagram::bind(hearthspace_common::shell_event_socket_path(
+        &compositor.command_socket_path,
+    ))
+    .unwrap();
+    action(&compositor, "toggle-keyboard");
+    let panel = next_panel(&events).unwrap();
+    client.add(panel.id, (1280, 344), (0, 0), GREEN);
+    for change in [false, true] {
+        action(&compositor, "touch-down test 0 320 540");
+        while next_panel(&events).unwrap().choices.is_empty() {}
+        assert_eq!(client.preview(), Some("e"));
+        if change {
+            action(&compositor, "touch-motion test 0 248 485");
+            client.editing(false);
+            client.editing(true);
+        }
+        action(&compositor, "touch-up test 0");
+        if !change {
+            assert_eq!(client.preview(), Some(""));
+        }
+        assert!(client.commits().is_empty());
+    }
+    click(&compositor, 64., 540.);
+    assert_eq!(client.commits(), &["q"]);
+    action(&compositor, "quit");
+    wait_for_exit(&mut compositor.child);
+}

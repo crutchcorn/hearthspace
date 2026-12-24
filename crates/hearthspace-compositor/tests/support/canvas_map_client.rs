@@ -213,6 +213,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
         {
             capture_tree::global(state, registry, name, &interface, handle);
             match interface.as_str() {
+                "zwp_input_method_manager_v2" => panic!("private input method exposed to app"),
                 "wl_compositor" => {
                     state.compositor = Some(registry.bind(name, version.min(4), handle, ()))
                 }

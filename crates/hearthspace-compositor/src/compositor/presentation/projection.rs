@@ -25,7 +25,6 @@ impl Projection {
             .into()
     }
 
-    #[cfg(test)]
     pub fn surface_to_screen(self, surface: Point<f64, Logical>) -> Point<f64, Logical> {
         (
             self.origin.x + surface.x * self.scale,

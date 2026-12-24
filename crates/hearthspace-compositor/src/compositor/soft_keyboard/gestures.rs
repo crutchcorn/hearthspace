@@ -109,6 +109,12 @@ impl App {
         {
             let hovered = self.soft.hit(at.to_i32_floor());
             if hovered != self.soft.panel.hover {
+                if choosing {
+                    let choice = hovered
+                        .as_deref()
+                        .filter(|key| self.soft.panel.choices.contains(*key));
+                    self.edit(ime::Edit::Preedit(choice.unwrap_or("")));
+                }
                 self.soft.panel.hover = hovered;
                 self.soft.dirty = true;
             }
@@ -232,6 +238,8 @@ impl App {
                 && self.soft.panel.choices.contains(&choice)
             {
                 self.commit_string(&choice);
+            } else {
+                self.soft.cancel_preedit();
             }
             self.soft.panel.hover = None;
             self.soft.panel.choices.clear();
@@ -250,6 +258,7 @@ impl App {
     }
     pub(super) fn repeat_keyboard(&mut self, now: Instant) {
         let mut actions = Vec::new();
+        let mut preview = None;
         for p in self.soft.held.values_mut().flatten() {
             if now < p.next {
                 continue;
@@ -262,17 +271,25 @@ impl App {
                     p.used = true;
                 }
             } else if !p.used
+                && p.mods & 7 == 0
                 && self.soft.panel.choices.is_empty()
                 && self.soft.panel.page != Page::Emoji
             {
-                self.soft.panel.choices = alternatives(&if p.mods & 8 != 0 {
+                let base = if p.mods & 8 != 0 {
                     p.key.to_uppercase()
                 } else {
                     p.key.clone()
-                });
+                };
+                self.soft.panel.choices = alternatives(&base);
                 p.choosing = !self.soft.panel.choices.is_empty();
-                self.soft.dirty |= p.choosing;
+                if p.choosing {
+                    preview = Some(base);
+                    self.soft.dirty = true;
+                }
             }
+        }
+        if let Some(text) = preview {
+            self.edit(ime::Edit::Preedit(&text));
         }
         for (key, mods) in actions {
             self.key_action(&key, mods);

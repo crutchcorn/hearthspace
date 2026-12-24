@@ -63,15 +63,7 @@ impl App {
         }
     }
     pub(super) fn commit_string(&mut self, value: &str) {
-        let input = self._seat.text_input();
-        let mut sent = false;
-        input.with_active_text_input(|ti, _| {
-            ti.commit_string(Some(value.to_owned()));
-            sent = true;
-        });
-        if sent {
-            input.done(false)
-        } else {
+        if !self.edit(ime::Edit::Commit(value)) {
             let symbols = value.chars().map(Keysym::from_char).collect::<Vec<_>>();
             self.keyboard.clone().inject_text_keysyms(self, &symbols);
         }
@@ -229,6 +221,32 @@ impl App {
             return;
         }
         if let Some(c) = code(key) {
+            // Respect modifiers held on a physical keyboard, including when
+            // the soft keyboard itself has no modifier contact.
+            let hardware = self.keyboard.modifier_state();
+            let plain = mods & 7 == 0
+                && !hardware.ctrl
+                && !hardware.alt
+                && !hardware.logo
+                && !hardware.shift
+                && !hardware.caps_lock
+                && !hardware.iso_level3_shift
+                && !hardware.iso_level5_shift;
+            if plain && key == "Back" && mods == 0 && self.edit(ime::Edit::Back) {
+                return;
+            }
+            if plain && (key == "Space" || key.len() == 1) {
+                let text = if key == "Space" {
+                    " ".to_owned()
+                } else if mods & 8 != 0 {
+                    key.to_ascii_uppercase()
+                } else {
+                    key.to_owned()
+                };
+                if self.edit(ime::Edit::Commit(&text)) {
+                    return;
+                }
+            }
             self.stroke(c, mods)
         } else if key.chars().count() == 1 {
             self.commit_string(key)
