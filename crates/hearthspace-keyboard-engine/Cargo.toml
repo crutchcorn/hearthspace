@@ -6,6 +6,7 @@ rust-version = "1.100.0"
 license = "Apache-2.0"
 
 [dependencies]
+strsim = "=0.11.1"
 glam = "0.33.12"
 unicode-segmentation = "1.14.0"
 uuid = { version = "1.29.3", features = ["v4"] }

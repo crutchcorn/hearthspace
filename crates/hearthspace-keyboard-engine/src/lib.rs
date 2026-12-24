@@ -58,6 +58,10 @@ pub struct Panel {
     pub title: String,
     pub playing: bool,
     pub strip: usize,
+    #[serde(default)]
+    pub suggestions: Vec<String>,
+    #[serde(default)]
+    pub learning: bool,
     pub media: [bool; 3],
 }
 impl Default for Panel {
@@ -82,6 +86,8 @@ impl Default for Panel {
             title: String::new(),
             playing: false,
             strip: 0,
+            suggestions: vec![],
+            learning: false,
             media: [false; 3],
         }
     }
@@ -194,3 +200,6 @@ mod tests {
         assert!(p.results().is_empty());
     }
 }
+
+mod dictionary;
+pub mod prediction;

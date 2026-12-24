@@ -191,8 +191,15 @@ impl Panel {
         }
         if self.menu {
             let item = ((h - top - 12.) / 4.).min(40.);
-            let mw = w.min(210.);
-            cells.push(Cell::new("", Role::Backdrop, x, top, mw, item * 4. + 10.));
+            let mw = (w - 100.).clamp(90., 210.);
+            cells.push(Cell::new(
+                "",
+                Role::Backdrop,
+                x,
+                top,
+                mw + 100.,
+                item * 4. + 10.,
+            ));
             for (i, name) in ["Dock", "Float", "Split", "One-handed"].iter().enumerate() {
                 cells.push(Cell::new(
                     name,
@@ -203,17 +210,18 @@ impl Panel {
                     item,
                 ));
             }
-            if self.mode == Mode::Split {
-                for (i, key) in ["Gap−", "Gap+"].iter().enumerate() {
-                    cells.push(Cell::new(
-                        key,
-                        Role::Menu,
-                        x + mw + 3.,
-                        top + item * i as f64,
-                        60.,
-                        item,
-                    ));
+            for (i, key) in ["Gap−", "Gap+", "Learn", "Forget"].iter().enumerate() {
+                if i < 2 && self.mode != Mode::Split {
+                    continue;
                 }
+                cells.push(Cell::new(
+                    key,
+                    Role::Menu,
+                    x + mw,
+                    top + 6. + item * i as f64,
+                    94.,
+                    item,
+                ));
             }
         }
         cells
@@ -241,6 +249,19 @@ impl Panel {
                 let b = if compact { 42. } else { 66. };
                 push("Edit", left, b);
                 push("Paste", left + width - b, b);
+                let space = width - 2. * b - 2. * g;
+                let count = self.suggestions.len().min(((space / 64.) as usize).max(1));
+                if count > 0 && space >= 38. {
+                    let step = (space / count as f64).min(175.);
+                    let start = left + (width - step * count as f64) / 2.;
+                    for (i, word) in self.suggestions.iter().take(count).enumerate() {
+                        push(
+                            &format!("Suggest:{word}"),
+                            start + i as f64 * step,
+                            step - 2.,
+                        );
+                    }
+                }
                 return;
             }
             Page::Edit => "Done Select Cut Copy Paste Del Home End PgUp PgDn ← ↑ ↓ →",

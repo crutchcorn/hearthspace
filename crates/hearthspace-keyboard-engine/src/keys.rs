@@ -40,6 +40,21 @@ impl Controller {
     pub(super) fn key_action(&mut self, key: &str, mods: u8) {
         let k = &mut *self;
         let panel = &mut k.panel;
+        if let Some(word) = key.strip_prefix("Suggest:") {
+            if mods & 7 == 0 {
+                k.actions.push(Action::Suggest(word.into()));
+            }
+            return;
+        }
+        if matches!(key, "Learn" | "Forget") {
+            k.actions.push(if key == "Learn" {
+                Action::Learn
+            } else {
+                Action::Forget
+            });
+            k.cancel();
+            return;
+        }
         let layer = match key {
             "123" => Some(Layer::Numbers),
             "#+=" => Some(Layer::Symbols),

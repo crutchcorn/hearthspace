@@ -46,6 +46,9 @@ pub enum Action {
     Text(String),
     Preedit(String),
     Back,
+    Suggest(String),
+    Learn,
+    Forget,
     Printable(String, u32, u8),
 }
 
@@ -59,6 +62,15 @@ pub struct Controller {
 }
 
 impl Controller {
+    pub fn refresh_predictions(&mut self, predictor: &prediction::Predictor) {
+        if self.panel.suggestions != predictor.suggestions()
+            || self.panel.learning != predictor.learning()
+        {
+            self.panel.suggestions = predictor.suggestions().to_vec();
+            self.panel.learning = predictor.learning();
+            self.dirty = true;
+        }
+    }
     pub fn process(&mut self, input: Input) -> Vec<Action> {
         match input {
             Input::Show {
