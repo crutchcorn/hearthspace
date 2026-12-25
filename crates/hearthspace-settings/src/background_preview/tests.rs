@@ -114,6 +114,7 @@ fn category_navigation_works_while_loading_and_reentry_keeps_the_cached_preview(
         frame_settings: Default::default(),
         display_layout: Default::default(),
         activation_listener: None,
+        audio: Default::default(),
         ai: Default::default(),
         favorites,
         settings: Settings {

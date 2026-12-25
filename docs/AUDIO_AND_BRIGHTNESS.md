@@ -30,6 +30,42 @@ unavailable explanation. It neither takes focus nor intercepts pointer/touch
 input, and remains visible above fullscreen apps and window previews.
 Locking or switching away clears pending keys and visible feedback.
 
+## Headphone EQ
+
+1. Make the headphones your default audio output. Open **Settings → Audio**
+   or run `hearthspace-settings --page audio`.
+2. Search for the headphone model and choose a matching result. Check the
+   variant, including noise cancellation mode. Search uses the bundled
+   [AutoEq recommendations](../assets/autoeq/README.md) offline.
+3. Choose **Bass boost**, **Vocal clarity**, **Treble boost** or **Flat**.
+   Adjust any of the five bands from −6 to +6 dB to customize the preset.
+   **Flat** keeps the headphone correction. **Clear** removes just the
+   correction, leaving your manual adjustments in place.
+4. To reuse a custom tone, enter a name and choose **Save preset**.
+   This saves only the five bands. Select it with any headphone model.
+   **Delete preset** removes a saved tone from the list.
+5. Choose **Apply EQ**. PipeWire applies the model's preamp and parametric
+   filters followed by the tone adjustments. Boosts reserve extra headroom,
+   so the overall level may drop.
+
+**Hearthspace EQ** becomes the stereo default output for the current user
+session. Apps pinned to another output can bypass it. The filter targets the
+output selected when you applied it. After switching devices, select the
+right model and apply again. The last applied settings are saved under
+`$XDG_CONFIG_HOME/hearthspace/audio` (normally `~/.config/hearthspace/audio`).
+Closing Settings keeps the filter running.
+
+**Apply EQ** also enables automatic restoration at your next Hearthspace
+graphical login. After the desktop appears, Hearthspace waits up to 15 seconds
+for the same default output and active port. If they differ or your headphones
+connect later, choose **Apply EQ** again. Older saved curves need one Apply
+to record the output. Nested and private test sessions skip restoration.
+
+**Turn off** disables login restoration and removes the filter. If it is still the default, Settings
+reselects its original output when available. An output you selected
+separately stays selected. The volume popup follows the default, so the
+filter and the physical output have separate volume and mute controls.
+
 ## Optional hardware and services
 
 Brightness uses the kernel backlight interface and logind's `SetBrightness`

@@ -5,6 +5,7 @@ mod ai_view;
 mod ai_worker;
 mod appearance;
 mod appearance_view;
+mod audio;
 mod background_preview;
 mod background_shader_status;
 mod background_thumbnail;
@@ -43,6 +44,7 @@ use xilem::{EventLoop, WindowId, WindowOptionsExtLinux, Xilem, dpi::LogicalSize,
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let category = match cli::parse(std::env::args_os().skip(1))? {
         cli::Startup::Page(category) => category,
+        cli::Startup::RestoreAudio => return audio::restore().map_err(Into::into),
         cli::Startup::Help => {
             println!("{}", cli::USAGE);
             return Ok(());

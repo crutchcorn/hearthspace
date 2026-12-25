@@ -163,6 +163,7 @@ fn photo_fit_selection_and_reset_keep_keyboard_focus() {
         frame_settings: Default::default(),
         display_layout: Default::default(),
         activation_listener: None,
+        audio: Default::default(),
         ai: Default::default(),
         favorites,
         settings,
@@ -306,6 +307,7 @@ fn popup_flips_and_clamps_to_the_window_and_cleans_up_when_disabled_or_page_chan
         frame_settings: Default::default(),
         display_layout: Default::default(),
         activation_listener: None,
+        audio: Default::default(),
         ai: Default::default(),
         favorites,
         settings: Settings {
