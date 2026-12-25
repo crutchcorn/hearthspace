@@ -101,6 +101,13 @@ sudo apt-get install -y \
 - `pactl` from `pulseaudio-utils` must support JSON output (version 16 or newer).
   It works with PulseAudio or PipeWire's PulseAudio service; no second audio
   server is needed. See [sound and brightness](AUDIO_AND_BRIGHTNESS.md).
+- Headphone EQ additionally uses the local PipeWire server, PipeWire Pulse,
+  WirePlumber, the PipeWire filter-chain module and built-in filters, plus
+  `systemd-run --user`, `systemctl` and GNU `timeout`. On Ubuntu these are
+  supplied by `pipewire-bin`, `pipewire-pulse`, `wireplumber`,
+  `libpipewire-0.3-modules`, `libspa-0.2-modules`, `systemd` and `coreutils`.
+  Use **Turn off** to remove the transient user service. No system PipeWire
+  configuration is edited. Remote audio servers are unsupported for EQ.
 - UPower supplies battery/UPS status. Systems without a battery need no fake
   indicator. The bundled Satellite helper and private Xwayland enable X11 applications;
   prepare them using the workflow below. `x11-xkb-utils` supplies `xkbcomp`,

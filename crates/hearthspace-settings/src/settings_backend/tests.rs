@@ -24,6 +24,7 @@ fn state() -> (
         preferences: Default::default(),
         appearance_theme: Default::default(),
         activation_listener: None,
+        audio: Default::default(),
         ai: Default::default(),
         favorites,
         frame_settings: Default::default(),

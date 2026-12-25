@@ -5,6 +5,7 @@ mod ai_view;
 mod ai_worker;
 mod appearance;
 mod appearance_view;
+mod audio;
 mod background_preview;
 mod background_shader_status;
 mod background_thumbnail;
