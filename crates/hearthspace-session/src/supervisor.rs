@@ -45,6 +45,7 @@ pub(crate) struct Supervisor {
     settingsd: Option<ManagedProcess>,
     compositor: Option<ManagedProcess>,
     shell: Option<ManagedProcess>,
+    audio_restore: Option<ManagedProcess>,
     watcher: Option<ManagedProcess>,
     notifications: Option<ManagedProcess>,
     session_bus: Option<ManagedProcess>,
@@ -83,6 +84,7 @@ impl Supervisor {
             settingsd: None,
             compositor: None,
             shell: None,
+            audio_restore: None,
             watcher: None,
             notifications: None,
             session_bus: None,
@@ -330,6 +332,7 @@ impl Supervisor {
             if let Some(portal) = &mut self.appearance_portal {
                 portal.poll(&self.shutdown_requested);
             }
+            self.poll_audio_restore();
             self.poll_wayvnc();
 
             thread::sleep(Duration::from_millis(100));

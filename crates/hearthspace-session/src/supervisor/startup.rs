@@ -2,6 +2,32 @@
 use super::*;
 
 impl Supervisor {
+    pub(crate) fn restore_audio(&mut self) {
+        let mut spec = self.binary_spec("hearthspace-settings", &["--restore-audio"], true);
+        // Like other ordinary login clients, use the host's user manager.
+        spec.envs.push((
+            "XDG_RUNTIME_DIR".into(),
+            self.paths.host_runtime_dir.display().to_string(),
+        ));
+        match ManagedProcess::spawn(spec, 0) {
+            Ok(process) => self.audio_restore = Some(process),
+            Err(error) => warn!(%error, "could not start headphone EQ restore"),
+        }
+    }
+
+    pub(super) fn poll_audio_restore(&mut self) {
+        match poll_process(&mut self.audio_restore) {
+            Ok(Some(status)) => {
+                self.audio_restore = None;
+                if !status.success() {
+                    warn!(%status, "headphone EQ restore failed");
+                }
+            }
+            Ok(None) => {}
+            Err(error) => warn!(%error, "could not check headphone EQ restore"),
+        }
+    }
+
     pub(super) fn prepare_development_locker(&self) -> Result<(), Box<dyn std::error::Error>> {
         if self.mode != RunMode::DevCargo {
             return Ok(());

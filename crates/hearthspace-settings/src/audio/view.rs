@@ -42,7 +42,8 @@ pub(crate) fn view(app: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
     ))
     .gap(8.px());
 
-    let hint = "Apply to the current output for this session. Boosts reduce overall volume to leave headroom.";
+    let hint =
+        "Apply now and at login on this output. Boosts reduce overall volume to leave headroom.";
     flex_col((
         section("Headphones · AutoEq", headphones),
         section("Tone preset", tone),

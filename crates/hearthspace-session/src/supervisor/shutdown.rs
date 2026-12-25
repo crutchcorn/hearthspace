@@ -5,6 +5,7 @@ impl Supervisor {
         info!("shutting down Hearthspace session processes");
         self.ai.take();
         self.power.take();
+        terminate_process(&mut self.audio_restore);
         terminate_process(&mut self.wayvnc);
         terminate_process(&mut self.shell);
         terminate_process(&mut self.compositor);
@@ -15,6 +16,7 @@ impl Supervisor {
         self.desktop_services.shutdown();
         self.appearance_portal.take();
 
+        wait_then_kill_process(&mut self.audio_restore);
         wait_then_kill_process(&mut self.wayvnc);
         wait_then_kill_process(&mut self.shell);
         wait_then_kill_process(&mut self.compositor);

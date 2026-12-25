@@ -1,5 +1,6 @@
 //! Draft edits stay local until Apply. Saving a tone never changes the audio route.
 mod curve;
+mod login;
 mod pipeline;
 mod presets;
 mod view;
@@ -7,7 +8,7 @@ mod view;
 use crate::state::SettingsApp;
 use curve::Curve;
 use presets::Presets;
-use std::{fs, path::PathBuf};
+use std::path::PathBuf;
 pub(crate) use view::view;
 use xilem::{
     ViewCtx,
@@ -47,19 +48,8 @@ impl State {
             Ok(saved) => state.presets = saved,
             Err(error) => state.message = format!("Could not load tone presets: {error}"),
         }
-        let result = directory().and_then(|dir| {
-            let bytes = match fs::read(dir.join("curve.json")) {
-                Ok(b) => b,
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Curve::default()),
-                Err(e) => return Err(e.to_string()),
-            };
-            let (model, gains) = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-            let curve = Curve { model, gains };
-            curve.validate()?;
-            Ok(curve)
-        });
-        match result {
-            Ok(curve) => state.curve = curve,
+        match directory().and_then(|dir| login::load(&dir)) {
+            Ok((curve, _)) => state.curve = curve,
             Err(e) => state.message = format!("Could not load EQ: {e}"),
         }
         state
@@ -102,22 +92,17 @@ enum Response {
 
 fn execute(request: Request) -> Result<Response, String> {
     match request {
-        Request::Disable => pipeline::disable().map(Response::Audio),
+        Request::Disable => login::disable(&directory()?).map(Response::Audio),
         Request::Presets(saved) => {
             presets::save(&directory()?, &saved)?;
             Ok(Response::Presets(saved))
         }
-        Request::Apply(curve) => {
-            let dir = directory()?;
-            let status = pipeline::apply(&dir, &curve)?;
-            let data = serde_json::to_vec(&(curve.model, curve.gains)).unwrap();
-            let tmp = dir.join("curve.tmp");
-            fs::write(&tmp, data)
-                .and_then(|_| fs::rename(tmp, dir.join("curve.json")))
-                .map_err(|e| format!("{status} Could not save curve: {e}"))?;
-            Ok(Response::Audio(status))
-        }
+        Request::Apply(curve) => login::apply(&directory()?, &curve).map(Response::Audio),
     }
+}
+
+pub(crate) fn restore() -> Result<(), String> {
+    login::restore(&directory()?)
 }
 
 pub(crate) fn task() -> impl View<SettingsApp, (), ViewCtx, Element = NoElement> {

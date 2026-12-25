@@ -84,7 +84,12 @@ fn stop(name: &str) -> Result<(), String> {
 }
 
 fn switch(from: &str, to: &str) -> Result<(), String> {
-    if default_sink()? != from {
+    let current = default_sink()?;
+    // WirePlumber can remember the virtual sink and select it as it appears.
+    if current == to {
+        return Ok(());
+    }
+    if current != from {
         return Err("The default output changed. Try again.".into());
     }
     run("pactl", &["set-default-sink", to])?;
@@ -101,7 +106,7 @@ fn local_session(runtime: &str, get: impl Fn(&str) -> Option<String>) -> bool {
     audio(runtime, get) == audio(runtime, |_| None)
 }
 
-fn require_local_session() -> Result<(), String> {
+pub(super) fn require_local_session() -> Result<(), String> {
     let runtime = std::env::var(hearthspace_common::HOST_RUNTIME_DIR_ENV)
         .or_else(|_| std::env::var("XDG_RUNTIME_DIR"))
         .map_err(|_| "No local audio session.")?;
@@ -128,7 +133,27 @@ pub(super) fn disable() -> Result<String, String> {
     Ok("Hearthspace EQ is off.".into())
 }
 
-pub(super) fn apply(dir: &Path, curve: &Curve) -> Result<String, String> {
+pub(super) type Output = (String, Option<String>);
+
+fn output(outputs: &[Value], name: &str) -> Option<Output> {
+    let sink = outputs.iter().find(|s| s["name"] == name)?;
+    Some((name.into(), sink["active_port"].as_str().map(str::to_owned)))
+}
+
+pub(super) fn ready(expected: &Output) -> bool {
+    default_sink().as_ref() == Ok(&expected.0)
+        && sinks()
+            .ok()
+            .and_then(|list| output(&list, &expected.0))
+            .as_ref()
+            == Some(expected)
+}
+
+pub(super) fn apply(
+    dir: &Path,
+    curve: &Curve,
+    expected: Option<&Output>,
+) -> Result<Output, String> {
     require_local_session()?;
     curve.validate()?;
     let current = default_sink()?;
@@ -136,6 +161,12 @@ pub(super) fn apply(dir: &Path, curve: &Curve) -> Result<String, String> {
     let target = eq_target(&outputs, &current).unwrap_or_else(|| current.clone());
     if SINKS.contains(&target.as_str()) || !outputs.iter().any(|s| s["name"] == target) {
         return Err("Select a connected audio output before applying EQ.".into());
+    }
+    let binding = output(&outputs, &target).ok_or("Output unavailable.")?;
+    if let Some(expected) = expected
+        && (binding != *expected || current != target)
+    {
+        return Err("Audio output changed during login.".into());
     }
     let name = SINKS[usize::from(current == SINKS[0])];
     if eq_target(&outputs, name).is_some() {
@@ -158,7 +189,7 @@ pub(super) fn apply(dir: &Path, curve: &Curve) -> Result<String, String> {
             path.to_str().ok_or("Invalid configuration path.")?,
         ],
     )?;
-    if let Err(error) = activate(name, &target, &current) {
+    if let Err(error) = activate(name, &binding, &current) {
         let cleanup = stop(name);
         return Err(match cleanup {
             Ok(()) => error,
@@ -170,13 +201,14 @@ pub(super) fn apply(dir: &Path, curve: &Curve) -> Result<String, String> {
             stop(old)?;
         }
     }
-    Ok("Hearthspace EQ selected for this session.".into())
+    Ok(binding)
 }
 
-fn activate(name: &str, target: &str, current: &str) -> Result<(), String> {
+fn activate(name: &str, binding: &Output, current: &str) -> Result<(), String> {
+    let target = binding.0.as_str();
     for _ in 0..30 {
         let outputs = sinks()?;
-        if !outputs.iter().any(|s| s["name"] == target) {
+        if output(&outputs, target).as_ref() != Some(binding) {
             return Err("Audio output disconnected.".into());
         }
         if eq_target(&outputs, name).as_deref() == Some(target) {
@@ -233,6 +265,16 @@ mod tests {
             .then(|| "tcp:other".into())));
         assert!(!local_session(runtime, |k| (k == "PIPEWIRE_REMOTE")
             .then(|| "pipewire-1".into())));
+    }
+
+    #[test]
+    fn headphones_and_speakers_on_one_sink_are_distinct_login_outputs() {
+        let mut list = [json!({"name":"analog","active_port":"headphones"})];
+        let headphones = output(&list, "analog").unwrap();
+        assert_eq!(headphones.1.as_deref(), Some("headphones"));
+        list[0]["active_port"] = json!("speakers");
+        assert_ne!(output(&list, "analog"), Some(headphones));
+        assert_eq!(output(&list, "bluetooth"), None);
     }
 
     #[test]

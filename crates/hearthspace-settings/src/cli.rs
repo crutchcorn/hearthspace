@@ -12,6 +12,7 @@ Options: --help, -h";
 pub(crate) enum Startup {
     Page(SettingsCategory),
     Help,
+    RestoreAudio,
 }
 
 pub(crate) fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Startup, String> {
@@ -23,6 +24,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Startup,
         .to_str()
         .ok_or_else(|| format!("Arguments must be valid UTF-8.\n{USAGE}"))?;
     let startup = match argument {
+        "--restore-audio" => Startup::RestoreAudio,
         "--help" | "-h" => Startup::Help,
         "--page" | "--category" => {
             let page = args
@@ -107,6 +109,12 @@ mod tests {
                 Ok(Startup::Page(category))
             );
         }
+    }
+
+    #[test]
+    fn login_restore_is_separate_from_opening_a_page() {
+        assert_eq!(arguments(&["--restore-audio"]), Ok(Startup::RestoreAudio));
+        assert!(arguments(&["--restore-audio", "--page", "audio"]).is_err());
     }
 
     #[test]
