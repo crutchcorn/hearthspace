@@ -34,6 +34,7 @@ impl App {
                     match self.windows[*index].kind {
                         ManagedWindowKind::DesktopItem => 1,
                         ManagedWindowKind::Normal => 10,
+                        ManagedWindowKind::SoftKeyboard => 125,
                         ManagedWindowKind::ControlOsd | ManagedWindowKind::X11Overlay => 130,
                         _ => 110,
                     }
@@ -118,7 +119,9 @@ impl App {
                     }
                     continue;
                 }
-                ManagedWindowKind::ShellWatcher | ManagedWindowKind::ControlOsd => continue,
+                ManagedWindowKind::ShellWatcher
+                | ManagedWindowKind::SoftKeyboard
+                | ManagedWindowKind::ControlOsd => continue,
                 ManagedWindowKind::Normal | ManagedWindowKind::X11Overlay => {}
             }
             if self.frame_window_attached(window_index)

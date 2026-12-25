@@ -90,6 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             supervisor.start_desktop_services()?;
         }
         supervisor.start_shell(if args.no_shell_restart { 0 } else { 3 })?;
+        supervisor.start_keyboard()?;
         supervisor.start_wayvnc();
         supervisor.start_app_watcher_if_available(&args)?;
 

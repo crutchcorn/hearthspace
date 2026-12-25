@@ -145,9 +145,9 @@ impl App {
         output: Rectangle<i32, Logical>,
     ) -> Rectangle<i32, Logical> {
         if self.has_shell_corners(output) {
-            corner_work_area(output)
+            corner_work_area(self.above_keyboard(output))
         } else {
-            crate::compositor::navigation::usable_output(output)
+            crate::compositor::navigation::usable_output(self.above_keyboard(output))
         }
     }
 }

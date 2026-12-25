@@ -82,6 +82,11 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// Flat utility keycaps use the reference line tint over the keyboard deck.
+    pub fn utility_key(&self) -> Color {
+        over(self.border, self.surface)
+    }
+
     /// Reference checkbox outline remains visible over the canvas field.
     pub(crate) fn checkbox_border(&self) -> Color {
         mix(self.muted, 0.45, self.chrome_border)

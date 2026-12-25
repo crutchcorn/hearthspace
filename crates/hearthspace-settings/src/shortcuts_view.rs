@@ -30,6 +30,32 @@ pub(crate) fn view(state: &SettingsApp) -> Box<AnyWidgetView<SettingsApp>> {
                 shortcut.description,
             )
         })
+        .chain([
+            row(
+                palette,
+                "Clean copy",
+                "Ctrl + Alt + C".into(),
+                "Copy plain text without known tracking parameters.",
+            ),
+            row(
+                palette,
+                "Clean paste",
+                "Ctrl + Alt + V".into(),
+                "Paste plain text without known tracking parameters.",
+            ),
+        ])
+        .chain([row(
+            palette,
+            "Emoji picker",
+            "❖ + .".into(),
+            "Type a name, use the arrow keys to choose an emoji, then press Enter to insert it.",
+        )])
+        .chain([row(
+            palette,
+            "Clipboard history",
+            "❖ + C".into(),
+            "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",
+        )])
         .collect();
     let pointer_rows = vec![
         row(

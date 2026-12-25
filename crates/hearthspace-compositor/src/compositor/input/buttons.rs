@@ -28,6 +28,18 @@ impl App {
         state: ButtonState,
         time: InputTime,
     ) {
+        if !self.dispatching_touch
+            && button == 0x110
+            && match state {
+                ButtonState::Pressed => {
+                    !self.has_window_pointer_grab()
+                        && self.keyboard_down("", None.into(), self.pointer_location)
+                }
+                ButtonState::Released => self.keyboard_up("", None.into()),
+            }
+        {
+            return;
+        }
         self.shortcuts.cancel_meta_tap();
         if self.canvas_pan_button(button, state, time) {
             return;

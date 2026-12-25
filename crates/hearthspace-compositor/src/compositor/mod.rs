@@ -37,6 +37,7 @@ mod selection;
 mod session_lock;
 mod settings_watch;
 mod shell_integration;
+mod soft_keyboard;
 mod switcher;
 #[cfg(feature = "udev")]
 mod udev;
@@ -175,6 +176,7 @@ enum ManagedWindowKind {
     /// Invisible shell-owned surface that hosts the shell's output watcher task.
     ShellWatcher,
     /// Passive hardware feedback: screen-space, never an input/focus target.
+    SoftKeyboard,
     ControlOsd,
     /// Unmanaged X11 screen overlay; excluded from canvas placement and navigation.
     X11Overlay,
@@ -187,7 +189,11 @@ impl ManagedWindowKind {
     fn is_shell_chrome(self) -> bool {
         matches!(
             self,
-            Self::ShellBar | Self::Launcher | Self::ShellWatcher | Self::ControlOsd
+            Self::ShellBar
+                | Self::Launcher
+                | Self::ShellWatcher
+                | Self::SoftKeyboard
+                | Self::ControlOsd
         )
     }
 }
@@ -285,6 +291,8 @@ struct App {
     settings_subscription: settings_watch::Subscription,
     titlebar_icons: masonry_titlebar::icons::State,
     focused_normal_window_id: Option<u64>,
+    history: clipboard::History,
+    soft: soft_keyboard::Keyboard,
     shortcuts: input::KeyboardShortcuts,
     search_request: shell_integration::search::SearchRequest,
     control_events: shell_integration::device_control::ControlEvents,
@@ -619,6 +627,7 @@ pub(in crate::compositor) fn initialize_app(
         KEYBOARD_REPEAT_DELAY_MS,
         KEYBOARD_REPEAT_RATE,
     )?;
+    smithay::wayland::text_input::TextInputManagerState::new::<App>(&dh);
     let pointer = seat.add_pointer();
     let touch = seat.add_touch();
 
@@ -649,7 +658,7 @@ pub(in crate::compositor) fn initialize_app(
     let frame_layouts = layout_store.frame_layouts();
     let allow_hide_tools = layout_store.allow_hide_tools();
     let peek_homes = layout_store.peek_homes();
-    let app = App {
+    let mut app = App {
         display_handle: dh.clone(),
         compositor_state,
         xdg_shell_state: XdgShellState::new_with_capabilities::<App>(
@@ -709,6 +718,8 @@ pub(in crate::compositor) fn initialize_app(
         settings_subscription: settings_watch::subscribe(&handle)?,
         titlebar_icons: Default::default(),
         focused_normal_window_id: None,
+        history: Default::default(),
+        soft: Default::default(),
         shortcuts: input::KeyboardShortcuts::default(),
         search_request: Default::default(),
         control_events: Default::default(),
@@ -760,8 +771,7 @@ pub(in crate::compositor) fn initialize_app(
         satellite_interaction: Default::default(),
     };
 
-    #[cfg(feature = "xwayland")]
-    let mut app = app;
+    app.start_keyboard(&mut display, options.start_shell)?;
     #[cfg(feature = "xwayland")]
     app.start_xwayland(&dh);
 

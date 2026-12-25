@@ -8,7 +8,7 @@ use std::os::unix::net::UnixDatagram;
 
 const GREEN: [u8; 4] = [0x66, 0xcc, 0, 0xff];
 
-fn green_pixel(compositor: &HeadlessCompositor, x: usize, y: usize) {
+pub(super) fn green_pixel(compositor: &HeadlessCompositor, x: usize, y: usize) {
     let decoder = png::Decoder::new(std::io::Cursor::new(compositor.take_screenshot()));
     let mut reader = decoder.read_info().unwrap();
     let mut bytes = vec![0; reader.output_buffer_size().unwrap()];

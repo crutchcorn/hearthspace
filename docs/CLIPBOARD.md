@@ -2,8 +2,70 @@
 
 Copy and paste between Wayland and X11 applications with their usual shortcuts.
 Selecting text and middle-clicking uses a separate primary selection, leaving
-the ordinary clipboard unchanged. Hearthspace keeps no clipboard history, so
-closing the application that owns copied data can make that data unavailable.
+the ordinary clipboard unchanged.
+
+## Clean copy and paste
+
+* **Ctrl+Alt+C** copies the selection as plain text. The next ordinary
+  paste uses the cleaned version.
+* **Ctrl+Alt+V** pastes a plain-text version of the current clipboard.
+
+Release all keys to finish. On the on-screen keyboard you can also tap
+**Edit**, **Alt**, **Copy** or tap **Alt**, **Paste**. Alt applies once.
+
+Both commands use the app’s plain text, dropping rich formatting while
+keeping line breaks and literal text such as Markdown. They remove known
+tracking parameters like `utm_source`, `fbclid` and `gclid` from HTTP(S)
+and www links, including links in paragraphs. For example,
+`https://example.org/watch?id=4&utm_medium=email#intro` becomes
+`https://example.org/watch?id=4#intro`. Recognized signed links are left
+intact. This cannot remove every form of tracking.
+
+Clean Paste leaves the clipboard intact for an active Wayland text input
+when the result fits in a 4,000-byte commit. Otherwise it replaces the
+clipboard with the cleaned text and sends **Ctrl+V**. Clean Copy requires
+the app to support **Ctrl+C**. Both commands process up to 16 KiB of UTF-8
+text and skip file lists and marked secrets. If cleaning fails, the app’s
+original copy may remain on the clipboard.
+
+## Clipboard history
+
+Press **Super+C** or tap **History** beside **Paste** on the
+[on-screen keyboard](ON_SCREEN_KEYBOARD.md). Release the shortcut keys,
+then use **↑** and **↓** to highlight a copy and **Enter** to paste.
+The chevrons move between pages of four. You can also tap an entry.
+**Escape** or **Done** dismisses the picker. If the keyboard was already
+open, it returns to its previous view. **Super+V** still selects desktop
+items on the canvas.
+
+Choosing an entry puts its full text on the ordinary clipboard and sends
+**Ctrl+V** to the focused app. If your app uses a different paste binding,
+use its own shortcut after choosing. **Clear all** removes the saved copies
+and cancels pending reads. It leaves the current clipboard intact.
+
+History holds the last 20 distinct UTF-8 text copies of up to 16 KiB each,
+newest first. It lives in session memory and clears on lock or exit.
+Hearthspace skips primary selections, file lists, image-only offers,
+recognized password-manager markers and fields identified as sensitive
+when Wayland text input activates. Apps can copy secrets without marking
+them. Clear history after copying sensitive data from such apps.
+
+The compositor reads history directly into locked memory and wipes each
+buffer before releasing it, including canceled transfers and evicted entries.
+Linux excludes these pages from swap, core dumps and forked children.
+If the compositor cannot secure a new buffer, it skips that entry. Clean
+Copy and Clean Paste also need a protected buffer to read from another
+app. Ordinary copy and paste remain available.
+
+History is still plaintext in memory. These protections apply to the
+compositor’s history buffers. The live clipboard, picker previews, apps
+and system hibernation images can contain separate copies.
+
+The compositor requests plain text asynchronously without taking ownership.
+Once saved, a copy can be selected even if the original app exits. A source
+that closes too early or takes more than two seconds to finish can be
+missed. Only the visible page of shortened previews goes to the keyboard
+client while the picker is open.
 
 ## Selection ownership
 
@@ -18,8 +80,7 @@ keyboard focus. A client-restricted standard data-control manager permits that
 export. Satellite ignores the manager's host offers and reads host selections
 through ordinary clipboard/primary offers. Each transfer retains its source
 identity; a cancelled or destroyed source cannot serve a newer owner's data.
-Hearthspace keeps no clipboard history or application clipboard contents in
-window metadata.
+Window metadata contains no clipboard contents or history.
 
 Desktop-file drags use Smithay's host offers. Satellite translates URI-list Copy
 offers into XDND for X11 destinations, using the X backing origin rather than

@@ -22,6 +22,8 @@ mod dnd;
 mod pixels;
 #[path = "canvas_map_client/resize.rs"]
 mod resize;
+#[path = "canvas_map_client/text.rs"]
+mod text;
 #[path = "canvas_map_client/touch.rs"]
 mod touch;
 
@@ -39,6 +41,7 @@ struct Window {
 
 #[derive(Default)]
 struct State {
+    text: text::Text,
     capture_tree: capture_tree::State,
     touch: touch::State,
     dnd: dnd::State,
@@ -210,6 +213,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
         {
             capture_tree::global(state, registry, name, &interface, handle);
             match interface.as_str() {
+                "zwp_input_method_manager_v2" => panic!("private input method exposed to app"),
                 "wl_compositor" => {
                     state.compositor = Some(registry.bind(name, version.min(4), handle, ()))
                 }
@@ -219,6 +223,9 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
                 }
                 "zxdg_decoration_manager_v1" => {
                     state.decorations.bind(registry, name, handle);
+                }
+                "zwp_text_input_manager_v3" => {
+                    state.text.manager = Some(registry.bind(name, 1, handle, ()))
                 }
                 "wl_seat" => {
                     let seat: wl_seat::WlSeat = registry.bind(name, version.min(7), handle, ());

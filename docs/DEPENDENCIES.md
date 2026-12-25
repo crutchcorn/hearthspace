@@ -254,3 +254,68 @@ Native display-mode fallbacks use the system **libxcvt** timing generator.
 `libxcvt-dev` is required when building the compositor with `udev`;
 `libxcvt0` is required at runtime (also used by the owned Xwayland server).
 No display settings, driver parameters, or kernel modules need changing.
+
+## Keyboard compatibility clients
+
+The [keyboard acceptance checks](ON_SCREEN_KEYBOARD.md#repeating-the-checks)
+use the native clipboard fixture and foot. The extended checks use Firefox,
+Qt for Python, Electron and pygame-ce. For the latter three, use a private
+test directory with Python 3.12, venv, pip, Node.js and npm. Run these
+commands as your desktop user in the shell that will run the checks.
+
+```sh
+clients=$(mktemp -d)
+python3.12 -m venv "$clients/venv"
+"$clients/venv/bin/python" -m pip install --only-binary=:all: \
+  PySide6-Essentials==6.12.1 pygame-ce==2.5.8
+npm install --prefix "$clients" --no-audit --no-fund electron@45.8.2
+export KEYBOARD_TEST_PYTHON="$clients/venv/bin/python"
+export PATH="$clients/node_modules/.bin:$PATH"
+electron --version
+```
+
+The version check lets Electron finish downloading before taking the VT.
+Keep the browser sandbox enabled. The tests open a local page in dedicated
+profiles. After the tests, close the shell and remove the temporary client
+directory. The desktop itself does not require these fixture dependencies.
+
+## Optional swipe encoder
+
+[Swipe typing](ON_SCREEN_KEYBOARD.md#swipe-typing) includes an offline Rust
+decoder. To add the [FUTO Swipe Model](https://huggingface.co/futo-org/futo-swipe),
+review the [model terms](https://huggingface.co/futo-org/futo-swipe/blob/main/LICENSE.md).
+The weights require visible attribution. Keep the Settings → Keyboard notice in builds
+using the encoder. The repository contains neither weights nor Android code.
+
+The recommended Linux x86-64 worker links ExecuTorch and XNNPACK into a
+standalone executable. The installed directory takes about 10 MiB. Building
+it needs Git, a C++17 toolchain, CMake 3.31, Ninja, strip and a temporary
+Python 3.12 environment with venv and pip for kernel generation. Both
+installers need curl, sha256sum and network access. Run as the desktop user
+from the Hearthspace checkout.
+
+```bash
+work=$(mktemp -d)
+git clone --depth 1 --branch v1.2.0 https://github.com/pytorch/executorch "$work/executorch"
+git -C "$work/executorch" submodule update --init --depth 1 \
+  backends/xnnpack/third-party/{XNNPACK,pthreadpool,FP16,FXdiv,cpuinfo} \
+  third-party/{flatbuffers,gflags,pocketfft,json,flatcc}
+scripts/swipe-build-env "$work/venv"
+PATH="$work/venv/bin:$PATH" scripts/build-swipe-encoder "$work/executorch" "$work/build"
+scripts/install-swipe-encoder --native "$work/build/swipe-encoder"
+```
+
+You can remove the temporary build directory after installation. For a
+Python installation without a C++ build, run `scripts/install-swipe-encoder`
+without arguments. Allow about 1.1 GiB plus download caches for that option.
+
+The installer creates `$XDG_DATA_HOME/hearthspace/swipe` (normally
+`~/.local/share/hearthspace/swipe`) and refuses to replace an existing
+directory. It checks the model, vocabulary and license against pinned hashes.
+The keyboard checks for this installation when first shown. Restart the
+keyboard or start a new session after installing.
+
+To revert, move that directory outside the lookup path and restart the
+keyboard. Remove the moved directory when no longer needed. A failed install
+can leave a partial directory. Move it aside before retrying. No system
+service or elevated privileges are required.

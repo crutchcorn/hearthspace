@@ -39,6 +39,8 @@ path = "src/bin/hearthspace-window-test.rs"
 required-features = ["test-apps"]
 
 [dependencies]
+hearthspace-keyboard-engine = { path = "../hearthspace-keyboard-engine" }
+hearthspace-keyboard = { path = "../hearthspace-keyboard" }
 hex = "0.4.3"
 sha2 = "0.11.3"
 drm-ffi = { version = "0.9.1", optional = true }
@@ -67,6 +69,8 @@ png = "0.18.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 rustix = { version = "1.1.6", features = ["process", "fs"] }
+memmap2 = "0.9.12"
+zeroize = "1.9.2"
 smithay = { git = "https://github.com/Smithay/smithay", rev = "5c2ba4132556a08abc70ae1771d275ec2cfc031f", default-features = false, features = ["desktop", "renderer_gl", "wayland_frontend"] }
 tiny-skia = "0.12.0"
 tracing = "0.1.44"
@@ -78,6 +82,8 @@ waydriver = { version = "0.3.10", optional = true }
 xcursor = "0.3.12"
 
 [dev-dependencies]
+wayland-client = "0.31.15"
+wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
 waydriver-hearthspace = { path = "../waydriver-hearthspace" }
 # Match Xilem 0.5's renderer in the real window-lifecycle fixture.
 imaging_vello = "=0.0.3"
@@ -87,8 +93,6 @@ smithay = { git = "https://github.com/Smithay/smithay", rev = "5c2ba4132556a08ab
 x11rb = "=0.13.2"
 # Exercise the shell runtime's real window lifecycle against the headless server.
 masonry_winit = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774" }
-wayland-client = "0.31.15"
-wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
 wayland-protocols = { version = "0.32.13", features = ["client"] }
 proptest = "1.12.0"

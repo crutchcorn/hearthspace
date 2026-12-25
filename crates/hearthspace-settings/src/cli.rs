@@ -4,7 +4,7 @@ use crate::state::SettingsCategory;
 
 pub(crate) const USAGE: &str = "Usage: hearthspace-settings [--page PAGE | --category PAGE]
 
-Pages: appearance (default), displays, background, gestures, shortcuts, ai, system
+Pages: appearance (default), displays, background, gestures, keyboard, shortcuts, ai, system
 Aliases: display, search, advanced
 Options: --help, -h";
 
@@ -50,6 +50,7 @@ pub(crate) fn parse_page(page: &str) -> Result<SettingsCategory, String> {
         "appearance" => Ok(SettingsCategory::Appearance),
         "background" => Ok(SettingsCategory::Background),
         "search" | "gestures" => Ok(SettingsCategory::Gestures),
+        "keyboard" => Ok(SettingsCategory::Keyboard),
         "shortcuts" | "keyboard-shortcuts" | "keyboard shortcuts" => {
             Ok(SettingsCategory::KeyboardShortcuts)
         }
@@ -84,6 +85,7 @@ mod tests {
             ("appearance", SettingsCategory::Appearance),
             ("search", SettingsCategory::Gestures),
             ("gestures", SettingsCategory::Gestures),
+            ("keyboard", SettingsCategory::Keyboard),
             ("shortcuts", SettingsCategory::KeyboardShortcuts),
             ("keyboard-shortcuts", SettingsCategory::KeyboardShortcuts),
             ("keyboard shortcuts", SettingsCategory::KeyboardShortcuts),

@@ -115,6 +115,9 @@ impl App {
         if self.canvas_preview_active() && !self.windows[index].kind.is_shell_chrome() {
             return true;
         }
+        if self.windows[index].kind == super::super::ManagedWindowKind::SoftKeyboard {
+            return self.keyboard_surface(index);
+        }
         if self.windows[index].kind == super::super::ManagedWindowKind::ControlOsd {
             return !self.session_locked();
         }

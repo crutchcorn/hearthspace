@@ -34,7 +34,7 @@ dependencies = [
  "accesskit",
  "accesskit_consumer",
  "atspi-common 0.13.0",
- "phf",
+ "phf 0.14.0",
  "serde",
  "zvariant",
 ]
@@ -1564,6 +1564,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "emojis"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "589871e639330783bc20ad89d32ac1b049e02c273d96c907ca27478c8bc674a2"
+dependencies = [
+ "phf 0.13.1",
+]
+
+[[package]]
 name = "encode_unicode"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2771,12 +2780,11 @@ name = "hearthspace-ai"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "hex",
+ "hearthspace-common",
  "hf-hub",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
- "sha2",
  "tempfile",
  "tokio",
 ]
@@ -2786,8 +2794,10 @@ name = "hearthspace-common"
 version = "0.1.0"
 dependencies = [
  "fend-core",
+ "hex",
  "serde",
  "serde_json",
+ "sha2",
  "url",
  "uuid",
 ]
@@ -2808,6 +2818,8 @@ dependencies = [
  "hearthspace-common",
  "hearthspace-desktop",
  "hearthspace-ipc",
+ "hearthspace-keyboard",
+ "hearthspace-keyboard-engine",
  "hearthspace-shell",
  "hearthspace-ui-components",
  "hex",
@@ -2815,6 +2827,7 @@ dependencies = [
  "imaging_vello",
  "masonry",
  "masonry_winit",
+ "memmap2",
  "pkg-config",
  "png 0.18.1",
  "proptest",
@@ -2841,6 +2854,7 @@ dependencies = [
  "x11rb",
  "xcursor",
  "xilem",
+ "zeroize",
 ]
 
 [[package]]
@@ -2877,6 +2891,37 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
+]
+
+[[package]]
+name = "hearthspace-keyboard"
+version = "0.1.0"
+dependencies = [
+ "hearthspace-common",
+ "hearthspace-desktop",
+ "hearthspace-ipc",
+ "hearthspace-keyboard-engine",
+ "hearthspace-ui-components",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "tokio",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-misc",
+ "xilem",
+]
+
+[[package]]
+name = "hearthspace-keyboard-engine"
+version = "0.1.0"
+dependencies = [
+ "emojis",
+ "glam",
+ "serde",
+ "strsim",
+ "unicode-segmentation",
+ "uuid",
 ]
 
 [[package]]
@@ -5108,12 +5153,21 @@ checksum = "f658886ed52e196e850cfbbfddab9eaa7f6d90dd0929e264c31e5cec07e09e57"
 
 [[package]]
 name = "phf"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
+dependencies = [
+ "phf_shared 0.13.1",
+]
+
+[[package]]
+name = "phf"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
 dependencies = [
  "phf_macros",
- "phf_shared",
+ "phf_shared 0.14.0",
  "serde",
 ]
 
@@ -5124,7 +5178,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
  "fastrand",
- "phf_shared",
+ "phf_shared 0.14.0",
 ]
 
 [[package]]
@@ -5134,10 +5188,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fa8d0ca26d424d27630da600c6624696e7dec8bf7b3b492b383c5dc49e5e085"
 dependencies = [
  "phf_generator",
- "phf_shared",
+ "phf_shared 0.14.0",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "phf_shared"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
+dependencies = [
+ "siphasher",
 ]
 
 [[package]]

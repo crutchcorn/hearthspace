@@ -36,6 +36,12 @@ impl App {
             .is_some_and(|surface| self.restore_desktop_context_parent(surface));
         tracing::debug!(window_id = id, ?cause, remove, "retiring window ownership");
         self.remote_capture.retire_toplevel(id);
+        if self.windows.index(id).is_some_and(|index| {
+            self.windows[index].kind == super::super::ManagedWindowKind::SoftKeyboard
+                && self.keyboard_surface(index)
+        }) {
+            self.soft.hide();
+        }
 
         // Keep Smithay's grab alive to drain every held release. Only its owner
         // is latched/cancelled; unrelated shell or popup teardown must be inert.

@@ -25,6 +25,10 @@ pub(in crate::compositor) struct KeyboardShortcuts {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shortcut {
+    Keyboard,
+    Clean(hearthspace_keyboard_engine::CleanClipboard),
+    Emoji(hearthspace_keyboard_engine::EmojiKey),
+    History(hearthspace_keyboard_engine::HistoryAction),
     CanvasSearch(i32),
     Canvas(CanvasAction),
     CanvasPanCancel,
@@ -140,6 +144,10 @@ impl App {
         state: KeyState,
         time: InputTime,
     ) {
+        if state == KeyState::Pressed {
+            self.history.cancel_clean();
+        }
+        self.restore_borrowed_key(code);
         if !self.activate_keyboard_source(source)
             || self.buffer_pending_search_key(source, code, state, time)
         {
@@ -177,6 +185,44 @@ impl App {
                     .shortcuts
                     .meta
                     .observe(code, state, modifiers, symbol, available);
+                if available
+                    && state == KeyState::Pressed
+                    && source != app.soft.source
+                    && let Some(action) =
+                        app.emoji_shortcut(modifiers, symbol, || key.modified_sym().key_char())
+                {
+                    return FilterResult::Intercept(
+                        app.shortcuts
+                            .intercepted
+                            .insert(code)
+                            .then_some(Shortcut::Emoji(action)),
+                    );
+                }
+                if app.history_open()
+                    && available
+                    && state == KeyState::Pressed
+                    && !modifiers.logo
+                    && !modifiers.ctrl
+                    && !modifiers.alt
+                    && !modifiers.shift
+                {
+                    use hearthspace_keyboard_engine::HistoryAction;
+                    let action = match symbol {
+                        keysyms::KEY_Escape => Some(HistoryAction::Close),
+                        keysyms::KEY_Down => Some(HistoryAction::Move(1)),
+                        keysyms::KEY_Up => Some(HistoryAction::Move(-1)),
+                        keysyms::KEY_Return | keysyms::KEY_KP_Enter => Some(HistoryAction::Accept),
+                        _ => None,
+                    };
+                    if let Some(action) = action {
+                        return FilterResult::Intercept(
+                            app.shortcuts
+                                .intercepted
+                                .insert(code)
+                                .then_some(Shortcut::History(action)),
+                        );
+                    }
+                }
                 if pan_escape && state == KeyState::Pressed && symbol == keysyms::KEY_Escape {
                     FilterResult::Intercept(
                         app.shortcuts
@@ -293,6 +339,27 @@ impl App {
 }
 
 fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
+    if modifiers.ctrl
+        && modifiers.alt
+        && !modifiers.logo
+        && !modifiers.shift
+        && !modifiers.iso_level3_shift
+    {
+        use hearthspace_keyboard_engine::CleanClipboard;
+        return match symbol {
+            keysyms::KEY_c | keysyms::KEY_C => Some(Shortcut::Clean(CleanClipboard::Copy)),
+            keysyms::KEY_v | keysyms::KEY_V => Some(Shortcut::Clean(CleanClipboard::Paste)),
+            _ => None,
+        };
+    }
+    if modifiers.logo
+        && !modifiers.shift
+        && !modifiers.ctrl
+        && !modifiers.alt
+        && symbol == keysyms::KEY_F8
+    {
+        return Some(Shortcut::Keyboard);
+    }
     if modifiers.ctrl {
         return None;
     }
@@ -323,6 +390,10 @@ fn shortcut(modifiers: &ModifiersState, symbol: u32) -> Option<Shortcut> {
         return None;
     }
     match symbol {
+        keysyms::KEY_period => Some(Shortcut::Emoji(hearthspace_keyboard_engine::EmojiKey::Open)),
+        keysyms::KEY_c | keysyms::KEY_C => Some(Shortcut::History(
+            hearthspace_keyboard_engine::HistoryAction::Toggle,
+        )),
         keysyms::KEY_l => Some(Shortcut::Lock),
         keysyms::KEY_Return => Some(Shortcut::Terminal),
         keysyms::KEY_space => Some(Shortcut::Launcher),

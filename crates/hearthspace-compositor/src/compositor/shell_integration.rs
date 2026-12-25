@@ -119,6 +119,10 @@ impl App {
                 return action_reply(self.cycle_window_focus(true));
             }
             ShellCommand::FocusLauncher => return action_reply(self.focus_launcher()),
+            ShellCommand::ToggleKeyboard => {
+                self.toggle_keyboard();
+                return action_reply(Ok(()));
+            }
             ShellCommand::AcceptShellEvent(token) => {
                 return action_reply(self.accept_shell_event(token));
             }

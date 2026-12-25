@@ -86,7 +86,7 @@ impl TextInputHandle {
             .iter_mut()
             .find(|instance| instance.instance == *text_input)
         {
-            instance.serial += 1
+            instance.serial = instance.serial.wrapping_add(1);
         }
     }
 
@@ -106,7 +106,9 @@ impl TextInputHandle {
     /// surface.
     pub fn leave(&self) {
         let mut inner = self.inner.lock().unwrap();
-        // Leaving clears the active text input.
+        for instance in &mut inner.instances {
+            instance.pending_state = TextInputState::default();
+        }
         inner.active_text_input_id = None;
         // NOTE: we implement it in a symmetrical way with `enter`.
         inner.with_focused_client_all_text_inputs(|text_input, focus, _| {
@@ -268,9 +270,11 @@ where
 
         match request {
             zwp_text_input_v3::Request::Enable => {
+                *pending_state = TextInputState::default();
                 pending_state.enable = Some(true);
             }
             zwp_text_input_v3::Request::Disable => {
+                *pending_state = TextInputState::default();
                 pending_state.enable = Some(false);
             }
             zwp_text_input_v3::Request::SetSurroundingText { text, cursor, anchor } => {
@@ -283,8 +287,8 @@ where
             }
             zwp_text_input_v3::Request::SetContentType { hint, purpose } => {
                 // Guard against clients sending us unknown values from future versions.
-                let hint = ContentHint::from_bits_truncate(u32::from(hint));
-                let purpose = purpose.into_result().unwrap_or(ContentPurpose::Normal);
+                let hint = hint.into_result().unwrap_or(ContentHint::SensitiveData);
+                let purpose = purpose.into_result().unwrap_or(ContentPurpose::Password);
                 pending_state.content_type = Some((hint, purpose));
             }
             zwp_text_input_v3::Request::SetCursorRectangle { x, y, width, height } => {
@@ -366,19 +370,12 @@ where
         let deactivate_im = {
             let mut inner = self.handle.inner.lock().unwrap();
             inner.instances.retain(|inst| inst.instance.id() != destroyed_id);
-            let destroyed_focused = inner
-                .focus
-                .as_ref()
-                .map(|focus| focus.id().same_client_as(&destroyed_id))
-                .unwrap_or(true);
-
-            // Deactivate IM when we either lost focus entirely or destroyed text-input for the
-            // currently focused client.
-            destroyed_focused
-                && !inner
-                    .instances
-                    .iter()
-                    .any(|inst| inst.instance.id().same_client_as(&destroyed_id))
+            if inner.active_text_input_id.as_ref() == Some(&destroyed_id) {
+                inner.active_text_input_id = None;
+                true
+            } else {
+                false
+            }
         };
 
         if deactivate_im {
@@ -395,11 +392,17 @@ struct Instance {
     pending_state: TextInputState,
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 struct TextInputState {
     enable: Option<bool>,
     surrounding_text: Option<(String, u32, u32)>,
     content_type: Option<(ContentHint, ContentPurpose)>,
     cursor_rectangle: Option<Rectangle<i32, Logical>>,
     text_change_cause: Option<ChangeCause>,
+}
+
+impl std::fmt::Debug for TextInputState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("TextInputState { .. }")
+    }
 }

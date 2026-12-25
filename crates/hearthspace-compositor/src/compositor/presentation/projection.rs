@@ -25,13 +25,29 @@ impl Projection {
             .into()
     }
 
-    #[cfg(test)]
     pub fn surface_to_screen(self, surface: Point<f64, Logical>) -> Point<f64, Logical> {
         (
             self.origin.x + surface.x * self.scale,
             self.origin.y + surface.y * self.scale,
         )
             .into()
+    }
+
+    fn above_dock(mut self, area: Rectangle<i32, Logical>) -> Self {
+        // Translate short windows. Fit taller ones uniformly so their headers
+        // and bottom controls remain reachable with the same inverse transform.
+        let bounds = self.bounds;
+        let height = bounds.size.h.max(1);
+        let factor = (f64::from(area.size.h) / f64::from(height)).min(1.);
+        let new_size = bounds.size.to_f64().upscale(factor).to_i32_round();
+        let y = bounds.loc.y.min(area.loc.y + area.size.h - new_size.h);
+        let x = bounds.loc.x + (bounds.size.w - new_size.w) / 2;
+        let offset = self.origin - bounds.loc.to_f64();
+        self.bounds = Rectangle::new((x, y).into(), new_size);
+        self.origin =
+            self.bounds.loc.to_f64() + Point::from((offset.x * factor, offset.y * factor));
+        self.scale *= factor;
+        self
     }
 
     fn with_preview(self, pose: Rect, opacity: f64, result: bool) -> Self {
@@ -63,7 +79,15 @@ fn rounded_bounds(rect: Rect) -> Rectangle<i32, Logical> {
 
 impl App {
     pub(in crate::compositor) fn window_projection(&self, index: usize) -> Projection {
-        let base = self.base_window_projection(index);
+        let mut base = self.base_window_projection(index);
+        if matches!(
+            self.windows[index].kind,
+            ManagedWindowKind::Normal | ManagedWindowKind::DesktopItem
+        ) && let Some(output) = self.docked_output()
+            && output.overlaps(base.bounds)
+        {
+            base = base.above_dock(self.above_keyboard(output));
+        }
         if self.windows[index].kind == ManagedWindowKind::X11Overlay {
             return base;
         }

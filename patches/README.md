@@ -1276,3 +1276,19 @@ before retiring any remaining repair. Record executed results separately.
   `zoom_preserves_startup_maximized_x11_apps_and_canvas_input` headless tests.
   Remove this patch when the upstream replacement handles initial maximization
   and passes those tests and the fullscreen regressions.
+
+## Smithay input method transactions
+
+[Patch](smithay-input-method-transactions.patch) against Smithay 0.7.0 at
+[5c2ba413](https://github.com/Smithay/smithay/tree/5c2ba4132556a08abc70ae1771d275ec2cfc031f).
+The upstream adapter forwards individual edits before validating the input
+method's commit serial. A text-input client still applies edits on mismatched
+done events. Buffer the batch until commit, reject stale batches, clear state
+at field boundaries and expose the committed cursor rectangle and done count.
+Unknown content types fail closed and debug formatting omits edit contents.
+
+Run the compositor library and headless control tests filtered by
+`soft_keyboard`. They exercise both ends of the protocol, including replacing
+text, switching focus mid-batch, cursor reset, preedit cancellation and private
+fields. Remove this patch when the pinned adapter provides equivalent lifecycle,
+privacy and placement support and these tests pass without the repair.

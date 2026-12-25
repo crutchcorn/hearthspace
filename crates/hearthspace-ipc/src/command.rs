@@ -58,6 +58,7 @@ pub enum ShellCommand {
     FocusNextWindow,
     FocusPreviousWindow,
     FocusLauncher,
+    ToggleKeyboard,
     AcceptShellEvent(u64),
     FullscreenWindow {
         id: u64,
@@ -134,6 +135,7 @@ impl ShellCommand {
             Self::FocusNextWindow => "focus-next-window".into(),
             Self::FocusPreviousWindow => "focus-previous-window".into(),
             Self::FocusLauncher => "focus-launcher".into(),
+            Self::ToggleKeyboard => "toggle-keyboard".into(),
             Self::AcceptShellEvent(token) => format!("shell-event-accept {token}"),
             Self::FullscreenWindow { id, enabled } => format!("fullscreen-window {id} {enabled}"),
             Self::MaximizeWindow { id, enabled } => format!("maximize-window {id} {enabled}"),
@@ -242,6 +244,7 @@ impl ShellCommand {
             "focus-next-window" => Self::FocusNextWindow,
             "focus-previous-window" => Self::FocusPreviousWindow,
             "focus-launcher" => Self::FocusLauncher,
+            "toggle-keyboard" => Self::ToggleKeyboard,
             "shell-event-accept" => Self::AcceptShellEvent(parts.next()?.parse().ok()?),
             "fullscreen-window" => Self::FullscreenWindow {
                 id: parts.next()?.parse().ok()?,

@@ -55,6 +55,8 @@ pub(super) fn new(dh: &DisplayHandle, handle: LoopHandle<'static, CalloopData>) 
         titlebar_icons: Default::default(),
         focused_normal_window_id: None,
         shortcuts: Default::default(),
+        history: Default::default(),
+        soft: Default::default(),
         search_request: Default::default(),
         control_events: Default::default(),
         favorite_drawing: Default::default(),

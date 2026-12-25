@@ -20,7 +20,8 @@ use widget::{Close, NavigationLayout};
 
 pub(super) const BREAKPOINT: f64 = 560.0;
 pub(super) const HEADER_HEIGHT: f64 = 49.0;
-pub(super) const MENU_HEIGHT: f64 = 327.0;
+pub(super) const MENU_HEIGHT: f64 =
+    super::CATEGORIES.len() as f64 * (40.0 + 5.0) - 5.0 + 16.0 + 1.0;
 
 pub(crate) struct State {
     pub(crate) open: bool,

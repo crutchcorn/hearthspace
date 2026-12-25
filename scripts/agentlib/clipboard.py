@@ -164,6 +164,46 @@ class ClipboardRun:
             ),
         )
 
+    def check_clean_text(self, client, keys=None):
+        original = (
+            "Café 🦀\nhttps://example.org/doc?utm_source=ad&id=a%20b&fbclid=abc#top"
+        )
+        clean = "Café 🦀\nhttps://example.org/doc?id=a%20b#top"
+        before = self.reload(client, original)
+        with Input(self.control) as inputs:
+            inputs.chord("ctrl+a")
+            if keys:
+                keys("Ctrl", "Alt", "c")
+            else:
+                inputs.chord("ctrl+alt+c")
+            self.wait(
+                client,
+                "clean copy ownership",
+                lambda s: s["clipboard_revision"] >= before["clipboard_revision"] + 2,
+            )
+            inputs.chord("ctrl+v")
+            self.wait(
+                client, "ordinary paste after clean copy", lambda s: s["text"] == clean
+            )
+            dirty = self.reload(client, original)
+            inputs.chord("ctrl+a")
+            inputs.chord("ctrl+c")
+            self.wait(
+                client,
+                "ordinary copy before clean paste",
+                lambda s: s["clipboard_revision"] > dirty["clipboard_revision"],
+            )
+            if keys:
+                keys("Alt", "Paste")
+            else:
+                inputs.chord("ctrl+alt+v")
+            result = self.wait(
+                client, "clean paste", lambda s: s["text"] == clean and s["focused"]
+            )
+        self.smoke.record(
+            "clean-clipboard", backend=result["backend"], virtual=bool(keys)
+        )
+
     def transfer(self, source, target, text, label, *, capture=True, cut=False):
         self.reload(target, "Paste must replace this sentinel")
         before_target = self.read(target)["clipboard_revision"]
@@ -246,6 +286,8 @@ def run_clipboard(smoke, env, fixture):
         run = ClipboardRun(smoke, env, fixture, resources)
         wayland = run.launch("wayland", "wayland", 40)
         x11 = run.launch("x11", "x11", 660)
+        run.check_clean_text(wayland)
+        run.check_clean_text(x11)
         run.transfer(
             wayland, x11, "Wayland → X11\nCafé, 日本語, 🦀\n", "wayland-to-x11"
         )

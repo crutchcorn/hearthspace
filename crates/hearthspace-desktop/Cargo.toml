@@ -21,7 +21,7 @@ tracing = "0.1.44"
 
 nix = { version = "0.32.0", features = ["fs", "user"] }
 tokio = { version = "1.54.1", features = ["macros", "rt", "time", "net"] }
-zbus = { version = "5.19.0", default-features = false, features = ["async-io"] }
+zbus = { version = "5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
 
 tempfile = "3.27.0"
 

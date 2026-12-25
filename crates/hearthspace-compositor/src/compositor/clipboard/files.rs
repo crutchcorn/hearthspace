@@ -25,6 +25,7 @@ impl App {
         cut: bool,
     ) -> Result<(), String> {
         let mut files = self.desktop_file_selection(ids, cut)?;
+        self.history.offer(None);
         files.generation = Some(GENERATION.fetch_add(1, Ordering::Relaxed));
         let mime_types: Vec<String> = [COPIED_FILES, URI_LIST].map(String::from).into();
         set_data_device_selection(

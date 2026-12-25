@@ -85,6 +85,12 @@ pub(super) fn window_kind_for_toplevel(surface: &ToplevelSurface) -> ManagedWind
         };
     }
     let app_id = toplevel_app_id(surface);
+    if app_id
+        .as_deref()
+        .is_some_and(|s| s.starts_with(hearthspace_keyboard_engine::PREFIX))
+    {
+        return ManagedWindowKind::SoftKeyboard;
+    }
     if app_id.as_deref().is_some_and(is_frame_shell_app_id) {
         return ManagedWindowKind::ShellBar;
     }
@@ -212,6 +218,7 @@ pub(super) fn position_for_new_window(
         ManagedWindowKind::Normal | ManagedWindowKind::DesktopItem => fallback,
         ManagedWindowKind::ShellBar => CanvasPoint { x: 0, y: 0 },
         ManagedWindowKind::ShellWatcher
+        | ManagedWindowKind::SoftKeyboard
         | ManagedWindowKind::ControlOsd
         | ManagedWindowKind::X11Overlay => CanvasPoint { x: 0, y: 0 },
         ManagedWindowKind::Launcher => CanvasPoint {
@@ -228,6 +235,7 @@ pub(super) fn decoration_for_new_window(kind: ManagedWindowKind) -> WindowDecora
         | ManagedWindowKind::ShellBar
         | ManagedWindowKind::Launcher
         | ManagedWindowKind::ShellWatcher
+        | ManagedWindowKind::SoftKeyboard
         | ManagedWindowKind::ControlOsd
         | ManagedWindowKind::X11Overlay => WindowDecoration::ClientSide,
     }
@@ -237,7 +245,8 @@ impl App {
     pub(super) fn set_keyboard_focus_to_window(&mut self, window_index: usize, surface: WlSurface) {
         if matches!(
             self.windows[window_index].kind,
-            ManagedWindowKind::ControlOsd
+            ManagedWindowKind::SoftKeyboard
+                | ManagedWindowKind::ControlOsd
                 | ManagedWindowKind::ShellWatcher
                 | ManagedWindowKind::X11Overlay
         ) || self.session_locked()
@@ -507,6 +516,7 @@ impl App {
                     state.decoration_mode = Some(DecorationMode::ServerSide);
                 }
                 ManagedWindowKind::Launcher
+                | ManagedWindowKind::SoftKeyboard
                 | ManagedWindowKind::ControlOsd
                 | ManagedWindowKind::X11Overlay => {
                     // Content measurements arrive as fixed min/max hints. The
@@ -551,6 +561,7 @@ impl App {
                 window.kind,
                 ManagedWindowKind::ShellBar
                     | ManagedWindowKind::Launcher
+                    | ManagedWindowKind::SoftKeyboard
                     | ManagedWindowKind::ControlOsd
                     | ManagedWindowKind::DesktopItem
             ) && let Some(surface) = window.surface.wl_surface()

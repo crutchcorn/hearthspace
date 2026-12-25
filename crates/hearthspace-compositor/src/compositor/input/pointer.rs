@@ -89,6 +89,11 @@ impl App {
         if self.dispatching_touch && self.canvas_pan_captured() {
             return;
         }
+        if !self.dispatching_touch && self.keyboard_motion("", None.into(), location) {
+            self.pointer_location = location;
+            self.request_redraw();
+            return;
+        }
         let previous_location = self.pointer_location;
         let output_rects = self.output_logical_rects();
         let previous_output = rect_index_containing_point(previous_location, &output_rects);

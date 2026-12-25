@@ -36,6 +36,9 @@ pub(super) fn append(icon: Icon, _: bool, g: &mut Geometry) -> bool {
         Icon::X => {
             g.path("m6 6 12 12M6 18 18 6");
         }
+        Icon::Backspace => {
+            g.path("M8 5h13v14H8l-6-7 6-7Zm3.5 4.5 5 5m0-5-5 5");
+        }
         Icon::CornerDownLeft => {
             g.path("M20 5v9H4m5-5-5 5 5 5");
         }

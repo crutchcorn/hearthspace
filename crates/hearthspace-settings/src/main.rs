@@ -18,6 +18,7 @@ mod favorites_icons;
 mod favorites_search;
 mod favorites_view;
 mod frame_settings;
+mod keyboard;
 mod monitor_layout_view;
 mod monitor_layout_widget;
 mod monitors;

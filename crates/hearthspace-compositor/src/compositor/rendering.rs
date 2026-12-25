@@ -306,6 +306,7 @@ impl App {
                 self.is_power_confirmation(*index),
                 self.layout_render_layer(*index).unwrap_or_else(|| {
                     match self.windows[*index].kind {
+                        ManagedWindowKind::SoftKeyboard => 125,
                         ManagedWindowKind::ControlOsd | ManagedWindowKind::X11Overlay => 130,
                         ManagedWindowKind::Launcher => 110,
                         ManagedWindowKind::ShellBar | ManagedWindowKind::ShellWatcher => 100,
@@ -421,9 +422,9 @@ impl App {
 
             let origins = match self.windows[index].kind {
                 ManagedWindowKind::ShellBar => self.shell_bar_screen_origins(index),
-                ManagedWindowKind::Launcher | ManagedWindowKind::ControlOsd => {
-                    self.launcher_screen_origins(index)
-                }
+                ManagedWindowKind::Launcher
+                | ManagedWindowKind::SoftKeyboard
+                | ManagedWindowKind::ControlOsd => self.launcher_screen_origins(index),
                 ManagedWindowKind::ShellWatcher => Vec::new(),
                 ManagedWindowKind::Normal
                 | ManagedWindowKind::DesktopItem

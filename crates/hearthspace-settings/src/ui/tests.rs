@@ -26,6 +26,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
             appearance_theme: Default::default(),
             navigation: Default::default(),
             frame_settings: Default::default(),
+            keyboard: Default::default(),
             display_layout: Default::default(),
             ai: AiSettings::default(),
             favorites,
@@ -45,7 +46,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
     )
 }
 
-pub(super) fn view(state: &SettingsApp) -> impl WidgetView<SettingsApp, Widget: Sized> + use<> {
+pub(crate) fn view(state: &SettingsApp) -> impl WidgetView<SettingsApp, Widget: Sized> + use<> {
     sized_box(super::settings_view(state))
 }
 
@@ -362,6 +363,7 @@ fn every_settings_page_fits_the_compact_minimum_and_desktop_breakpoint() {
             "Displays",
             "Background",
             "Gestures",
+            "Keyboard",
             "Keyboard shortcuts",
             "AI",
             "System",

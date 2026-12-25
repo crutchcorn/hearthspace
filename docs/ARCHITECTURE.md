@@ -1,7 +1,7 @@
 # Architecture and ownership
 
 Hearthspace's compositor owns input routing, window placement, and presentation.
-The shell and Settings are Wayland clients: they draw their interfaces and send
+The shell, keyboard and Settings are Wayland clients: they draw their interfaces and send
 requests, while the compositor decides whether an action is allowed and which
 window or output owns it. This guide records those boundaries for contributors.
 
@@ -15,10 +15,16 @@ window or output owns it. This guide records those boundaries for contributors.
 | `hearthspace-wayland-client` | Cancellable output observation and coherent `wl_output.done` snapshots | Primary-output policy or Settings drafts |
 | `hearthspace-ui-components` | Reusable Xilem/Masonry widgets, theme properties, gesture recording | Launch authority or application state |
 
-The managed session launches `hearthspace-compositor` and `hearthspace-shell` as
-separate executables. The combined `hearthspace` development executable also
-retains a `--shell` entry point. That packaging dependency does not make the shell
-the service library for Settings or application launching. Gesture recording
+The managed session launches `hearthspace-compositor`, `hearthspace-shell` and
+`hearthspace-keyboard` as separate executables. The [on-screen keyboard](ON_SCREEN_KEYBOARD.md)
+runs its own input method and uses `hearthspace-keyboard-engine` for layout,
+gesture interpretation and text editing policy. The compositor retains seat
+ownership and sole authority to route key events.
+
+The combined `hearthspace` development executable can start the shell and
+keyboard in child processes via `--shell` and `--keyboard`. Only the managed
+session supervises restarts. Settings and application launching use shared
+desktop services. Gesture recording
 receives samples and callbacks; recording in Settings does not launch an
 application. See [UI boundaries](UI.md) for client and compositor rendering
 responsibilities.

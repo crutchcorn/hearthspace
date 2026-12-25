@@ -49,6 +49,7 @@ impl App {
         }
         let output_name = self.windows[window_index].shell_output_name.as_deref();
         let output = self.output_logical_rect_for_name(output_name)?;
+        let output = self.above_keyboard(output);
         Some(if let Some(corner) = self.shell_corner(window_index) {
             super::shell_corners::corner_origin(
                 corner,
@@ -70,6 +71,9 @@ impl App {
         &self,
         window_index: usize,
     ) -> Option<Point<i32, Logical>> {
+        if self.windows[window_index].kind == ManagedWindowKind::SoftKeyboard {
+            return Some(self.soft.origin - self.window_surface_geometry_loc(window_index));
+        }
         if self.is_power_confirmation(window_index) {
             return self.power_confirmation_origin(window_index);
         }
@@ -97,10 +101,12 @@ impl App {
             self.window_surface_geometry_loc(window_index),
             self.window_geometry_size(window_index),
         );
+        let corners = self.has_shell_corners(output);
+        let output = self.above_keyboard(output);
         if window.kind == ManagedWindowKind::ControlOsd {
             return Some(osd_surface_origin(output, geometry));
         }
-        if self.has_shell_corners(output) {
+        if corners {
             let app_id = super::window_app_id(&window.surface).unwrap_or_default();
             let corner = if self.is_search_panel(window_index) {
                 ShellCorner::Apps
@@ -134,7 +140,9 @@ impl App {
                 .shell_bar_screen_origin(window_index)
                 .unwrap_or_else(|| Point::from((0, 0))),
             ManagedWindowKind::ShellWatcher => Point::from((0, 0)),
-            ManagedWindowKind::Launcher | ManagedWindowKind::ControlOsd => self
+            ManagedWindowKind::Launcher
+            | ManagedWindowKind::SoftKeyboard
+            | ManagedWindowKind::ControlOsd => self
                 .launcher_logical_origin(window_index)
                 .unwrap_or_else(|| Point::from((0, CONTROL_BAR_HEIGHT)))
                 .to_physical(1),

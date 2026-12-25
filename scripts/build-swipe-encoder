@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Build an optional standalone helper with a local ExecuTorch source checkout.
+set -euo pipefail
+src=$(realpath "${1:?Provide the path to an executorch v1.2.0 checkout}")
+build=$(realpath -m "${2:?Provide an out-of-tree build directory}")
+worker=$(realpath "$(dirname "$0")/../crates/hearthspace-keyboard/native/worker.cmake")
+[[ $(git -C "$src" rev-parse HEAD) = 0b0e2c5cdd67c8b4396a46ea1d1aa72ffb0128d7 ]] || {
+    echo 'Expected ExecuTorch v1.2.0' >&2
+    exit 1
+}
+cmake -S "$src" -B "$build" -GNinja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PROJECT_executorch_INCLUDE="$worker" \
+    -DPYTHON_EXECUTABLE="$(command -v python)" \
+    -DEXECUTORCH_BUILD_EXTENSION_NAMED_DATA_MAP=ON \
+    -DEXECUTORCH_BUILD_XNNPACK=ON \
+    -DEXECUTORCH_BUILD_EXTENSION_MODULE=ON \
+    -DEXECUTORCH_BUILD_EXTENSION_TENSOR=ON \
+    -DEXECUTORCH_BUILD_EXTENSION_DATA_LOADER=ON \
+    -DEXECUTORCH_BUILD_KERNELS_OPTIMIZED=OFF \
+    -DEXECUTORCH_BUILD_KERNELS_QUANTIZED=OFF \
+    -DEXECUTORCH_BUILD_KERNELS_TORCHAO=OFF \
+    -DEXECUTORCH_BUILD_EXECUTOR_RUNNER=OFF \
+    -DEXECUTORCH_BUILD_EXTENSION_LLM=OFF \
+    -DEXECUTORCH_BUILD_KERNELS_LLM=OFF \
+    -DEXECUTORCH_BUILD_DEVTOOLS=OFF
+cmake --build "$build" --target swipe-encoder --parallel "${JOBS:-4}"
+strip "$build/swipe-encoder"

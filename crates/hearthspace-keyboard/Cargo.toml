@@ -1,0 +1,27 @@
+[package]
+name = "hearthspace-keyboard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+license = "Apache-2.0"
+
+[dependencies]
+hearthspace-common = { path = "../hearthspace-common" }
+hearthspace-keyboard-engine = { path = "../hearthspace-keyboard-engine" }
+hearthspace-desktop = { path = "../hearthspace-desktop" }
+hearthspace-ipc = { path = "../hearthspace-ipc" }
+hearthspace-ui-components = { path = "../ui-components" }
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client","unstable"] }
+wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
+rustix = { version = "1.1.6", features = ["net","stdio"] }
+tokio = { version = "1.54.1", features = ["time","rt","sync","net","macros","io-util"] }
+xilem = { git = "https://github.com/linebender/xilem", rev = "07621435189ae95f8cb0513066d745ef700b1774" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }

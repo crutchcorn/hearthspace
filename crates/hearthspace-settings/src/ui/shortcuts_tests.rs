@@ -34,6 +34,28 @@ fn shortcut_text() -> impl Iterator<Item = (&'static str, &'static str, &'static
         .iter()
         .zip(["❖ + V", "❖ + H", "❖ + K", "❖ + G", "❖ + A", "❖ + O"])
         .map(|(shortcut, chord)| (shortcut.label, chord, shortcut.description))
+        .chain([
+            (
+                "Clean copy",
+                "Ctrl + Alt + C",
+                "Copy plain text without known tracking parameters.",
+            ),
+            (
+                "Clean paste",
+                "Ctrl + Alt + V",
+                "Paste plain text without known tracking parameters.",
+            ),
+        ])
+        .chain([(
+            "Emoji picker",
+            "❖ + .",
+            "Type a name, use the arrow keys to choose an emoji, then press Enter to insert it.",
+        )])
+        .chain([(
+            "Clipboard history",
+            "❖ + C",
+            "Use ↑ and ↓ to choose copied text, Enter to paste, or Escape to dismiss.",
+        )])
         .chain(POINTER_SHORTCUTS.iter().copied())
 }
 
@@ -84,6 +106,7 @@ fn keyboard_navigation_opens_read_only_shortcuts_and_scrolls_to_pointer_shortcut
                 ui.dispatch(&view);
             }
             ui.harness.focus_on_id(Some(ui.button("Gestures")));
+            assert_eq!(next_button(&mut ui, false), ui.button("Keyboard"));
             assert_eq!(next_button(&mut ui, false), ui.button("Keyboard shortcuts"));
             key(&mut ui, NamedKey::Enter);
             ui.dispatch(&view);

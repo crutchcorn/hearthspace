@@ -2,7 +2,10 @@ mod broker_guard;
 
 use std::{
     io::{self, Read, Write},
-    os::unix::process::CommandExt,
+    os::{
+        fd::OwnedFd,
+        unix::{net::UnixDatagram, process::CommandExt},
+    },
     path::PathBuf,
     process::{Child, Command, ExitStatus, Stdio},
     sync::{Arc, Mutex},
@@ -25,6 +28,7 @@ pub(crate) struct ProcessSpec {
 
 pub(crate) struct ManagedProcess {
     spec: ProcessSpec,
+    channel: Option<UnixDatagram>,
     child: Child,
     output_activity: Arc<Mutex<Instant>>,
     parent_bound: bool,
@@ -43,7 +47,7 @@ impl ManagedProcess {
         spec: ProcessSpec,
         max_restarts: usize,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        Self::spawn_inner(spec, max_restarts, false)
+        Self::spawn_inner(spec, max_restarts, false, None)
     }
 
     /// The private broker must not survive a crashed supervisor. Other managed
@@ -51,18 +55,32 @@ impl ManagedProcess {
     pub(crate) fn spawn_parent_bound(
         spec: ProcessSpec,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        Self::spawn_inner(spec, 0, true)
+        Self::spawn_inner(spec, 0, true, None)
     }
 
+    pub(crate) fn with_channel(
+        spec: ProcessSpec,
+        max_restarts: usize,
+        channel: UnixDatagram,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::spawn_inner(spec, max_restarts, false, Some(channel))
+    }
     fn spawn_inner(
         spec: ProcessSpec,
         max_restarts: usize,
         parent_bound: bool,
+        channel: Option<UnixDatagram>,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let output_activity = Arc::new(Mutex::new(Instant::now()));
-        let child = spawn_child(&spec, Arc::clone(&output_activity), parent_bound)?;
+        let child = spawn_child(
+            &spec,
+            Arc::clone(&output_activity),
+            parent_bound,
+            channel.as_ref(),
+        )?;
         Ok(Self {
             spec,
+            channel,
             child,
             output_activity,
             parent_bound,
@@ -83,6 +101,7 @@ impl ManagedProcess {
             &self.spec,
             Arc::clone(&self.output_activity),
             self.parent_bound,
+            self.channel.as_ref(),
         )?;
         Ok(())
     }
@@ -92,6 +111,7 @@ fn spawn_child(
     spec: &ProcessSpec,
     output_activity: Arc<Mutex<Instant>>,
     parent_bound: bool,
+    channel: Option<&UnixDatagram>,
 ) -> Result<Child, Box<dyn std::error::Error>> {
     info!(name = spec.name, program = %spec.program, args = ?spec.args, "starting process");
     let mut command = Command::new(&spec.program);
@@ -111,6 +131,9 @@ fn spawn_child(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if let Some(channel) = channel {
+        command.stdin(Stdio::from(OwnedFd::from(channel.try_clone()?)));
+    }
     // A separate process group still inherits the login's controlling terminal.
     // An application's interactive shell probe can then send SIGTTIN to that
     // entire background group, stopping the compositor and every client in it.

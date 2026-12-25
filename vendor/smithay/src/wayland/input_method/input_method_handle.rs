@@ -38,13 +38,28 @@ pub(crate) struct InputMethod {
 pub(crate) struct Instance {
     pub object: ZwpInputMethodV2,
     pub serial: u32,
+    pending: PendingEdit,
+    cursor: Option<Rectangle<i32, Logical>>,
+}
+
+#[derive(Default)]
+struct PendingEdit {
+    commit: Option<String>,
+    preedit: Option<(String, i32, i32)>,
+    delete: Option<(u32, u32)>,
+}
+
+impl fmt::Debug for PendingEdit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("PendingEdit { .. }")
+    }
 }
 
 impl Instance {
     /// Send the done incrementing the serial.
     pub(crate) fn done(&mut self) {
         self.object.done();
-        self.serial += 1;
+        self.serial = self.serial.wrapping_add(1);
     }
 }
 
@@ -64,8 +79,16 @@ impl InputMethodHandle {
             inner.instance = Some(Instance {
                 object: instance.clone(),
                 serial: 0,
+                pending: PendingEdit::default(),
+                cursor: None,
             });
         }
+    }
+
+    /// Latest done count and surface-local cursor bounds, if supplied since activation.
+    pub fn context(&self) -> Option<(u32, Option<Rectangle<i32, Logical>>)> {
+        let inner = self.inner.lock().unwrap();
+        inner.instance.as_ref().map(|i| (i.serial, i.cursor))
     }
 
     /// Whether there's an active instance of input-method.
@@ -131,6 +154,9 @@ impl InputMethodHandle {
     ) {
         let mut inner = self.inner.lock().unwrap();
         inner.popup_handle.rectangle = rect;
+        if let Some(instance) = inner.instance.as_mut() {
+            instance.cursor = Some(rect);
+        }
 
         let mut popup_surface = match inner.popup_handle.surface.clone() {
             Some(popup_surface) => popup_surface,
@@ -148,7 +174,9 @@ impl InputMethodHandle {
     /// Activate input method on the given surface.
     pub(crate) fn activate_input_method<D: SeatHandler + 'static>(&self, state: &mut D, surface: &WlSurface) {
         self.with_input_method(|im| {
-            if let Some(instance) = im.instance.as_ref() {
+            if let Some(instance) = im.instance.as_mut() {
+                instance.pending = PendingEdit::default();
+                instance.cursor = None;
                 instance.object.activate();
                 if let Some(popup) = im.popup_handle.surface.as_mut() {
                     let data = instance.object.data::<InputMethodUserData<D>>().unwrap();
@@ -174,6 +202,8 @@ impl InputMethodHandle {
     pub(crate) fn deactivate_input_method<D: SeatHandler + 'static>(&self, state: &mut D) {
         self.with_input_method(|im| {
             if let Some(instance) = im.instance.as_mut() {
+                instance.pending = PendingEdit::default();
+                instance.cursor = None;
                 instance.object.deactivate();
                 instance.done();
                 if let Some(popup) = im.popup_handle.surface.as_mut() {
@@ -254,39 +284,39 @@ where
         }
         match request {
             zwp_input_method_v2::Request::CommitString { text } => {
-                self.text_input_handle.with_active_text_input(|ti, _surface| {
-                    ti.commit_string(Some(text.clone()));
+                self.handle.with_instance(|i| i.pending.commit = Some(text));
+            }
+            zwp_input_method_v2::Request::SetPreeditString { text, cursor_begin, cursor_end } => {
+                self.handle.with_instance(|i| {
+                    i.pending.preedit = Some((text, cursor_begin, cursor_end));
                 });
             }
-            zwp_input_method_v2::Request::SetPreeditString {
-                text,
-                cursor_begin,
-                cursor_end,
-            } => {
-                self.text_input_handle.with_active_text_input(|ti, _surface| {
-                    ti.preedit_string(Some(text.clone()), cursor_begin, cursor_end);
-                });
-            }
-            zwp_input_method_v2::Request::DeleteSurroundingText {
-                before_length,
-                after_length,
-            } => {
-                self.text_input_handle.with_active_text_input(|ti, _surface| {
-                    ti.delete_surrounding_text(before_length, after_length);
+            zwp_input_method_v2::Request::DeleteSurroundingText { before_length, after_length } => {
+                self.handle.with_instance(|i| {
+                    i.pending.delete = Some((before_length, after_length));
                 });
             }
             zwp_input_method_v2::Request::Commit { serial } => {
-                let current_serial = self
-                    .handle
-                    .inner
-                    .lock()
-                    .unwrap()
-                    .instance
-                    .as_ref()
-                    .map(|i| i.serial)
-                    .unwrap_or(0);
-
-                self.text_input_handle.done(serial != current_serial);
+                // A mismatched text-input done still applies edits. Validate before
+                // sending any events, including when focus changed mid-transaction.
+                self.handle.with_instance(|i| {
+                    let mut edit = std::mem::take(&mut i.pending);
+                    if serial != i.serial {
+                        return;
+                    }
+                    self.text_input_handle.with_active_text_input(|ti, _| {
+                        if let Some((before, after)) = edit.delete {
+                            ti.delete_surrounding_text(before, after);
+                        }
+                        if let Some(text) = edit.commit.take() {
+                            ti.commit_string(Some(text));
+                        }
+                        if let Some((text, begin, end)) = edit.preedit.take() {
+                            ti.preedit_string(Some(text), begin, end);
+                        }
+                    });
+                    self.text_input_handle.done(false);
+                });
             }
             zwp_input_method_v2::Request::GetInputPopupSurface { id, surface } => {
                 if compositor::give_role(&surface, INPUT_POPUP_SURFACE_ROLE).is_err()

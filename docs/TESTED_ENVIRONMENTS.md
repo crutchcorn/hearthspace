@@ -20,6 +20,29 @@ Keep detailed captures and logs with the issue or test artifact. Use this page
 as the single inventory of named test systems; feature guides describe how to
 repeat the checks.
 
+## On-screen keyboard compatibility
+
+The [application matrix](ON_SCREEN_KEYBOARD.md#application-compatibility)
+was exercised through commit `c9302243` on a 2560×1600 internal panel
+with AMD Strix Halo graphics, amdgpu
+and Linux 7.3.10-300.fc45.x86_64. Isolated native sessions covered 100%,
+150% and 200% scaling. Clients included GTK 4.24.2, managed Xwayland 24.1.14,
+foot 1.28.0, Qt 6.12.1, Firefox 162.0.2, Electron 45.8.2 and pygame-ce
+2.5.8 with SDL 2.32.10. The SDL run used
+`SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR=0` after startup stalled with libdecor.
+
+A follow-up run at 100% verified accents and emoji in GTK through XWayland
+key events and Wayland text-input-v3. Ctrl+C also interrupted a process
+in foot. At 100%, the clipboard history picker restored an earlier Unicode
+copy using Super+C in Wayland GTK and a touch in XWayland GTK. Both editors
+also received 🚀 through Super+period, a search for `rocket` and Enter.
+
+The harness injected touch contacts through the compositor. Frame captures,
+widget contents, game state and a foreground signal handler supplied evidence.
+All sessions returned to the original VT. Multiple outputs were simulated
+in compositor tests. Physical touch, multi-monitor scanout and hotplug
+still require hardware acceptance.
+
 ## Fedora 45 on ASUS ROG Flow Z13, 2026-12-23
 
 An isolated native session on the GZ302EA used the debug runtime with the

@@ -45,6 +45,8 @@ pub(crate) struct Supervisor {
     settingsd: Option<ManagedProcess>,
     compositor: Option<ManagedProcess>,
     shell: Option<ManagedProcess>,
+    keyboard: Option<ManagedProcess>,
+    keyboard_channel: Option<std::os::unix::net::UnixDatagram>,
     watcher: Option<ManagedProcess>,
     notifications: Option<ManagedProcess>,
     session_bus: Option<ManagedProcess>,
@@ -83,6 +85,8 @@ impl Supervisor {
             settingsd: None,
             compositor: None,
             shell: None,
+            keyboard: None,
+            keyboard_channel: None,
             watcher: None,
             notifications: None,
             session_bus: None,
@@ -142,8 +146,12 @@ impl Supervisor {
                     .push((crate::app_scopes::OWNER_ENV.into(), owner.unit().into()));
             }
         }
-        let spec = self.compositor_spec(backend);
-        self.compositor = Some(ManagedProcess::spawn(spec, 0)?);
+        let mut spec = self.compositor_spec(backend);
+        let (server, client) = std::os::unix::net::UnixDatagram::pair()?;
+        spec.envs
+            .push(("HEARTHSPACE_KEYBOARD_CHANNEL".into(), "stdin".into()));
+        self.compositor = Some(ManagedProcess::with_channel(spec, 0, server)?);
+        self.keyboard_channel = Some(client);
         self.record_processes()?;
         Ok(())
     }
@@ -165,6 +173,18 @@ impl Supervisor {
         self.record_processes()?;
         self.wait_for_desktop_ready()?;
         self.ai = crate::ai::SessionModel::start();
+        Ok(())
+    }
+
+    pub(crate) fn start_keyboard(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        if let Some(channel) = self.keyboard_channel.take() {
+            let spec = self.binary_spec("hearthspace-keyboard", &[], true);
+            match ManagedProcess::with_channel(spec, 3, channel) {
+                Ok(process) => self.keyboard = Some(process),
+                Err(error) => warn!(%error, "keyboard unavailable, continuing session"),
+            }
+            self.record_processes()?;
+        }
         Ok(())
     }
 
@@ -311,6 +331,19 @@ impl Supervisor {
                 return Err(format!("shell exited: {status}").into());
             }
 
+            if let Some(status) = poll_process(&mut self.keyboard)?
+                && !self
+                    .restart_process("keyboard", status)
+                    .unwrap_or_else(|error| {
+                        warn!(%error, "could not restart keyboard");
+                        false
+                    })
+            {
+                warn!(%status, "keyboard stopped, continuing session");
+                self.keyboard = None;
+                self.record_processes()?;
+            }
+
             if let Some(status) = poll_process(&mut self.notifications)?
                 && !self.restart_process("notifications", status)?
             {
@@ -353,6 +386,7 @@ impl Supervisor {
         let process = match name {
             "settingsd" => &mut self.settingsd,
             "shell" => &mut self.shell,
+            "keyboard" => &mut self.keyboard,
             "notifications" => &mut self.notifications,
             _ => return Ok(false),
         };
