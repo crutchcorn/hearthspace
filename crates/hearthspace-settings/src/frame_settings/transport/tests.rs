@@ -100,3 +100,22 @@ fn malformed_status_never_silently_turns_off_the_preference() {
         server.join().unwrap();
     }
 }
+
+#[test]
+fn standalone_settings_requires_a_live_hearthspace_reply_for_transparency() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("control.sock");
+    assert!(!crate::frame_settings::has_compositor(&path));
+    let listener = UnixListener::bind(&path).unwrap();
+    let server = serve(
+        listener,
+        vec![
+            ("frame-settings-status\n", b"err unavailable\n".to_vec()),
+            ("frame-settings-status\n", status(false)),
+        ],
+    );
+    assert!(!crate::frame_settings::has_compositor(&path));
+    assert!(crate::frame_settings::has_compositor(&path));
+    server.join().unwrap();
+    assert!(!crate::frame_settings::has_compositor(&path));
+}

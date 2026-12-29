@@ -9,6 +9,7 @@ mod background_preview;
 mod background_shader_status;
 mod background_thumbnail;
 mod background_view;
+mod camera;
 mod cli;
 mod display_mode_dialog;
 mod display_modes;
@@ -48,7 +49,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Ok(());
         }
     };
-    let activation = activation::start(category)?;
+    // A stale activation environment can outlive the compositor.
+    let transparent = settings_backend::command_socket_path()
+        .is_ok_and(|path| frame_settings::has_compositor(&path));
+    let activation = if transparent {
+        activation::start(category)?
+    } else {
+        activation::Startup::Primary(None)
+    };
     if matches!(activation, activation::Startup::Forwarded) {
         return Ok(());
     }
@@ -59,19 +67,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The pinned WindowView applies per-window defaults during rebuild only.
     // Its first RenderRoot must receive the persisted palette from app defaults.
     let initial_properties = appearance::properties(state.palette());
+    let base = move |palette: hearthspace_ui_components::Palette| {
+        if transparent {
+            xilem::Color::TRANSPARENT
+        } else {
+            palette.app_background
+        }
+    };
+    let initial_color = base(state.palette());
+    let app_id = if transparent {
+        "dev.hearthspace.Settings"
+    } else {
+        "dev.hearthspace.Settings.Standalone"
+    };
     let id = WindowId::next();
     let app = Xilem::new(state, move |state: &mut state::SettingsApp| {
         let properties = state.appearance_theme.properties(
             state.settings.appearance,
             state.settings.has_custom_background(),
         );
-        let confirmation = display_mode_dialog::window(state, properties.clone());
+        let color = base(state.palette());
+        let confirmation =
+            display_mode_dialog::window(state, properties.clone(), transparent, color);
         [window(id, "Hearthspace Settings", app_logic(state))
+            .with_base_color(color)
             .with_default_properties(properties)
-            .with_options(|options| {
+            .with_options(move |options| {
                 options
-                    .with_name("dev.hearthspace.Settings", "dev.hearthspace.Settings")
-                    .with_transparent(true)
+                    .with_name(app_id, app_id)
+                    .with_transparent(transparent)
                     .with_initial_inner_size(LogicalSize::new(680.0, 490.0))
                     .with_min_inner_size(LogicalSize::new(400.0, 420.0))
                     .on_close(|state: &mut state::SettingsApp| state.running = false)
@@ -79,7 +103,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .into_iter()
         .chain(confirmation)
     })
-    .with_default_base_color(xilem::Color::TRANSPARENT)
+    .with_default_base_color(initial_color)
     .with_default_properties(initial_properties);
 
     app.run_in(EventLoop::with_user_event())?;

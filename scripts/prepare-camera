@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Install the optional worker for this user. Never open the selected device here.
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd)
+device=${1:-}
+case "$device" in
+  /dev/v4l/by-id/*|/dev/v4l/by-path/*) ;;
+  *) echo "Usage: scripts/prepare-camera /dev/v4l/by-id/<color-camera>-video-index0" >&2; exit 1 ;;
+esac
+[[ -c "$device" ]] || { echo "Missing camera" >&2; exit 1; }
+base=${XDG_DATA_HOME:-"$HOME/.local/share"}/hearthspace
+mkdir -p "$base"
+if [[ -e "$base/camera" ]]; then
+  echo "Move the existing camera installation aside before preparing a new one." >&2
+  exit 1
+fi
+stage=$(mktemp -d "$base/.camera.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cd "$stage"
+cp "$root"/camera/{effects,service}.py .
+printf '%s\n' "$device" > device
+cc -O2 -Wall -Wextra -Werror -fPIC -shared "$root/camera/source.c" -o source.so $(pkg-config --cflags --libs libpipewire-0.3)
+uv venv --python 3.12 env
+uv pip install --python env/bin/python numpy==2.2.6 opencv-python-headless==4.12.0.88 ncnn==1.0.20261020
+uv venv --python 3.12 converter
+uv pip install --python converter/bin/python onnx==1.24.0 numpy==2.2.6
+uv pip install --no-deps --python converter/bin/python pnnx==20261020
+curl -fLsS -o rvm.onnx https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx
+echo "88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828  rvm.onnx" | sha256sum -c -
+converter/bin/python "$root/camera/freeze.py"
+converter/lib/python3.12/site-packages/pnnx/pnnx fixed.onnx 'inputshape=[1,3,288,512],[1,16,144,256],[1,20,72,128],[1,40,36,64],[1,64,18,32]' fp16=0
+rm -rf converter fixed.onnx rvm.onnx fixed.pnnx* fixed_ncnn.py fixed_pnnx.py
+env/bin/python -c 'import service; service.bridge()'
+mv -T "$stage" "$base/camera"
+trap - EXIT

@@ -18,7 +18,8 @@ Open **Hearthspace Settings** from Apps List to adjust the desktop:
 - **AI:** explicitly enable or remove the local model for
   [gathering similar windows](WINDOW_GROUPS.md#optional-local-model).
 - **System:** open [Change layout](SHELL.md#change-layout), allow Canvas tools
-  to be hidden, or restore them.
+  to be hidden, restore them or select [camera effects](CAMERA.md) when the
+  optional worker is installed.
 
 Changes to appearance, background, and display placement save through the session
 daemon and update connected consumers. Errors remain visible in Settings; a local
@@ -495,3 +496,20 @@ layout temporarily; reverting recomputes the original arrangement from the saved
 preferences without writing a new arrangement. A gap opened by changing a valid
 saved logical layout is not reinterpreted as legacy physical coordinates, so mode
 changes cannot silently rescale logical offsets.
+
+### Standalone launch
+
+Settings uses an opaque theme background when it cannot reach the
+Hearthspace compositor. For a development build on another desktop, register
+its launcher and default orange sliders icon as the current user:
+
+```sh
+scripts/install-standalone-settings target/debug/hearthspace-settings
+```
+
+The launcher points to that binary. Keep the build in place. To unregister,
+remove `applications/dev.hearthspace.Settings.Standalone.desktop` and
+`icons/hicolor/scalable/apps/dev.hearthspace.Settings.Standalone.svg` under
+`$XDG_DATA_HOME` (normally `~/.local/share`). Registration does not start
+the compositor, settings daemon or camera worker. Session features require
+their corresponding services.

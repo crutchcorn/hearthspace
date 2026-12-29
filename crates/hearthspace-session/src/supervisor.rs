@@ -21,6 +21,7 @@ use crate::{
 };
 
 mod activation;
+mod camera;
 mod commands;
 mod notifications;
 mod private_bus;
@@ -47,6 +48,7 @@ pub(crate) struct Supervisor {
     shell: Option<ManagedProcess>,
     watcher: Option<ManagedProcess>,
     notifications: Option<ManagedProcess>,
+    camera: Option<ManagedProcess>,
     session_bus: Option<ManagedProcess>,
     desktop_services: crate::desktop_services::DesktopServices,
     appearance_portal: Option<crate::appearance_portal::AppearancePortal>,
@@ -85,6 +87,7 @@ impl Supervisor {
             shell: None,
             watcher: None,
             notifications: None,
+            camera: None,
             session_bus: None,
             desktop_services: crate::desktop_services::DesktopServices::default(),
             appearance_portal: None,
@@ -165,6 +168,7 @@ impl Supervisor {
         self.record_processes()?;
         self.wait_for_desktop_ready()?;
         self.ai = crate::ai::SessionModel::start();
+        self.start_camera()?;
         Ok(())
     }
 
@@ -329,6 +333,11 @@ impl Supervisor {
             }
             if let Some(portal) = &mut self.appearance_portal {
                 portal.poll(&self.shutdown_requested);
+            }
+            if let Some(status) = poll_process(&mut self.camera)? {
+                warn!(%status, "camera effects stopped");
+                self.camera = None;
+                self.record_processes()?;
             }
             self.poll_wayvnc();
 

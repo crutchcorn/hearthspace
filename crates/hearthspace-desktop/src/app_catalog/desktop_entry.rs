@@ -176,24 +176,21 @@ pub(super) fn parse_semicolon_list(value: &str) -> Vec<String> {
         .collect()
 }
 
-fn only_show_in_allows(value: Option<&String>) -> bool {
-    let Some(value) = value else {
-        return true;
-    };
+fn includes_hearthspace(value: &str) -> bool {
+    value.split(';').any(|desktop| {
+        matches!(
+            desktop,
+            hearthspace_common::CURRENT_DESKTOP | "X-Hearthspace"
+        )
+    })
+}
 
-    parse_semicolon_list(value)
-        .iter()
-        .any(|desktop| desktop == hearthspace_common::CURRENT_DESKTOP)
+fn only_show_in_allows(value: Option<&String>) -> bool {
+    value.is_none_or(|list| includes_hearthspace(list))
 }
 
 fn not_show_in_allows(value: Option<&String>) -> bool {
-    let Some(value) = value else {
-        return true;
-    };
-
-    !parse_semicolon_list(value)
-        .iter()
-        .any(|desktop| desktop == hearthspace_common::CURRENT_DESKTOP)
+    !value.is_some_and(|list| includes_hearthspace(list))
 }
 
 fn try_exec_resolves(try_exec: &str) -> bool {

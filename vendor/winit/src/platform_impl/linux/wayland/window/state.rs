@@ -150,6 +150,7 @@ pub struct WindowState {
     ///
     /// The value is the serial of the event triggered moved.
     has_pending_move: Option<u32>,
+    frame_pointer: Option<(WlSurface, f64, f64)>,
 
     /// The underlying SCTK window.
     pub window: Window,
@@ -198,6 +199,7 @@ impl WindowState {
             frame_callback_state: FrameCallbackState::None,
             seat_focus: Default::default(),
             has_pending_move: None,
+            frame_pointer: None,
             ime_allowed: false,
             ime_purpose: ImePurpose::Normal,
             last_configure: None,
@@ -495,7 +497,32 @@ impl WindowState {
         Some(false)
     }
 
+    pub fn frame_touch_drag(
+        &mut self,
+        seat: &WlSeat,
+        surface: &WlSurface,
+        (x, y): (f64, f64),
+        serial: u32,
+        timestamp: Duration,
+    ) {
+        let Some(frame) = self.frame.as_mut() else { return };
+        if frame.click_point_moved(timestamp, &surface.id(), x, y).is_none() {
+            return;
+        }
+        // Only the header produces these press actions. Two quick drags can
+        // look like a double click to the frame. Both should still move.
+        let action = frame.on_click(timestamp, FrameClick::Normal, true);
+        frame.click_point_left();
+        if let Some((pointer, x, y)) = &self.frame_pointer {
+            frame.click_point_moved(timestamp, &pointer.id(), *x, *y);
+        }
+        if matches!(action, Some(FrameAction::Move | FrameAction::Maximize | FrameAction::UnMaximize)) {
+            self.window.move_(seat, serial);
+        }
+    }
+
     pub fn frame_point_left(&mut self) {
+        self.frame_pointer = None;
         if let Some(frame) = self.frame.as_mut() {
             frame.click_point_left();
         }
@@ -514,6 +541,7 @@ impl WindowState {
         let serial = self.has_pending_move.take();
 
         if let Some(frame) = self.frame.as_mut() {
+            self.frame_pointer = Some((surface.clone(), x, y));
             let cursor = frame.click_point_moved(timestamp, &surface.id(), x, y);
             // If we have a cursor change, that means that cursor is over the decorations,
             // so try to apply move.

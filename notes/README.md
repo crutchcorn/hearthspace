@@ -15,3 +15,5 @@ Current contracts live in the [maintained guides](../docs/README.md). The public
   observation-only tracker and constraints on any future freeze or close policy.
 - [Satellite evaluation](satellite-evaluation.md): retired stock-server investigation,
   the reproduced input-ordering blocker, and remaining adoption gates.
+- [Camera effects](camera-effects/README.md) covers virtual camera routing,
+  local person segmentation and a processing benchmark.

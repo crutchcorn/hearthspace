@@ -25,6 +25,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
             preferences: Default::default(),
             appearance_theme: Default::default(),
             navigation: Default::default(),
+            camera: Default::default(),
             frame_settings: Default::default(),
             display_layout: Default::default(),
             ai: AiSettings::default(),
@@ -45,7 +46,7 @@ pub(crate) fn state() -> (tempfile::TempDir, SettingsApp) {
     )
 }
 
-pub(super) fn view(state: &SettingsApp) -> impl WidgetView<SettingsApp, Widget: Sized> + use<> {
+pub(crate) fn view(state: &SettingsApp) -> impl WidgetView<SettingsApp, Widget: Sized> + use<> {
     sized_box(super::settings_view(state))
 }
 
@@ -64,7 +65,7 @@ where
         .unwrap_or_else(|| panic!("missing button: {name}"))
 }
 
-fn controls_fit_width<V: WidgetView<SettingsApp>>(ui: &Ui<V>, width: f64)
+pub(crate) fn controls_fit_width<V: WidgetView<SettingsApp>>(ui: &Ui<V>, width: f64)
 where
     V::Widget: Sized,
 {

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Exercise Settings title-bar touch in a private headless Mutter session."""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def exercise(directory):
+    from gi.repository import Gio
+
+    def proxy(name, path=None, suffix=""):
+        name = "org.gnome.Mutter." + name
+        return Gio.DBusProxy.new_for_bus_sync(
+            Gio.BusType.SESSION,
+            0,
+            None,
+            name,
+            path or "/" + name.replace(".", "/"),
+            name + suffix,
+            None,
+        )
+
+    remote = proxy("RemoteDesktop")
+    session = proxy("RemoteDesktop", remote.CreateSession(), ".Session")
+    properties = {"remote-desktop-session-id": session.get_cached_property("SessionId")}
+    cast = proxy(
+        "ScreenCast",
+        proxy("ScreenCast").CreateSession("(a{sv})", properties),
+        ".Session",
+    )
+    stream = cast.RecordMonitor("(sa{sv})", "", {})
+    session.Start()
+    trace = directory / "settings.log"
+    with trace.open("w") as log:
+        client = subprocess.Popen(
+            [ROOT / "target/debug/hearthspace-settings", "--page", "system"],
+            stderr=log,
+            stdout=log,
+            env=dict(
+                os.environ,
+                WAYLAND_DEBUG="client",
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/dev/null",
+            ),
+        )
+        try:
+            for _ in range(100):
+                if "set_window_geometry" in trace.read_text():
+                    break
+                time.sleep(0.1)
+            time.sleep(1)
+            # Enable the virtual seat away from the window. Settings is centered
+            # on the 1600 by 1100 output with its header at y=305.
+            for x, y, dx in [(5, 5, 0), (550, 325, 1), (550, 325, 140), (690, 325, 0)]:
+                session.NotifyTouchDown("(sudd)", stream, 0, x, y)
+                time.sleep(0.1)
+                for step in range(1, 11):
+                    session.NotifyTouchMotion(
+                        "(sudd)", stream, 0, x + dx * step / 10, y
+                    )
+                    time.sleep(0.035)
+                session.NotifyTouchUp("(u)", 0)
+                time.sleep(0.12)
+            assert client.poll() is None
+        finally:
+            client.terminate()
+            client.wait(timeout=5)
+            session.Stop()
+    events = trace.read_text()
+    downs = re.findall(
+        r"wl_touch#\d+\.down\((\d+), \d+, (wl_surface#\d+), \d+, ([\d.]+),", events
+    )
+    moves = re.findall(r"xdg_toplevel#\d+\.move\(wl_seat#\d+, (\d+)\)", events)
+    assert len(downs) == 3, downs
+    assert moves == [downs[1][0]], (downs, moves)
+    # The last probe moved right with the window and should hit the same
+    # surface at the same local coordinate as the start of the drag.
+    assert downs[0][1:] == downs[1][1:] == downs[2][1:], downs
+    print("Settings followed the title-bar touch and ignored tap jitter.")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as runtime:
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("HEARTHSPACE_", "PIPEWIRE_", "WAYLAND_", "DBUS_"))
+            and k != "DISPLAY"
+        }
+        env.update(
+            XDG_RUNTIME_DIR=runtime,
+            XDG_CONFIG_HOME=runtime,
+            XDG_STATE_HOME=runtime,
+            GSETTINGS_BACKEND="memory",
+            GIO_USE_VFS="local",
+            LIBGL_ALWAYS_SOFTWARE="1",
+        )
+        subprocess.run(
+            [
+                "dbus-run-session",
+                "--",
+                "mutter",
+                "--headless",
+                "--wayland",
+                "--no-x11",
+                "--virtual-monitor",
+                "1600x1100",
+                "--wayland-display",
+                "wayland-test",
+                "--",
+                sys.executable,
+                str(Path(__file__).resolve()),
+                "--child",
+            ],
+            env=env,
+            check=True,
+        )
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--child"]:
+        runtime = Path(os.environ["XDG_RUNTIME_DIR"])
+        assert (runtime / "wayland-test").is_socket()
+        os.environ["WAYLAND_DISPLAY"] = "wayland-test"
+        server = subprocess.Popen(["pipewire"])
+        try:
+            time.sleep(0.3)
+            exercise(runtime)
+        finally:
+            server.terminate()
+            server.wait(timeout=5)
+    else:
+        main()

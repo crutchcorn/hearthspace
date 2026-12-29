@@ -26,6 +26,7 @@ fn state() -> (
         activation_listener: None,
         ai: Default::default(),
         favorites,
+        camera: Default::default(),
         frame_settings: Default::default(),
         display_layout: DisplayLayoutState {
             sender: Some(sender),
